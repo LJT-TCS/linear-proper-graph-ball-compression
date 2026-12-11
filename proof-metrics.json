@@ -442,5 +442,10 @@
     "code_characters": 0.3660800618835815
   },
   "counting_rule": "All transitive local Research/Proofs source; identical exclusion of fixed problem definitions and bundled Init/Std. Imports of old proofs are counted in full.",
-  "one_percent_target_achieved": false
+  "one_percent_target_achieved": false,
+  "baseline_archive": {
+    "path": "baseline-k20.zip",
+    "sha256": "ca8e43f577f9e86a17370f3e183317d88604998fc86b0a8b584dbad0e54ba3d3",
+    "scope": "Complete baseline Research import closure, pinned toolchain and independent build wrapper; not imported by the current proof."
+  }
 }

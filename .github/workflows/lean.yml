@@ -12,3 +12,4 @@ jobs:
         with:
           python-version: '3.x'
       - run: python scripts/verify.py
+      - run: python scripts/measure.py

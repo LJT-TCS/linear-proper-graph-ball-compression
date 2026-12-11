@@ -1,0 +1,24 @@
+{
+  "frozen_sources_preserved": true,
+  "immutable_lean_sha256": {
+    "Research/Definitions.lean": "8f575377ffad943e292d825682f58405065817a676a9c2aadb29f3dc90e54a0b",
+    "Research/Question.lean": "44d6ad259e69fcee4ec0ed9f42fc3c3261c5a840f3a99aa8af4b420e5cc91385",
+    "Research/Sanity.lean": "e92a17e0dd798086c900aec8b136374dfefe41d8f680a71ef92dc25e40f1726f"
+  },
+  "admission_and_kernel_bypass_scan": "passed",
+  "exact_target": "Research.Question",
+  "explicit_constant": 15,
+  "explicit_constant_checked": true,
+  "allowed_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "actual_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "clean_build": true,
+  "fresh_kernel_replay": true
+}

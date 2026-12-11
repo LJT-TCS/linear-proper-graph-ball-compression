@@ -1,0 +1,42 @@
+\begin{thebibliography}{1}
+
+\bibitem{BHMR26}
+Romain Bourneuf, J{\k{e}}drzej Hodor, Piotr Micek, and Cl{\'e}ment Rambaud.
+\newblock Sample compression schemes for balls in structurally sparse graphs.
+\newblock arXiv:2604.02949v1, April 2026.
+\newblock \url{https://arxiv.org/html/2604.02949v1}.
+
+\bibitem{CaiEtAl26}
+Yang Cai, Vineet Gupta, Yanchen Jiang, Christopher Liaw, Aranyak Mehta, Shay
+  Moran, Grigoris Velegkas, Di~Wang, and Manfred~K. Warmuth.
+\newblock Near-quadratic sample compression for all {VC} classes.
+\newblock arXiv:2611.25011v1, November 2026.
+\newblock \url{https://arxiv.org/abs/2611.25011v1}.
+
+\bibitem{ChalopinEtAl23}
+J{\'e}r{\'e}mie Chalopin, Victor Chepoi, Fionn {Mc Inerney}, S{\'e}bastien
+  Ratel, and Yann Vax{\`e}s.
+\newblock Sample compression schemes for balls in graphs.
+\newblock {\em SIAM Journal on Discrete Mathematics}, 37(4):2585--2616, 2023.
+\newblock DOI: \href{https://doi.org/10.1137/22M1527817}{10.1137/22M1527817}.
+
+\bibitem{Chernikov26}
+Artem Chernikov.
+\newblock Proper sample compression schemes for {VC} classes.
+\newblock arXiv:2611.40502v2, December 2026.
+\newblock \url{https://arxiv.org/abs/2611.40502v2}.
+
+\bibitem{FW95}
+Sally Floyd and Manfred Warmuth.
+\newblock Sample compression, learnability, and the {Vapnik--Chervonenkis}
+  dimension.
+\newblock {\em Machine Learning}, 21:269--304, 1995.
+\newblock DOI: \href{https://doi.org/10.1007/BF00993593}{10.1007/BF00993593}.
+
+\bibitem{MY16}
+Shay Moran and Amir Yehudayoff.
+\newblock Sample compression schemes for {VC} classes.
+\newblock {\em Journal of the ACM}, 63(3), 2016.
+\newblock DOI: \href{https://doi.org/10.1145/2890490}{10.1145/2890490}.
+
+\end{thebibliography}

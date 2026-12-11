@@ -11,6 +11,7 @@ Install Lean using elan. The toolchain is pinned by `lean-toolchain`; the proof 
 ```sh
 lake build
 python scripts/verify.py
+python scripts/measure.py
 ```
 
 The default build includes the entire proof. The verifier checks the closed theorem `Research.Compact.Nested.graph_ball_compression_15 : Research.Question`, its theorem-declaration status and standard axiom dependencies, then runs `leanchecker --fresh` over the whole import closure. Allowed axioms are `propext`, `Classical.choice`, `Quot.sound`. The exact source hashes and verification logs are recorded in `proof-manifest.json` and `verification/`.
@@ -25,6 +26,10 @@ The fixed formal statement and definitions are in [Question.lean](Research/Quest
 
 The baseline proof had 1757 nonblank code lines and 82736 code characters across its transitive local proof dependencies. This version has 570 lines and 30288 characters: **32.44%** and **36.61%** of the baseline, respectively. All imported local helper proofs count. Full accounting is in [proof-metrics.json](proof-metrics.json).
 
+[baseline-k20.zip](baseline-k20.zip) preserves the complete older K20 source closure as a separate optional build. It is not imported by the current proof. `scripts/measure.py` checks both source closures and all recorded counts and hashes. The same measurement rules exclude fixed problem definitions, bundled Init/Std, comments, string contents and indentation on both sides.
+
 ## Paper
 
-The companion manuscript will be added under `paper/`. Theorem verification establishes the formal proposition; mathematical exposition and source correspondence require their own review. This repository is a research artifact, not evidence of journal acceptance.
+[Read the companion manuscript](paper/main.pdf) · [LaTeX and bibliography](paper/) · [Venue and build guidance](paper/README.md)
+
+The 17-page article includes complete mathematical proofs and is prepared in the initial-submission format recommended by TheoretiCS, a single-blind journal. Author: Lee-Juntong, NUS. It is a public manuscript for author review and has not been submitted. Theorem verification establishes the formal proposition; mathematical exposition, source correspondence and bibliographic comparisons are reviewed separately.
