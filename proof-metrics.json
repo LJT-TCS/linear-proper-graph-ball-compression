@@ -1,0 +1,446 @@
+{
+  "baseline": {
+    "module": "Research.Proofs.Independent.Compression20",
+    "module_count": 36,
+    "totals_including_frozen_definitions": {
+      "bytes": 108231,
+      "lines": 2242,
+      "nonblank_code_lines": 1907,
+      "code_characters": 88526
+    },
+    "proof_only": {
+      "bytes": 99906,
+      "lines": 2032,
+      "nonblank_code_lines": 1757,
+      "code_characters": 82736
+    },
+    "dependencies": {
+      "Research.Proofs.Independent.Compression20": {
+        "file": "Research/Proofs/Independent/Compression20.lean",
+        "bytes": 355,
+        "lines": 9,
+        "nonblank_code_lines": 5,
+        "code_characters": 238,
+        "sha256": "5cfe05b1f62c46f1cb7efdd295b8a928aa6fcbb83bdffd51f540ed25cc7410ba"
+      },
+      "Research.Proofs.Lead.Strengthening": {
+        "file": "Research/Proofs/Lead/Strengthening.lean",
+        "bytes": 1789,
+        "lines": 30,
+        "nonblank_code_lines": 25,
+        "code_characters": 1445,
+        "sha256": "a2c5a9692ae43eb1bd7d169538d5814e149574d42bed10241f60d7bff8e2020f"
+      },
+      "Research.Proofs.Lead.IndexAssembly": {
+        "file": "Research/Proofs/Lead/IndexAssembly.lean",
+        "bytes": 3573,
+        "lines": 60,
+        "nonblank_code_lines": 59,
+        "code_characters": 3094,
+        "sha256": "0310df7390cb012c1278aea3bbe25f17faf432cacdfbfd9ce6381af17dc43ef8"
+      },
+      "Research.Proofs.Lead.SingleLocator": {
+        "file": "Research/Proofs/Lead/SingleLocator.lean",
+        "bytes": 2882,
+        "lines": 44,
+        "nonblank_code_lines": 43,
+        "code_characters": 2598,
+        "sha256": "d89e5c00657f0713ee6b8255c3a1a097a78414e3707911f9f97b9fad0f1d1a25"
+      },
+      "Research.Proofs.Lead.RegularSupply": {
+        "file": "Research/Proofs/Lead/RegularSupply.lean",
+        "bytes": 4563,
+        "lines": 69,
+        "nonblank_code_lines": 67,
+        "code_characters": 3946,
+        "sha256": "c1ce6a3c103aaff702c5b2cf4dad7a7afb4b935826da03deb3efd0163a9cb740"
+      },
+      "Research.Proofs.Lead.Solution": {
+        "file": "Research/Proofs/Lead/Solution.lean",
+        "bytes": 1199,
+        "lines": 22,
+        "nonblank_code_lines": 17,
+        "code_characters": 916,
+        "sha256": "f354f9af955f2a6ff451d8fc18c395c11509303db258174dafc79710085e56a4"
+      },
+      "Research.Proofs.Lead.Reduction": {
+        "file": "Research/Proofs/Lead/Reduction.lean",
+        "bytes": 1430,
+        "lines": 23,
+        "nonblank_code_lines": 20,
+        "code_characters": 1142,
+        "sha256": "52a1aaa4b3a1ffc816ea8ed1637d3d7f2786b8cd0c810e750a4bb610dca77b34"
+      },
+      "Research.Proofs.Lead.Supply": {
+        "file": "Research/Proofs/Lead/Supply.lean",
+        "bytes": 5079,
+        "lines": 84,
+        "nonblank_code_lines": 78,
+        "code_characters": 4408,
+        "sha256": "8925fb0149ed92a4a350de608f863ab85a7ac987ae28b4ef2ce9132a43fbb011"
+      },
+      "Research.Proofs.Lead.Recovery": {
+        "file": "Research/Proofs/Lead/Recovery.lean",
+        "bytes": 2327,
+        "lines": 43,
+        "nonblank_code_lines": 39,
+        "code_characters": 1942,
+        "sha256": "c24ea87f5de3da7c377915996846a0cfef0a28c706c5264112c4edb6feb86bd2"
+      },
+      "Research.Proofs.Lead.Negative": {
+        "file": "Research/Proofs/Lead/Negative.lean",
+        "bytes": 2628,
+        "lines": 36,
+        "nonblank_code_lines": 32,
+        "code_characters": 2390,
+        "sha256": "e0e0558005e030e8ca9c15a242af100bb986d39a496126335679cf3b6b3c72da"
+      },
+      "Research.Proofs.Lead.Gates": {
+        "file": "Research/Proofs/Lead/Gates.lean",
+        "bytes": 3663,
+        "lines": 62,
+        "nonblank_code_lines": 51,
+        "code_characters": 3172,
+        "sha256": "106248fd9a0ad367c5d62eaf832b549bd88161884d971cc27550882d0bfc7e52"
+      },
+      "Research.Proofs.Lead.Geometry": {
+        "file": "Research/Proofs/Lead/Geometry.lean",
+        "bytes": 3215,
+        "lines": 76,
+        "nonblank_code_lines": 70,
+        "code_characters": 2726,
+        "sha256": "3911ac787a333106fe53aeab851988e96343e54103cac517ef6a971fc780dea9"
+      },
+      "Research.Sanity": {
+        "file": "Research/Sanity.lean",
+        "bytes": 1943,
+        "lines": 63,
+        "nonblank_code_lines": 52,
+        "code_characters": 1523,
+        "sha256": "e92a17e0dd798086c900aec8b136374dfefe41d8f680a71ef92dc25e40f1726f"
+      },
+      "Research.Definitions": {
+        "file": "Research/Definitions.lean",
+        "bytes": 5884,
+        "lines": 131,
+        "nonblank_code_lines": 88,
+        "code_characters": 3919,
+        "sha256": "8f575377ffad943e292d825682f58405065817a676a9c2aadb29f3dc90e54a0b"
+      },
+      "Research.Proofs.A0001.Masks": {
+        "file": "Research/Proofs/A0001/Masks.lean",
+        "bytes": 3425,
+        "lines": 76,
+        "nonblank_code_lines": 61,
+        "code_characters": 2816,
+        "sha256": "327d891d9d037a71886aa9ebc1bc50b91bbbb7cf7077c19190c5239d15905653"
+      },
+      "Research.Proofs.A0001.Unordered": {
+        "file": "Research/Proofs/A0001/Unordered.lean",
+        "bytes": 4928,
+        "lines": 95,
+        "nonblank_code_lines": 78,
+        "code_characters": 3745,
+        "sha256": "b1ab3a6cea626b426134d8671d266e1f8e94b39894db27d6f2b778f664c3e75d"
+      },
+      "Research.Proofs.A0001.Matching": {
+        "file": "Research/Proofs/A0001/Matching.lean",
+        "bytes": 3254,
+        "lines": 80,
+        "nonblank_code_lines": 65,
+        "code_characters": 2393,
+        "sha256": "3346269097c682f22b82efa06a179697007c70299e9201760d2ea7103a4a24b2"
+      },
+      "Research.Proofs.A0012.Assembly": {
+        "file": "Research/Proofs/A0012/Assembly.lean",
+        "bytes": 4454,
+        "lines": 87,
+        "nonblank_code_lines": 84,
+        "code_characters": 3710,
+        "sha256": "2f8004e65520f2cae5d4a872f8f97897f02b3b3e1169dcf0b192c895b9ed36bd"
+      },
+      "Research.Proofs.A0012.Codec": {
+        "file": "Research/Proofs/A0012/Codec.lean",
+        "bytes": 4097,
+        "lines": 86,
+        "nonblank_code_lines": 82,
+        "code_characters": 3478,
+        "sha256": "7da9f7a30b62bbe8e23b9ca87537a19a50470b5166d171457fbb3ffb4470bec5"
+      },
+      "Research.Question": {
+        "file": "Research/Question.lean",
+        "bytes": 498,
+        "lines": 16,
+        "nonblank_code_lines": 10,
+        "code_characters": 348,
+        "sha256": "44d6ad259e69fcee4ec0ed9f42fc3c3261c5a840f3a99aa8af4b420e5cc91385"
+      },
+      "Research.Proofs.A0023.Normalization": {
+        "file": "Research/Proofs/A0023/Normalization.lean",
+        "bytes": 2730,
+        "lines": 68,
+        "nonblank_code_lines": 61,
+        "code_characters": 2250,
+        "sha256": "590f7047a44fa5acffd1b298435796085ae531992989798297821505199203f0"
+      },
+      "Research.Proofs.Lead.Binary": {
+        "file": "Research/Proofs/Lead/Binary.lean",
+        "bytes": 536,
+        "lines": 13,
+        "nonblank_code_lines": 12,
+        "code_characters": 397,
+        "sha256": "3ba79f37201931ae42e09dd5946833ece9dc2cdb7a5a2ae1e754259b01e2916e"
+      },
+      "Research.Proofs.A0009.Topology": {
+        "file": "Research/Proofs/A0009/Topology.lean",
+        "bytes": 5265,
+        "lines": 99,
+        "nonblank_code_lines": 86,
+        "code_characters": 4655,
+        "sha256": "8224d282dabdc2a880dcec177716b62e9e344cec2f002ab73da7a1dbe7f1d8bc"
+      },
+      "Research.Proofs.A0009.Locator": {
+        "file": "Research/Proofs/A0009/Locator.lean",
+        "bytes": 3721,
+        "lines": 74,
+        "nonblank_code_lines": 65,
+        "code_characters": 3062,
+        "sha256": "5f0232456f7ec64477a79264996f57852b0fcd052cd0bd8cf54ba370b4832d61"
+      },
+      "Research.Proofs.A0009.Address": {
+        "file": "Research/Proofs/A0009/Address.lean",
+        "bytes": 2968,
+        "lines": 67,
+        "nonblank_code_lines": 56,
+        "code_characters": 2448,
+        "sha256": "d83d086c5000fc4b57d3c38d684f9c11552eb475a2d55484d8112e85ea5071f3"
+      },
+      "Research.Proofs.A0023.Spine": {
+        "file": "Research/Proofs/A0023/Spine.lean",
+        "bytes": 3086,
+        "lines": 81,
+        "nonblank_code_lines": 63,
+        "code_characters": 2659,
+        "sha256": "bb90903261ab4a660894634b220c00e73f06fb5bae03c976f6a2d1d4715e0bd6"
+      },
+      "Research.Proofs.A0024.CutAt": {
+        "file": "Research/Proofs/A0024/CutAt.lean",
+        "bytes": 3366,
+        "lines": 79,
+        "nonblank_code_lines": 66,
+        "code_characters": 2505,
+        "sha256": "0ea06fafb234b8bb15cab1fd9d918ce4cd1c115979e3ac109dd3b4156d4c5597"
+      },
+      "Research.Proofs.A0025.LocatorWire": {
+        "file": "Research/Proofs/A0025/LocatorWire.lean",
+        "bytes": 3672,
+        "lines": 78,
+        "nonblank_code_lines": 64,
+        "code_characters": 2929,
+        "sha256": "02aeb93785ef8ab20093a9fafef8f747f71ec0375381d7df3c8016aba6516b91"
+      },
+      "Research.Proofs.Lead.IndexWidth": {
+        "file": "Research/Proofs/Lead/IndexWidth.lean",
+        "bytes": 722,
+        "lines": 20,
+        "nonblank_code_lines": 17,
+        "code_characters": 642,
+        "sha256": "785a0c8fee1206cdf063e474db03554c4e5d6e55b8701617f658e3aba0c360a6"
+      },
+      "Research.Proofs.A0029.Injective": {
+        "file": "Research/Proofs/A0029/Injective.lean",
+        "bytes": 3971,
+        "lines": 80,
+        "nonblank_code_lines": 73,
+        "code_characters": 3490,
+        "sha256": "67b9d054c19b986a6d6b8da32a7b31bc702d42e30345f6c783d9ffed92ddc145"
+      },
+      "Research.Proofs.A0029.Wire": {
+        "file": "Research/Proofs/A0029/Wire.lean",
+        "bytes": 2310,
+        "lines": 52,
+        "nonblank_code_lines": 38,
+        "code_characters": 1820,
+        "sha256": "1c2de9045f904009ffef377de53df110a06fe4654bd246bba35a796a48154314"
+      },
+      "Research.Proofs.A0029.Fields": {
+        "file": "Research/Proofs/A0029/Fields.lean",
+        "bytes": 2165,
+        "lines": 53,
+        "nonblank_code_lines": 43,
+        "code_characters": 1853,
+        "sha256": "fdff5d814f8f191a9e3634f32f530a625e6583223dd4d10b892eebef4b1752e6"
+      },
+      "Research.Proofs.A0027.WidthZero": {
+        "file": "Research/Proofs/A0027/WidthZero.lean",
+        "bytes": 2679,
+        "lines": 59,
+        "nonblank_code_lines": 48,
+        "code_characters": 1946,
+        "sha256": "07f8fcc192dd75bae031037109ccfdff5d48ae79b71863358988c9f26baf7027"
+      },
+      "Research.Proofs.A0027.ZeroGeometry": {
+        "file": "Research/Proofs/A0027/ZeroGeometry.lean",
+        "bytes": 2162,
+        "lines": 52,
+        "nonblank_code_lines": 44,
+        "code_characters": 1632,
+        "sha256": "6cf10f3d646463cc9e22d131207123b7376f6f487cf553eeda236b179b2ddb89"
+      },
+      "Research.Proofs.A0007.BoundaryCard": {
+        "file": "Research/Proofs/A0007/BoundaryCard.lean",
+        "bytes": 2339,
+        "lines": 52,
+        "nonblank_code_lines": 44,
+        "code_characters": 2074,
+        "sha256": "37958543c0809e8614aec9d219866d94daf7f43794cd868c8ec58269b99d0312"
+      },
+      "Research.Proofs.A0007.TreeBoundary": {
+        "file": "Research/Proofs/A0007/TreeBoundary.lean",
+        "bytes": 5353,
+        "lines": 123,
+        "nonblank_code_lines": 101,
+        "code_characters": 4215,
+        "sha256": "f67e3a6d7956a4c87f0ae9079e5d122f8c9a631638420ff4be058cce7182e94b"
+      }
+    }
+  },
+  "candidate": {
+    "module": "Research.Proofs.Lead.Nested15",
+    "module_count": 14,
+    "totals_including_frozen_definitions": {
+      "bytes": 43178,
+      "lines": 806,
+      "nonblank_code_lines": 720,
+      "code_characters": 36078
+    },
+    "proof_only": {
+      "bytes": 34853,
+      "lines": 596,
+      "nonblank_code_lines": 570,
+      "code_characters": 30288
+    },
+    "dependencies": {
+      "Research.Proofs.Lead.Nested15": {
+        "file": "Research/Proofs/Lead/Nested15.lean",
+        "bytes": 4187,
+        "lines": 79,
+        "nonblank_code_lines": 75,
+        "code_characters": 3563,
+        "sha256": "c89b63ed1955be7ea57866d25cd3227c030bbe3ddaa4ed4a6553790691547d8f"
+      },
+      "Research.Proofs.A0031.Direct": {
+        "file": "Research/Proofs/A0031/Direct.lean",
+        "bytes": 5589,
+        "lines": 84,
+        "nonblank_code_lines": 81,
+        "code_characters": 4817,
+        "sha256": "2b34fef42139c8218696a0e94ff6019dbfb59426becedc75c4334cb14edc4fe3"
+      },
+      "Research.Proofs.A0031.Band": {
+        "file": "Research/Proofs/A0031/Band.lean",
+        "bytes": 3275,
+        "lines": 50,
+        "nonblank_code_lines": 48,
+        "code_characters": 3012,
+        "sha256": "a313e7c5bac20bb85c3d0629427886045e83d1236f77d232b22026d8cd7c3e60"
+      },
+      "Research.Proofs.A0031.Sweep": {
+        "file": "Research/Proofs/A0031/Sweep.lean",
+        "bytes": 3918,
+        "lines": 69,
+        "nonblank_code_lines": 67,
+        "code_characters": 3518,
+        "sha256": "f251b7ab06383e3030793fa1e7e30f5dba957fb1a484ff3f8c94d14817eb9584"
+      },
+      "Research.Proofs.Lead.Geometry": {
+        "file": "Research/Proofs/Lead/Geometry.lean",
+        "bytes": 3215,
+        "lines": 76,
+        "nonblank_code_lines": 70,
+        "code_characters": 2726,
+        "sha256": "3911ac787a333106fe53aeab851988e96343e54103cac517ef6a971fc780dea9"
+      },
+      "Research.Sanity": {
+        "file": "Research/Sanity.lean",
+        "bytes": 1943,
+        "lines": 63,
+        "nonblank_code_lines": 52,
+        "code_characters": 1523,
+        "sha256": "e92a17e0dd798086c900aec8b136374dfefe41d8f680a71ef92dc25e40f1726f"
+      },
+      "Research.Definitions": {
+        "file": "Research/Definitions.lean",
+        "bytes": 5884,
+        "lines": 131,
+        "nonblank_code_lines": 88,
+        "code_characters": 3919,
+        "sha256": "8f575377ffad943e292d825682f58405065817a676a9c2aadb29f3dc90e54a0b"
+      },
+      "Research.Proofs.Lead.LevelGeometry": {
+        "file": "Research/Proofs/Lead/LevelGeometry.lean",
+        "bytes": 4023,
+        "lines": 63,
+        "nonblank_code_lines": 57,
+        "code_characters": 3384,
+        "sha256": "46d728fbaf15138d0279145b9d970bd8954ecccdd1be02d0fdce3d27826c71da"
+      },
+      "Research.Proofs.Lead.NestedCover": {
+        "file": "Research/Proofs/Lead/NestedCover.lean",
+        "bytes": 2092,
+        "lines": 34,
+        "nonblank_code_lines": 33,
+        "code_characters": 1734,
+        "sha256": "470ad07758e69cadf3598ea00d456141aef9a28dc34f53880e0cc86eb7adc9d5"
+      },
+      "Research.Proofs.Lead.TripleCode": {
+        "file": "Research/Proofs/Lead/TripleCode.lean",
+        "bytes": 3466,
+        "lines": 60,
+        "nonblank_code_lines": 59,
+        "code_characters": 3118,
+        "sha256": "aab7df1a84eca41234c72518d9ea04a68d2197693b3c08385e9d6389dc9c2563"
+      },
+      "Research.Proofs.Lead.CompactFibers": {
+        "file": "Research/Proofs/Lead/CompactFibers.lean",
+        "bytes": 2299,
+        "lines": 34,
+        "nonblank_code_lines": 33,
+        "code_characters": 1917,
+        "sha256": "90f34fbe9cb5463053e8f31b82098bcf303322e3d0a5b2f1072e6e1f93439bc0"
+      },
+      "Research.Proofs.Lead.CompactCard": {
+        "file": "Research/Proofs/Lead/CompactCard.lean",
+        "bytes": 1330,
+        "lines": 23,
+        "nonblank_code_lines": 23,
+        "code_characters": 1213,
+        "sha256": "df206633cf4e1e41994c666e5221ac15d1979063e55e488cadd4bc85a2bfa633"
+      },
+      "Research.Proofs.Lead.CompactZero": {
+        "file": "Research/Proofs/Lead/CompactZero.lean",
+        "bytes": 1459,
+        "lines": 24,
+        "nonblank_code_lines": 24,
+        "code_characters": 1286,
+        "sha256": "353313e08a4cc536c3d50db09bfc70510efaf94fcffa214698ab819db438bdb9"
+      },
+      "Research.Question": {
+        "file": "Research/Question.lean",
+        "bytes": 498,
+        "lines": 16,
+        "nonblank_code_lines": 10,
+        "code_characters": 348,
+        "sha256": "44d6ad259e69fcee4ec0ed9f42fc3c3261c5a840f3a99aa8af4b420e5cc91385"
+      }
+    }
+  },
+  "ratio_to_baseline": {
+    "bytes": 0.34885792645086383,
+    "lines": 0.2933070866141732,
+    "nonblank_code_lines": 0.3244166192373364,
+    "code_characters": 0.3660800618835815
+  },
+  "counting_rule": "All transitive local Research/Proofs source; identical exclusion of fixed problem definitions and bundled Init/Std. Imports of old proofs are counted in full.",
+  "one_percent_target_achieved": false
+}

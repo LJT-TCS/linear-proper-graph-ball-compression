@@ -1,0 +1,70 @@
+{
+  "accepted": true,
+  "exact_target": "Research.Question",
+  "declaration": "Research.Compact.Nested.graph_ball_compression_15",
+  "theorem_declaration_checked": true,
+  "constant": 15,
+  "explicit_constant_checked": true,
+  "bound_declaration": "Research.Compact.Nested.proper_compression_15",
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "allowed_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "fresh_kernel_replay": true,
+  "source_sha256": {
+    "Research.lean": "ecc5eeb84dd9e7066719c84bc259f371e68c89609f0557b3ed028fc553041128",
+    "Research/Definitions.lean": "8f575377ffad943e292d825682f58405065817a676a9c2aadb29f3dc90e54a0b",
+    "Research/Proofs/A0031/Band.lean": "a313e7c5bac20bb85c3d0629427886045e83d1236f77d232b22026d8cd7c3e60",
+    "Research/Proofs/A0031/Direct.lean": "2b34fef42139c8218696a0e94ff6019dbfb59426becedc75c4334cb14edc4fe3",
+    "Research/Proofs/A0031/Sweep.lean": "f251b7ab06383e3030793fa1e7e30f5dba957fb1a484ff3f8c94d14817eb9584",
+    "Research/Proofs/Lead/CompactCard.lean": "df206633cf4e1e41994c666e5221ac15d1979063e55e488cadd4bc85a2bfa633",
+    "Research/Proofs/Lead/CompactFibers.lean": "90f34fbe9cb5463053e8f31b82098bcf303322e3d0a5b2f1072e6e1f93439bc0",
+    "Research/Proofs/Lead/CompactZero.lean": "353313e08a4cc536c3d50db09bfc70510efaf94fcffa214698ab819db438bdb9",
+    "Research/Proofs/Lead/Geometry.lean": "3911ac787a333106fe53aeab851988e96343e54103cac517ef6a971fc780dea9",
+    "Research/Proofs/Lead/LevelGeometry.lean": "46d728fbaf15138d0279145b9d970bd8954ecccdd1be02d0fdce3d27826c71da",
+    "Research/Proofs/Lead/Nested15.lean": "c89b63ed1955be7ea57866d25cd3227c030bbe3ddaa4ed4a6553790691547d8f",
+    "Research/Proofs/Lead/NestedCover.lean": "470ad07758e69cadf3598ea00d456141aef9a28dc34f53880e0cc86eb7adc9d5",
+    "Research/Proofs/Lead/TripleCode.lean": "aab7df1a84eca41234c72518d9ea04a68d2197693b3c08385e9d6389dc9c2563",
+    "Research/Question.lean": "44d6ad259e69fcee4ec0ed9f42fc3c3261c5a840f3a99aa8af4b420e5cc91385",
+    "Research/Sanity.lean": "e92a17e0dd798086c900aec8b136374dfefe41d8f680a71ef92dc25e40f1726f"
+  },
+  "steps": [
+    {
+      "command": [
+        "lake",
+        "build"
+      ],
+      "exit_code": 0,
+      "log": "build.log"
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "verification/ExactTarget.lean"
+      ],
+      "exit_code": 0,
+      "log": "exact-target.log"
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "--fresh",
+        "--verbose",
+        "Research"
+      ],
+      "exit_code": 0,
+      "log": "kernel-replay.log"
+    }
+  ],
+  "kernel_scope": "Replays using the pinned Lean kernel implementation, including all imports; not a different proof assistant."
+}

@@ -1,0 +1,11 @@
+.lake/
+*.olean
+*.ilean
+__pycache__/
+*.pyc
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/*.blg
+verification/ExactTarget.lean

@@ -1,0 +1,6 @@
+name = "linear_proper_graph_ball_compression"
+version = "1.0.0"
+defaultTargets = ["Research"]
+
+[[lean_lib]]
+name = "Research"

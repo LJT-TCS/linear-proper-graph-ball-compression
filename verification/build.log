@@ -1,0 +1,35 @@
+✔ [2/17] Built Research.Definitions (1.5s)
+ℹ [3/17] Built Research.Question (1.2s)
+info: Research/Question.lean:13:0: Research.Question : Prop
+info: Research/Question.lean:14:0: 'Research.question_iff_source_statement' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [4/17] Built Research.Sanity (1.3s)
+info: Research/Sanity.lean:55:0: Research.LinearTreedepthCompressionConjecture : Prop
+info: Research/Sanity.lean:56:0: Research.LinearTreewidthCompressionConjecture : Prop
+info: Research/Sanity.lean:57:0: 'Research.negative_radius_empty' depends on axioms: [propext, Quot.sound]
+info: Research/Sanity.lean:58:0: 'Research.radius_zero' depends on axioms: [propext]
+info: Research/Sanity.lean:59:0: 'Research.within_self' does not depend on any axioms
+info: Research/Sanity.lean:60:0: 'Research.within_edgeless' does not depend on any axioms
+info: Research/Sanity.lean:61:0: 'Research.ancestor_depth_lt' depends on axioms: [propext, Quot.sound]
+info: Research/Sanity.lean:62:0: 'Research.no_ancestor_cycle' depends on axioms: [propext, Quot.sound]
+✔ [5/17] Built Research.Proofs.Lead.CompactCard (1.5s)
+✔ [6/17] Built Research.Proofs.Lead.Geometry (1.6s)
+✔ [7/17] Built Research.Proofs.Lead.CompactFibers (1.6s)
+✔ [8/17] Built Research.Proofs.A0031.Sweep (1.8s)
+⚠ [9/17] Built Research.Proofs.Lead.NestedCover (1.8s)
+warning: Research/Proofs/Lead/NestedCover.lean:29:57: This simp argument is unused:
+  Classical.not_imp
+
+Hint: Omit it from the simp argument list.
+  simp only [̵C̵l̵a̵s̵s̵i̵c̵a̵l̵.̵n̵o̵t̵_̵f̵o̵r̵a̵l̵l̵,̵C̵l̵a̵s̵s̵i̵c̵a̵l̵.̵n̵o̵t̵_̵i̵m̵p̵,̵n̵o̵t̵_̵e̵x̵i̵s̵t̵s̵]̵[̲C̲l̲a̲s̲s̲i̲c̲a̲l̲.̲n̲o̲t̲_̲f̲o̲r̲a̲l̲l̲,̲ ̲n̲o̲t̲_̲e̲x̲i̲s̲t̲s̲]̲ at fail
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [10/17] Built Research.Proofs.Lead.CompactZero (2.1s)
+✔ [11/17] Built Research.Proofs.Lead.TripleCode (2.2s)
+✔ [12/17] Built Research.Proofs.A0031.Band (2.3s)
+✔ [13/17] Built Research.Proofs.Lead.LevelGeometry (2.2s)
+✔ [14/17] Built Research.Proofs.A0031.Direct (1.7s)
+✔ [15/17] Built Research.Proofs.Lead.Nested15 (2.2s)
+✔ [16/17] Built Research (1.3s)
+Build completed successfully (17 jobs).
+info: linear_proper_graph_ball_compression: no previous manifest, creating one from scratch
+info: toolchain not updated; already up-to-date
