@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A short interactive explanation of proper sample compression for graph balls and the proof of the 15(t+1) bound.">
+<title>Remembering a neighborhood: graph-ball compression</title>
+<style>
+/* Hallmark · shape: Map / Diagram · genre: editorial · theme: Loom (deal 1/3, seed quick-offline-mathematical-explainer-8ed2) · job: try · draw: 7c08b5
+ * hero: Banner · nav: edge-aligned · footer: colophon · imagery: mathematical graph diagram · signature: a graph ball explored through its labeled sample · loom: ecru
+ * axes: light/roman-serif/cool · posture: committed · contrast: checked in render · fold: checked in render · v2.0.0 */
+/* Hallmark · pre-emit critique: mathematical precision before ornament; weakest: a toy search might be mistaken for the compressor, so the caption distinguishes them. */
+/* Hallmark · waive 59 · dense diagram document · the mathematical explainer uses rules rather than landing-page spacing. */
+/* Hallmark · waive 77 · a statement at section scale · the definition and budget belong to a concise mathematical diagram document. */
+:root {
+  color-scheme: light;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.25rem; --text-xl: 1.5625rem; --text-2xl: 1.953rem; --text-3xl: 2.441rem;
+  --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem); --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
+  --text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem); --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem); --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  --color-paper: oklch(95.5% 0.014 85); --color-paper-2: oklch(92% 0.022 84); --color-paper-3: oklch(85% 0.032 80);
+  --color-ink: oklch(21% 0.012 60); --color-ink-2: oklch(31% 0.012 60); --color-muted: oklch(46% 0.014 62);
+  --color-rule: oklch(83% 0.022 84); --color-rule-ink: oklch(21% 0.012 60);
+  --color-accent: oklch(34% 0.115 267); --color-accent-2: oklch(43% 0.125 267); --color-accent-ink: oklch(95.5% 0.014 85); --color-focus: oklch(43% 0.15 267);
+  --font-display: "Libre Caslon Display", "Libre Caslon Text", ui-serif, Georgia, serif; --font-body: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: "DM Mono", ui-monospace, monospace;
+  --radius-card: 0; --radius-pill: 0; --rule-hair: 1px; --rule-ink: 2px;
+  --shadow-card: none;
+  --tracking-display: -0.01em; --display-weight: 400;
+}
+
+:root { --gutter: 40px; --color-rule-strong: oklch(55% 0.022 84); }
+
+</style>
+<style>
+html,body{overflow-x:clip}
+*{box-sizing:border-box}
+body{margin:0;background:var(--color-paper);color:var(--color-ink);font:400 17px/1.6 var(--font-body)}
+button,input,select{font:inherit}
+button,select,input,a{touch-action:manipulation}
+button,a,input,select{outline-offset:4px}
+:focus-visible{outline:3px solid var(--color-focus)}
+a{color:var(--color-accent);text-underline-offset:.22em}
+a:hover{text-decoration-thickness:2px}
+button:disabled{background:var(--color-paper-2);color:var(--color-muted);cursor:not-allowed}
+.container{width:min(1120px,calc(100% - 2 * var(--gutter)));margin-inline:auto}
+nav{display:flex;align-items:center;justify-content:space-between;min-height:72px;gap:var(--space-md);border-bottom:2px solid var(--color-ink)}
+nav a{font-size:14px;text-decoration:none}nav span{font-size:16px}
+h1,h2{font-family:var(--font-display);font-weight:400;line-height:1.08;letter-spacing:var(--tracking-display);overflow-wrap:break-word;min-width:0;margin:0;text-wrap:balance}
+::selection{background:var(--color-accent);color:var(--color-accent-ink)}html{scrollbar-color:var(--color-muted) var(--color-paper)}input{caret-color:var(--color-accent)}
+h1{font-size:clamp(40px,5.5vw,70px)}h2{font-size:clamp(34px,4vw,48px)}
+h3{font-size:24px;line-height:1.25;font-weight:500;margin:0 0 var(--space-md)}
+p{max-width:65ch;margin:0 0 var(--space-lg)}
+.hero{padding-block:var(--space-2xl) var(--space-xl)}
+.hero p{font-size:20px;margin-block:var(--space-md);max-width:65ch}
+.hero>a{font-size:16px;font-weight:500}
+.demo{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,.45fr);gap:var(--space-2xl);align-items:center;margin:0}
+.diagram{min-width:0}.diagram svg{display:block;width:100%;height:auto;max-height:370px}
+.edge{stroke:var(--color-rule-strong);stroke-width:2.5}
+.vertex circle{fill:var(--color-paper);stroke:var(--color-ink);stroke-width:1.7}
+.vertex.inside circle{fill:var(--color-accent);stroke:var(--color-accent)}
+.vertex text{font-family:var(--font-body);font-size:16px;fill:var(--color-ink);text-anchor:middle;dominant-baseline:central}
+.vertex.inside text.name{fill:var(--color-accent-ink)}
+.vertex .sample-mark{font-size:20px;font-weight:600;fill:var(--color-ink)}
+.center-ring{fill:none;stroke:var(--color-ink);stroke-width:2;stroke-dasharray:4 3}
+.legend{font-size:14px;color:var(--color-ink-2);text-align:center;max-width:none;margin-block:var(--space-xs) var(--space-sm)}
+.controls{display:grid;gap:var(--space-md);align-content:center}
+.controls label{font-size:14px;display:block;margin-bottom:var(--space-2xs)}
+select{width:100%;border:1px solid var(--color-rule-strong);background:var(--color-paper);color:var(--color-ink);padding:var(--space-xs) var(--space-sm);min-height:44px}
+input[type=range]{width:100%;accent-color:var(--color-accent);min-height:28px}
+button{padding:var(--space-xs) var(--space-md);min-height:44px;border:1px solid var(--color-rule-strong);background:var(--color-paper);color:var(--color-ink);cursor:pointer;text-align:left}
+button:hover{background:var(--color-paper-2)}button:active{background:var(--color-paper-3)}
+button[aria-pressed=true],button[aria-selected=true]{background:var(--color-accent);color:var(--color-accent-ink);border-color:var(--color-accent)}
+.status{font-size:14px;min-height:3.2em;margin:0;color:var(--color-ink-2)}
+.demo-caption{grid-column:1 / -1;font-size:14px;max-width:75ch;color:var(--color-muted);margin:0}
+.document-section{padding-block:var(--space-3xl);border-bottom:1px solid var(--color-rule)}
+.question{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-2xl);align-items:center}
+.question h2{margin-bottom:var(--space-lg)}.question p:last-child{margin:0}
+.formula{font:400 clamp(36px,5vw,64px)/1.15 var(--font-display);margin-bottom:var(--space-md);font-variant-numeric:lining-nums}
+.theorem{border-top:2px solid var(--color-ink);padding-top:var(--space-lg)}
+.theorem p{font-size:17px}.theorem small{display:block;font-size:14px;color:var(--color-muted)}
+.proof>p{margin-top:var(--space-md)}
+.proof-layout{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:var(--space-2xl);margin-top:var(--space-2xl);align-items:start}
+.tabs{display:grid;border-top:2px solid var(--color-ink)}
+.tabs button{border:0;border-bottom:1px solid var(--color-rule);padding:var(--space-lg) var(--space-md);font-size:18px}
+.proof-panel{padding-top:var(--space-lg);min-height:280px}
+.proof-panel p{font-size:20px;line-height:1.6}.proof-panel .math-line{font-family:var(--font-display);font-size:32px;line-height:1.2;margin-top:var(--space-xl)}
+.budget{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-2xl);align-items:center}
+.budget p{margin-top:var(--space-lg)}
+table{width:100%;border-collapse:collapse;font-size:17px}caption{text-align:left;font-size:14px;padding-bottom:var(--space-sm);color:var(--color-muted)}
+th,td{padding:var(--space-md) 0;border-bottom:1px solid var(--color-rule);text-align:left}th{font-weight:500}td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr:last-child td{border-bottom:2px solid var(--color-ink)}
+footer{display:flex;justify-content:space-between;gap:var(--space-lg);padding-block:var(--space-2xl);font-size:14px;flex-wrap:wrap}footer p{margin:0}
+noscript p{margin-block:var(--space-md);font-size:14px}
+@media(max-width:760px){:root{--gutter:20px}.hero{padding-top:var(--space-xl)}.demo,.question,.proof-layout,.budget{grid-template-columns:minmax(0,1fr);gap:var(--space-xl)}.controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.status{grid-column:1/-1}.demo-caption{grid-column:auto}.proof-panel{min-height:0}.proof-panel p{font-size:18px}.document-section{padding-block:var(--space-2xl)}.tabs button{padding:var(--space-md)}nav span{max-width:18ch}nav{min-height:80px}footer{display:block}footer p+ p{margin-top:var(--space-md)}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto;animation:none!important;transition:none!important}}
+@media print{.container{width:100%}nav,.controls,.tabs,.hero>a{display:none}.document-section{break-inside:avoid;padding-block:var(--space-lg)}.proof-panel[hidden]{display:block}.proof-panel{min-height:0}.proof-panel p{font-size:15px}body{font-size:12px}.demo{display:block}.diagram svg{max-height:240px}h1{font-size:32px}h2{font-size:26px}footer{padding-block:var(--space-lg)}}
+</style>
+</head>
+<body>
+<div class="container">
+<nav aria-label="Main"><span>Graph-ball compression</span><a href="https://github.com/LJT-TCS/linear-proper-graph-ball-compression/blob/main/paper/main.pdf">Read the paper</a></nav>
+<main id="main">
+<header class="hero"><h1>Remembering a neighborhood</h1><p>Keep a few labeled vertices; recover a ball matching every example.</p><a href="#problem">Understand the problem</a></header>
+<figure class="demo" aria-label="Interactive graph-ball diagram">
+<div class="diagram"><svg id="graph" viewBox="0 0 600 400" role="img" aria-labelledby="graph-title graph-description"><title id="graph-title">A graph ball on a tree</title><desc id="graph-description">Twelve vertices form a tree. Filled vertices lie in the displayed ball; plus and minus signs mark sampled labels. A dashed ring marks the center.</desc><line class="edge" x1="300" y1="50" x2="160" y2="135"/>
+<line class="edge" x1="300" y1="50" x2="440" y2="135"/>
+<line class="edge" x1="160" y1="135" x2="90" y2="230"/>
+<line class="edge" x1="160" y1="135" x2="230" y2="230"/>
+<line class="edge" x1="440" y1="135" x2="370" y2="230"/>
+<line class="edge" x1="440" y1="135" x2="510" y2="230"/>
+<line class="edge" x1="90" y1="230" x2="45" y2="335"/>
+<line class="edge" x1="90" y1="230" x2="135" y2="335"/>
+<line class="edge" x1="370" y1="230" x2="325" y2="335"/>
+<line class="edge" x1="370" y1="230" x2="415" y2="335"/>
+<line class="edge" x1="510" y1="230" x2="510" y2="335"/>
+<circle class="center-ring" id="center-ring" cx="160" cy="135" r="27"/>
+<g class="vertex inside" id="v0" transform="translate(300,50)"><circle r="18"/><text class="name">A</text></g>
+<g class="vertex inside" id="v1" transform="translate(160,135)"><circle r="18"/><text class="name">B</text></g>
+<g class="vertex inside" id="v2" transform="translate(440,135)"><circle r="18"/><text class="name">C</text></g>
+<g class="vertex inside" id="v3" transform="translate(90,230)"><circle r="18"/><text class="name">D</text></g>
+<g class="vertex inside" id="v4" transform="translate(230,230)"><circle r="18"/><text class="name">E</text><text class="sample-mark" y="36">+</text></g>
+<g class="vertex" id="v5" transform="translate(370,230)"><circle r="18"/><text class="name">F</text></g>
+<g class="vertex" id="v6" transform="translate(510,230)"><circle r="18"/><text class="name">G</text></g>
+<g class="vertex inside" id="v7" transform="translate(45,335)"><circle r="18"/><text class="name">H</text><text class="sample-mark" y="36">+</text></g>
+<g class="vertex inside" id="v8" transform="translate(135,335)"><circle r="18"/><text class="name">I</text><text class="sample-mark" y="36">+</text></g>
+<g class="vertex" id="v9" transform="translate(325,335)"><circle r="18"/><text class="name">J</text><text class="sample-mark" y="36">−</text></g>
+<g class="vertex" id="v10" transform="translate(415,335)"><circle r="18"/><text class="name">K</text><text class="sample-mark" y="36">−</text></g>
+<g class="vertex" id="v11" transform="translate(510,335)"><circle r="18"/><text class="name">L</text><text class="sample-mark" y="36">−</text></g></svg><p class="legend">Filled = in ball. + / − = sample labels. Dashed ring = center.</p></div>
+<div class="controls">
+<div><label for="center">Original center</label><select id="center"><option value="0">A</option><option value="1" selected>B</option><option value="2">C</option><option value="3">D</option><option value="4">E</option><option value="5">F</option><option value="6">G</option><option value="7">H</option><option value="8">I</option><option value="9">J</option><option value="10">K</option><option value="11">L</option></select></div>
+<div><label for="radius">Original radius: <output id="radius-value">2</output> edges</label><input id="radius" type="range" min="0" max="5" value="2"></div>
+<button id="sample-only" type="button" aria-pressed="false">Show sample only</button>
+<button id="reconstruct" type="button">Try a consistent ball</button>
+<p class="status" id="status" aria-live="polite">Ball centered at B, radius 2.</p>
+</div>
+<figcaption class="demo-caption">A ball contains vertices within a shortest-path distance of its center. This toy search uses the displayed sample, not the proof’s compression scheme.</figcaption>
+</figure>
+<noscript><p>The static diagram shows center B and radius 2. Enable JavaScript to change the ball and try reconstruction.</p></noscript>
+<section id="problem" class="document-section question">
+<div><h2>What must we remember?</h2><p>Vertices are labeled inside (+) or outside (−) an unknown ball. Save an <strong>unordered labeled subsample</strong> and bits; recover a ball matching <strong>every original label</strong>.</p><p>“Proper” means the output is a graph ball.</p></div>
+<div class="theorem"><div class="formula">At most 15(t + 1)</div><p>Retained vertices plus bits, for treewidth at most t.</p><small>Treewidth t allows overlapping bags of at most t+1 vertices arranged in a tree. Trees have treewidth at most 1.</small></div>
+</section>
+<section class="document-section proof" id="proof">
+<h2>Why a small certificate works</h2><p>Write q = t + 1. The proof has three ingredients.</p>
+<div class="proof-layout">
+<div class="tabs" role="tablist" aria-label="Proof ingredients" aria-orientation="vertical">
+<button role="tab" id="tab-wall" aria-controls="wall" aria-selected="true" data-panel="wall">Locate a small wall</button>
+<button role="tab" id="tab-positive" aria-controls="positive" aria-selected="false" data-panel="positive">Recover the positives</button>
+<button role="tab" id="tab-negative" aria-controls="negative" aria-selected="false" data-panel="negative">Exclude the negatives</button>
+</div>
+<div>
+<article class="proof-panel" id="wall" role="tabpanel" aria-labelledby="tab-wall"><h3>Three anchors locate a separator</h3><p>Contract decomposition edges one at a time. Three sample vertices identify a cut separating the unknown center from the sample, with a wall of at most 2q vertices.</p><p class="math-line">Center on one side; samples on the other.</p></article>
+<article class="proof-panel" id="positive" role="tabpanel" aria-labelledby="tab-positive"><h3>A private witness fixes each radius</h3><p>Shrink a cover by wall-centered balls until lowering any active radius uncovers a positive example. These private boundary witnesses, kept unordered, plus an active-wall mask recover a cover containing all positives and lying inside the original ball.</p><p class="math-line">No witness-to-wall assignment is sent.</p></article>
+<article class="proof-panel" id="negative" role="tabpanel" aria-labelledby="tab-negative"><h3>Nearby negatives guard the wall</h3><p>Retain a nearest reachable negative for each wall vertex. Any ball centered on the correct side, containing the recovered positive cover and avoiding those negatives, matches every label. Fix one such ball as the decoder’s output.</p><p class="math-line">Paths crossing the cut must meet the wall.</p></article>
+</div></div>
+</section>
+<section class="document-section budget">
+<div><h2>All information is charged</h2><p>Anchor indices, membership flags and the wall mask are paid for explicitly.</p><p>Lean 4 verifies existence for finite nonempty unweighted simple graphs. No running-time bound is claimed.</p></div>
+<table><caption>Message budget for t ≥ 1, with q = t + 1</caption><tbody><tr><th scope="row">Retained vertices</th><td>≤ 4q + 3</td></tr><tr><th scope="row">Auxiliary bits</th><td>≤ 5q + 9</td></tr><tr><th scope="row">Total</th><td>≤ 9q + 12 ≤ 15q</td></tr></tbody><tfoot><tr><td colspan="2">For t = 0: one vertex, zero bits suffice.</td></tr></tfoot></table>
+</section>
+</main>
+<footer><p>Lee-Juntong, NUS</p><p><a href="https://github.com/LJT-TCS/linear-proper-graph-ball-compression/blob/main/paper/main.pdf">Full proof and paper</a> / <a href="https://github.com/LJT-TCS/linear-proper-graph-ball-compression">Verified Lean sources</a></p></footer>
+</div>
+<script>
+'use strict';
+const nodes=[{"name": "A", "x": 300, "y": 50}, {"name": "B", "x": 160, "y": 135}, {"name": "C", "x": 440, "y": 135}, {"name": "D", "x": 90, "y": 230}, {"name": "E", "x": 230, "y": 230}, {"name": "F", "x": 370, "y": 230}, {"name": "G", "x": 510, "y": 230}, {"name": "H", "x": 45, "y": 335}, {"name": "I", "x": 135, "y": 335}, {"name": "J", "x": 325, "y": 335}, {"name": "K", "x": 415, "y": 335}, {"name": "L", "x": 510, "y": 335}];
+const edges=[[0,1],[0,2],[1,3],[1,4],[2,5],[2,6],[3,7],[3,8],[5,9],[5,10],[6,11]];
+const sample=[4,7,8,9,10,11];
+const distance=nodes.map((_,start)=>{const d=nodes.map(()=>Infinity);d[start]=0;const queue=[start];for(let i=0;i<queue.length;i++){const u=queue[i];for(const [a,b] of edges){const v=a===u?b:b===u?a:-1;if(v>=0&&d[v]===Infinity){d[v]=d[u]+1;queue.push(v);}}}return d;});
+const center=document.getElementById('center'),radius=document.getElementById('radius'),toggle=document.getElementById('sample-only'),next=document.getElementById('reconstruct'),status=document.getElementById('status');
+let target={c:1,r:2},shown={...target},sampleOnly=false,candidates=[],candidateIndex=-1;
+const inside=(ball,v)=>ball.r>=0&&distance[ball.c][v]<=ball.r;
+function draw(message){
+ document.getElementById('radius-value').value=radius.value;
+ nodes.forEach((node,i)=>{const g=document.getElementById('v'+i);g.classList.toggle('inside',!sampleOnly&&inside(shown,i));const mark=g.querySelector('.sample-mark');if(mark)mark.textContent=inside(target,i)?'+':'−';});
+ const ring=document.getElementById('center-ring');ring.setAttribute('cx',nodes[shown.c].x);ring.setAttribute('cy',nodes[shown.c].y);ring.style.display=sampleOnly?'none':'';
+ status.textContent=message||('Ball centered at '+nodes[shown.c].name+', radius '+shown.r+'.');
+ toggle.setAttribute('aria-pressed',String(sampleOnly));toggle.textContent=sampleOnly?'Reveal the ball':'Show sample only';
+}
+function reset(){target={c:Number(center.value),r:Number(radius.value)};shown={...target};sampleOnly=false;candidateIndex=-1;candidates=[];const seen=new Set();for(let c=0;c<nodes.length;c++)for(let r=-1;r<=8;r++){const ball={c,r};if(!sample.every(v=>inside(ball,v)===inside(target,v)))continue;const key=nodes.map((_,v)=>inside(ball,v)?1:0).join('');if(!seen.has(key)){seen.add(key);candidates.push(ball);}}
+ candidates.sort((a,b)=>Number(nodes.every((_,v)=>inside(a,v)===inside(target,v)))-Number(nodes.every((_,v)=>inside(b,v)===inside(target,v))));draw();}
+center.addEventListener('change',reset);radius.addEventListener('input',reset);
+toggle.addEventListener('click',()=>{sampleOnly=!sampleOnly;draw(sampleOnly?'Only sampled labels are revealed; other memberships are unknown.':undefined);});
+next.addEventListener('click',()=>{candidateIndex=(candidateIndex+1)%candidates.length;shown=candidates[candidateIndex];sampleOnly=false;const changed=nodes.some((_,v)=>inside(shown,v)!==inside(target,v));draw('Reconstructed center '+nodes[shown.c].name+', radius '+shown.r+': all six labels agree.'+(changed?' This ball differs elsewhere.':' Same vertex set as the original ball.'));});
+const tabs=[...document.querySelectorAll('[data-panel]')];
+function selectTab(tab,focus=false){for(const button of tabs){const active=button===tab;button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;document.getElementById(button.dataset.panel).hidden=!active;}if(focus)tab.focus();}
+tabs.forEach((tab,i)=>{tab.addEventListener('click',()=>selectTab(tab));tab.addEventListener('keydown',event=>{let j;if(event.key==='ArrowDown'||event.key==='ArrowRight')j=(i+1)%tabs.length;if(event.key==='ArrowUp'||event.key==='ArrowLeft')j=(i+tabs.length-1)%tabs.length;if(event.key==='Home')j=0;if(event.key==='End')j=tabs.length-1;if(j!==undefined){event.preventDefault();selectTab(tabs[j],true);}});});
+selectTab(tabs[0]);reset();
+</script>
+</body>
+</html>

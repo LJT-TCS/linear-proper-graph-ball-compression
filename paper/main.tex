@@ -743,7 +743,6 @@ The script \repofile{scripts/verify.py}{scripts/verify.py} performs three checks
 \end{enumerate}
 All checks passed; the recorded \repofile{verification/result.json}{result.json} and \repofile{verification/exact-target.log}{exact-target.log} report only \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. Fresh replay uses the same kernel implementation, rather than a separate proof assistant. These checks certify the formal proposition; correspondence with the mathematical definitions, prose arguments, and bibliographic comparisons is assessed separately.
 
-Compared with an earlier standalone matching- and binarization-based formalization of a $20(t+1)$ bound (archived separately and not imported by the present proof), the transitive local proof cone of \texttt{Research.Proofs.Lead.Nested15} uses $570$ nonblank code lines and $30{,}288$ code characters across $11$ local proof files, versus $1{,}757$ nonblank code lines and $82{,}736$ code characters in the baseline (\repofile{proof-metrics.json}{proof-metrics.json}). Both measurements count every transitive local helper file while excluding equally the three fixed definition/question/sanity modules and bundled \texttt{Init}/\texttt{Std}.
 
 \section{Scope and Further Questions}\label{sec:scope}
 
