@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="A short interactive explanation of proper sample compression for graph balls and the proof of the 6(t+1) bound.">
+<meta name="description" content="Try compressing a labeled graph sample and see how treewidth bounds the information needed to reconstruct a ball.">
 <title>Remembering a neighborhood: graph-ball compression</title>
 <style>
 /* Hallmark · shape: Map / Diagram · genre: editorial · theme: Loom (deal 1/3, seed quick-offline-mathematical-explainer-8ed2) · job: try · draw: 7c08b5
@@ -144,7 +144,7 @@ noscript p{margin-block:var(--space-md);font-size:14px}
 <noscript><p>The static diagram shows center B and radius 2. Enable JavaScript to change the ball and try reconstruction.</p></noscript>
 <section id="problem" class="document-section question">
 <div><h2>What must we remember?</h2><p>Vertices are labeled inside (+) or outside (−) an unknown ball. Save an <strong>unordered labeled subsample</strong> and bits; recover a ball matching <strong>every original label</strong>.</p><p>“Proper” means the output is a graph ball.</p></div>
-<div class="theorem"><div class="formula">At most 6(t + 1)</div><p>Retained vertices plus bits, for treewidth at most t.</p><small>Treewidth t allows overlapping bags of at most t+1 vertices arranged in a tree. Trees have treewidth at most 1.</small></div>
+<div class="theorem"><div class="formula">⌊16(t + 1) / 3⌋</div><p>An upper bound on retained vertices plus bits for treewidth at most t. The brackets round down.</p><small>Treewidth t allows overlapping bags of at most t+1 vertices arranged in a tree. Trees have treewidth at most 1.</small></div>
 </section>
 <section class="document-section proof" id="proof">
 <h2>Why a small certificate works</h2><p>The proof uses the tree decomposition to summarize distant labels.</p>
@@ -162,7 +162,13 @@ noscript p{margin-block:var(--space-md);font-size:14px}
 </section>
 <section class="document-section budget">
 <div><h2>All information is charged</h2><p>The extra bits identify the cut and the active wall vertices. The point and bit limits are fixed for the whole graph.</p><p>Lean 4 verifies existence for finite nonempty unweighted simple graphs. No running-time bound is claimed.</p></div>
-<table><caption>Fixed budgets for t ≥ 1</caption><tbody><tr><th scope="row">Retained vertices</th><td>≤ 4t + 2</td></tr><tr><th scope="row">Auxiliary bits</th><td>≤ 2t + 3</td></tr><tr><th scope="row">Total</th><td>≤ 6t + 5 ≤ 6(t + 1)</td></tr></tbody><tfoot><tr><td colspan="2">For t = 0: one vertex, zero bits suffice.</td></tr></tfoot></table>
+<table><caption>Worst-case fixed budgets</caption><tbody><tr><th scope="row">Width 0</th><td>Exactly 1</td></tr><tr><th scope="row">Width at most 1</th><td>Exactly 2</td></tr><tr><th scope="row">Width at most t</th><td>Between t + 1 and ⌊16(t + 1) / 3⌋</td></tr></tbody><tfoot><tr><td colspan="2">These bounds apply to the hardest graph in each class.</td></tr></tfoot></table>
+</section>
+<section class="document-section">
+<h2>When two vertices are enough</h2>
+<p>Divide the vertices into groups. Connect every pair in different groups and no pair in the same group. This is a complete multipartite graph. A ball of radius one contains its center and everyone outside its group.</p>
+<p>Suppose there are at least two positives and a negative. All negatives must be in the center’s group. If the center is positive, keep it and one negative. Otherwise, put each group in a fixed circular order. Keep a negative just before a vertex that isn’t negative. The decoder uses that next vertex as its center.</p>
+<p>In the other cases, send nothing for the empty ball, one positive for a singleton, or two positives for the whole graph. Two vertices and zero bits suffice. When two groups each have at least two members, a triple admits eight labelings but keeping one labeled point or nothing gives only seven messages. Two is optimal.</p>
 </section>
 </main>
 <footer><p>Lee-Juntong, NUS</p><p><a href="https://github.com/LJT-TCS/linear-proper-graph-ball-compression/blob/main/paper/main.pdf">Full proof and paper</a> / <a href="https://github.com/LJT-TCS/linear-proper-graph-ball-compression">Verified Lean sources</a></p></footer>

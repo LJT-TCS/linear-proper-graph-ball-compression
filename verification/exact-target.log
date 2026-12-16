@@ -1,0 +1,89 @@
+'Research.Compact.Sharp6.graph_ball_compression_6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.Compact.Sharp6.proper_compression_6' depends on axioms: [propext, Classical.choice, Quot.sound]
+Research.Compact.Uniform.proper_compression_sixteen_thirds {n t : Nat} (hn : 1 ≤ n) (G : Research.Graph n)
+  (tw : Research.TreewidthAtMost G t) : Research.HasProperCompression G (16 * (t + 1) / 3)
+'Research.Compact.Uniform.proper_compression_sixteen_thirds' depends on axioms: [propext, Classical.choice, Quot.sound]
+Research.Compact.Multipartite.exact_two {n : Nat} {G : Research.Graph n} {part : Fin n → Nat}
+  (H : Research.Compact.Multipartite.CompleteParts G part) (x y z w : Fin n) (xy : x ≠ y) (zw : z ≠ w)
+  (a : part x = part y) (b : part z = part w) (d : part x ≠ part z) :
+  Nonempty (Research.ProperCompression n G 2 0) ∧ ¬Research.HasProperCompression G 1
+'Research.Compact.Multipartite.exact_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+Research.Compact.Sharp6.proper_compression_6t_plus_5 {n t : Nat} (hn : 1 ≤ n) (G : Research.Graph n)
+  (htw : Research.TreewidthAtMost G t) : Research.HasProperCompression G (6 * t + 5)
+'Research.Compact.Sharp6.proper_compression_6t_plus_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+Research.Compact.Sharp6.proper_compression_asymptotic {n t : Nat} (hn : 1 ≤ n) (ht : 1 ≤ t) (G : Research.Graph n)
+  (htw : Research.TreewidthAtMost G t) :
+  Research.HasProperCompression G (4 * t + 2 + (Research.Compact.Sharp6.maxStates t).log2)
+'Research.Compact.Sharp6.proper_compression_asymptotic' depends on axioms: [propext, Classical.choice, Quot.sound]
+Research.Compact.Sharp6.combined_proper_compression_5_all {n t : Nat} (hn : 1 ≤ n) (G : Research.Graph n)
+  (htw : Research.TreewidthAtMost G t) : Research.Compact.Sharp6.HasCombinedProperCompression G (5 * (t + 1))
+'Research.Compact.Sharp6.combined_proper_compression_5_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+Research.Compact.Sharp6.combined_proper_compression_asymptotic_4t_sharp {n t : Nat} (hn : 1 ≤ n) (ht : 1 ≤ t)
+  (G : Research.Graph n) (htw : Research.TreewidthAtMost G t) :
+  Research.Compact.Sharp6.HasCombinedProperCompression G (4 * t + 2 + (15 * t + 16).log2)
+'Research.Compact.Sharp6.combined_proper_compression_asymptotic_4t_sharp' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Research.Compact.Sharp6.treedepth_proper_compression_6t_minus_1 {n t : Nat} (hn : 1 ≤ n) (ht : 1 ≤ t)
+  (G : Research.Graph n) (htd : Research.TreedepthAtMost G t) : Research.HasProperCompression G (6 * t - 1)
+'Research.Compact.Sharp6.treedepth_proper_compression_6t_minus_1' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Research.Compact.Sharp6.treedepth_combined_proper_compression_5t {n t : Nat} (hn : 1 ≤ n) (ht : 1 ≤ t)
+  (G : Research.Graph n) (htd : Research.TreedepthAtMost G t) :
+  Research.Compact.Sharp6.HasCombinedProperCompression G (5 * t)
+'Research.Compact.Sharp6.treedepth_combined_proper_compression_5t' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Research.Compact.Improved5UpTo9.proper_compression_5_le_9 {n t : Nat} (ht : t ≤ 9) (hn : 1 ≤ n) (G : Research.Graph n)
+  (tw : Research.TreewidthAtMost G t) : Research.HasProperCompression G (5 * (t + 1))
+'Research.Compact.Improved5UpTo9.proper_compression_5_le_9' depends on axioms: [propext, Classical.choice, Quot.sound]
+Research.Compact.LowerBound.point_budget_lower_bound (t b : Nat) :
+  ∃ n G,
+    1 ≤ n ∧
+      Research.TreewidthAtMost G t ∧
+        ∀ (k : Nat), k ≤ t → ¬Nonempty (Research.Compact.LowerBound.SampleCompression n G k b)
+'Research.Compact.LowerBound.point_budget_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Research.Compact.LowerBound.total_budget_lower_bound (t : Nat) :
+  ∃ n G, 1 ≤ n ∧ Research.TreewidthAtMost G t ∧ ¬Research.HasProperCompression G t
+'Research.Compact.LowerBound.total_budget_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Research.Compact.ForestExact2.exact_tight_treewidth_le_one (t : Nat) (ht : t ≤ 1) :
+  (∀ (n : Nat),
+      1 ≤ n →
+        ∀ (G : Research.Graph n),
+          Research.TreewidthAtMost G t →
+            Nonempty (Research.ProperCompression n G (t + 1) 0) ∧ Research.HasProperCompression G (t + 1)) ∧
+    (∃ n G, 1 ≤ n ∧ Research.TreewidthAtMost G t ∧ ¬Research.HasProperCompression G t) ∧
+      (∃ n G,
+          1 ≤ n ∧
+            Research.TreewidthAtMost G t ∧
+              ∀ (k b : Nat), k + b ≤ t → ¬Nonempty (Research.Compact.LowerBound.SampleCompression n G k b)) ∧
+        ∀ (b : Nat),
+          ∃ n G,
+            1 ≤ n ∧
+              Research.TreewidthAtMost G t ∧
+                ∀ (k : Nat), k ≤ t → ¬Nonempty (Research.Compact.LowerBound.SampleCompression n G k b)
+'Research.Compact.ForestExact2.exact_tight_treewidth_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+Research.Compact.ExactVCDimAndSeparation.ball_vcdim_exact (t : Nat) :
+  (∀ {n : Nat} {G : Research.Graph n},
+      Research.TreewidthAtMost G t →
+        ∀ (A : Research.VertexSet n),
+          Research.Compact.ExactVCDimAndSeparation.BallShatters G A → Research.setCard A ≤ t + 1) ∧
+    ∃ n,
+      1 ≤ n ∧
+        ∃ G,
+          Research.TreewidthAtMost G t ∧
+            ∃ A, Research.setCard A = t + 1 ∧ Research.Compact.ExactVCDimAndSeparation.BallShatters G A
+'Research.Compact.ExactVCDimAndSeparation.ball_vcdim_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+Research.Compact.BridgeFrontier.proper_split_budget_two_t_lower_bound (t b : Nat) (ht : 4 ≤ t) :
+  ∃ n G,
+    1 ≤ n ∧
+      Research.TreewidthAtMost G t ∧
+        ∀ (k kPos kNeg : Nat),
+          (∃ C,
+              Research.Compact.ProperPositiveLowerBound.PosPointsAtMost C kPos ∧
+                Research.Compact.ProperNegativeLowerBound.NegPointsAtMost C kNeg) →
+            t ≤ kNeg + 3 ∧ t ≤ kPos + 3 ∧ 2 * t ≤ kPos + kNeg + 6
+'Research.Compact.BridgeFrontier.proper_split_budget_two_t_lower_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

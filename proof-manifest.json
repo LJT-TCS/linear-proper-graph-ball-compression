@@ -5,7 +5,7 @@
   "constant": 6,
   "bound_declaration": "Research.Compact.Sharp6.proper_compression_6",
   "source_sha256": {
-    "Research.lean": "88be6a1b730dd59122996fa99f76eaa053bc8cdb609b80263d5f271b300032d2",
+    "Research.lean": "0c5d2713cfd04bb3be9ffe8926eb2f7809cc3da75ebce4beadfdc213a3795959",
     "Research/Definitions.lean": "8f575377ffad943e292d825682f58405065817a676a9c2aadb29f3dc90e54a0b",
     "Research/Proofs/A0031/Band.lean": "a313e7c5bac20bb85c3d0629427886045e83d1236f77d232b22026d8cd7c3e60",
     "Research/Proofs/A0031/Direct.lean": "2b34fef42139c8218696a0e94ff6019dbfb59426becedc75c4334cb14edc4fe3",
@@ -26,6 +26,7 @@
     "Research/Proofs/Lead/Improved8.lean": "5d705978abd798537bbc17e5ee2768dfb8ab686002e97cdbee965d4f47e5fe12",
     "Research/Proofs/Lead/LevelGeometry.lean": "46d728fbaf15138d0279145b9d970bd8954ecccdd1be02d0fdce3d27826c71da",
     "Research/Proofs/Lead/LowerBound.lean": "60a0f5f6398d3988942d9c7b2737e801489c0bc49ec167a49ac58b3652b79507",
+    "Research/Proofs/Lead/Multipartite.lean": "74087e3b35f1f653dcf8962d732902efd0bae56d8a1187f5596fd53c0e032ed9",
     "Research/Proofs/Lead/Nested15.lean": "c89b63ed1955be7ea57866d25cd3227c030bbe3ddaa4ed4a6553790691547d8f",
     "Research/Proofs/Lead/NestedCover.lean": "470ad07758e69cadf3598ea00d456141aef9a28dc34f53880e0cc86eb7adc9d5",
     "Research/Proofs/Lead/PathAdhesion.lean": "a6a53889760da1aed729d98fb60baea6fa21f3f49e1e9ab69a4aebeb6557051f",
@@ -35,6 +36,7 @@
     "Research/Proofs/Lead/Sub4tProper.lean": "e6439716ddd9c0a53d9d685037472711aadbca5c945c16b05ee0dab1808d7a54",
     "Research/Proofs/Lead/TreeReduction2t.lean": "152b6bbeab8dfc0907047d520ce22253d0de6639cc566e94711bf8a546858990",
     "Research/Proofs/Lead/TripleCode.lean": "aab7df1a84eca41234c72518d9ea04a68d2197693b3c08385e9d6389dc9c2563",
+    "Research/Proofs/Lead/Uniform.lean": "451f75e01da3441509b64fbb42a82f9147b99cee42071ebe3031e6ec18df4362",
     "Research/Proofs/Lead/UniqueHitCode.lean": "4b1ffd4dabd4045d798d194f59ab2b2e2ea0346afe93d419f4721a2d02f0d93f",
     "Research/Question.lean": "44d6ad259e69fcee4ec0ed9f42fc3c3261c5a840f3a99aa8af4b420e5cc91385",
     "Research/Sanity.lean": "e92a17e0dd798086c900aec8b136374dfefe41d8f680a71ef92dc25e40f1726f"

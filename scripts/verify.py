@@ -11,7 +11,18 @@ def main():
     out=ROOT/'verification'; out.mkdir(exist_ok=True)
     source_hashes={p.relative_to(ROOT).as_posix():hashlib.sha256(p.read_bytes()).hexdigest()
                    for p in [ROOT/'Research.lean',*sorted((ROOT/'Research').rglob('*.lean'))]}
-    assert all(source_hashes[k]==v for k,v in spec['source_sha256'].items()), 'Source hash mismatch'
+    assert source_hashes == spec['source_sha256'], 'Source hash mismatch'
+    extra = ['Research.Compact.' + name for name in (
+        'Uniform.proper_compression_sixteen_thirds', 'Multipartite.exact_two',
+        'Sharp6.proper_compression_6t_plus_5', 'Sharp6.proper_compression_asymptotic',
+        'Sharp6.combined_proper_compression_5_all',
+        'Sharp6.combined_proper_compression_asymptotic_4t_sharp',
+        'Sharp6.treedepth_proper_compression_6t_minus_1',
+        'Sharp6.treedepth_combined_proper_compression_5t',
+        'Improved5UpTo9.proper_compression_5_le_9',
+        'LowerBound.point_budget_lower_bound', 'LowerBound.total_budget_lower_bound',
+        'ForestExact2.exact_tight_treewidth_le_one', 'ExactVCDimAndSeparation.ball_vcdim_exact',
+        'BridgeFrontier.proper_split_budget_two_t_lower_bound')]
     steps=[]
     def run(command,name):
         p=subprocess.run(command,cwd=ROOT,text=True,encoding='utf-8',errors='replace',capture_output=True)
@@ -29,11 +40,15 @@ def main():
         'run_elab do\n  match ← Lean.getConstInfo `'+spec['declaration']+' with\n'
         '  | .thmInfo _ => pure ()\n  | _ => throwError "Expected a theorem declaration"\n'
         '#print axioms '+spec['declaration']+'\n#print axioms '+spec['bound_declaration']+'\n',encoding='utf-8')
+    with audit.open('a', encoding='utf-8') as f:
+        for name in extra:
+            f.write(f'#check {name}\n#print axioms {name}\n')
     text=run(['lake','env','lean','verification/ExactTarget.lean'],'exact-target.log')
     groups=re.findall(r'depends on axioms:\s*\[([^\]]*)\]',text,re.S)
     axioms={x.strip() for g in groups for x in g.split(',') if x.strip()}
     allowed={'propext','Classical.choice','Quot.sound'}
-    assert re.search("'"+re.escape(spec['declaration'])+"' (?:depends on axioms:|does not depend on any axioms)",text)
+    for name in [spec['declaration'], spec['bound_declaration'], *extra]:
+        assert re.search("'"+re.escape(name)+r"'\s+(?:depends on axioms:|does not depend on any axioms)",text), name
     assert axioms<=allowed, f'Unexpected axioms: {axioms-allowed}'
     assert "declaration uses 'sorry'" not in text
     if not args.skip_replay:
@@ -43,6 +58,7 @@ def main():
             'bound_declaration':spec['bound_declaration'],'axioms':sorted(axioms),'allowed_axioms':sorted(allowed),
             'fresh_kernel_replay':not args.skip_replay,'source_sha256':source_hashes,'steps':steps,
             'kernel_scope':'Replays using the pinned Lean kernel implementation, including all imports; not a different proof assistant.'}
+    result['additional_declarations'] = extra
     (out/'result.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8')
     print(json.dumps({k:result[k] for k in ['accepted','declaration','axioms','fresh_kernel_replay']}))
 if __name__=='__main__': main()

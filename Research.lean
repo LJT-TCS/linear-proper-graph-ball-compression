@@ -15,3 +15,5 @@ import Research.Proofs.Lead.Improved5UpTo9
 import Research.Proofs.Lead.CombinedBudget5All
 import Research.Proofs.Lead.BridgeFrontier
 import Research.Proofs.Lead.Sharp6
+import Research.Proofs.Lead.Uniform
+import Research.Proofs.Lead.Multipartite

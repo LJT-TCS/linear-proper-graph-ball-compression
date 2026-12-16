@@ -1,0 +1,136 @@
+ℹ [3/37] Replayed Research.Question
+info: Research/Question.lean:13:0: Research.Question : Prop
+info: Research/Question.lean:14:0: 'Research.question_iff_source_statement' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [4/37] Replayed Research.Sanity
+info: Research/Sanity.lean:55:0: Research.LinearTreedepthCompressionConjecture : Prop
+info: Research/Sanity.lean:56:0: Research.LinearTreewidthCompressionConjecture : Prop
+info: Research/Sanity.lean:57:0: 'Research.negative_radius_empty' depends on axioms: [propext, Quot.sound]
+info: Research/Sanity.lean:58:0: 'Research.radius_zero' depends on axioms: [propext]
+info: Research/Sanity.lean:59:0: 'Research.within_self' does not depend on any axioms
+info: Research/Sanity.lean:60:0: 'Research.within_edgeless' does not depend on any axioms
+info: Research/Sanity.lean:61:0: 'Research.ancestor_depth_lt' depends on axioms: [propext, Quot.sound]
+info: Research/Sanity.lean:62:0: 'Research.no_ancestor_cycle' depends on axioms: [propext, Quot.sound]
+⚠ [9/37] Replayed Research.Proofs.Lead.NestedCover
+warning: Research/Proofs/Lead/NestedCover.lean:29:57: This simp argument is unused:
+  Classical.not_imp
+
+Hint: Omit it from the simp argument list.
+  simp only [̵C̵l̵a̵s̵s̵i̵c̵a̵l̵.̵n̵o̵t̵_̵f̵o̵r̵a̵l̵l̵,̵C̵l̵a̵s̵s̵i̵c̵a̵l̵.̵n̵o̵t̵_̵i̵m̵p̵,̵n̵o̵t̵_̵e̵x̵i̵s̵t̵s̵]̵[̲C̲l̲a̲s̲s̲i̲c̲a̲l̲.̲n̲o̲t̲_̲f̲o̲r̲a̲l̲l̲,̲ ̲n̲o̲t̲_̲e̲x̲i̲s̲t̲s̲]̲ at fail
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+ℹ [24/37] Replayed Research.Proofs.Lead.ForestExact2
+info: Research/Proofs/Lead/ForestExact2.lean:877:0: 'Research.Compact.ForestExact2.width_one_base_2_0' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Research/Proofs/Lead/ForestExact2.lean:878:0: 'Research.Compact.ForestExact2.width_one_exact_2_0' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Research/Proofs/Lead/ForestExact2.lean:879:0: 'Research.Compact.ForestExact2.hasProperCompression_width_one_2' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Research/Proofs/Lead/ForestExact2.lean:880:0: 'Research.Compact.ForestExact2.improper_total_budget_lower_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Research/Proofs/Lead/ForestExact2.lean:881:0: 'Research.Compact.ForestExact2.exact_tight_treewidth_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Research/Proofs/Lead/ForestExact2.lean:882:0: 'Research.Compact.ForestExact2.exact_tight_treewidth_one_proper' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Research/Proofs/Lead/ForestExact2.lean:883:0: 'Research.Compact.ForestExact2.exact_tight_treewidth_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Research/Proofs/Lead/ForestExact2.lean:884:0: 'Research.Compact.ForestExact2.exact_tight_treewidth_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [26/37] Replayed Research.Proofs.Lead.Sub4tProper
+info: Research/Proofs/Lead/Sub4tProper.lean:3693:0: 'Research.Compact.Sub4tProper.proper_point_budget_4t_minus_1_ge_2' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Research/Proofs/Lead/Sub4tProper.lean:3694:0: 'Research.Compact.Sub4tProper.proper_point_budget_sub_4t' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Research/Proofs/Lead/Sub4tProper.lean:3695:0: 'Research.Compact.Sub4tProper.proper_compression_6_ge_8' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Research/Proofs/Lead/Sub4tProper.lean:3696:0: 'Research.Compact.Sub4tProper.proper_compression_6t_plus_9' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Research/Proofs/Lead/Sub4tProper.lean:3697:0: 'Research.Compact.Sub4tProper.proper_compression_asymptotic_sub_4t' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+ℹ [27/37] Replayed Research.Proofs.Lead.Improved6
+info: Research/Proofs/Lead/Improved6.lean:5054:0: 'Research.Compact.Improved6.scheme_vt_4t_plus_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Research/Proofs/Lead/Improved6.lean:5055:0: 'Research.Compact.Improved6.proper_compression_vt_4t_plus_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Research/Proofs/Lead/Improved6.lean:5056:0: 'Research.Compact.Improved6.proper_compression_6' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Research/Proofs/Lead/Improved6.lean:5057:0: 'Research.Compact.Improved6.graph_ball_compression_6' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [29/37] Replayed Research.Proofs.Lead.Improved5AndImproper4
+info: Research/Proofs/Lead/Improved5AndImproper4.lean:4009:0: 'Research.Compact.Improved5AndImproper4.varWord_inj' depends on axioms: [propext, Quot.sound]
+info: Research/Proofs/Lead/Improved5AndImproper4.lean:4010:0: 'Research.Compact.Improved5AndImproper4.varWord_length_le' depends on axioms: [propext, Quot.sound]
+info: Research/Proofs/Lead/Improved5AndImproper4.lean:4011:0: 'Research.Compact.Improved5AndImproper4.bridge_exit_absorb_witness' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Research/Proofs/Lead/Improved5AndImproper4.lean:4012:0: 'Research.Compact.Improved5AndImproper4.improper_point_budget_vt_2t_plus_2' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Research/Proofs/Lead/Improved5AndImproper4.lean:4013:0: 'Research.Compact.Improved5AndImproper4.improper_compression_4_all' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Research/Proofs/Lead/Improved5AndImproper4.lean:4014:0: 'Research.Compact.Improved5AndImproper4.proper_point_budget_vt_4t' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Research/Proofs/Lead/Improved5AndImproper4.lean:4015:0: 'Research.Compact.Improved5AndImproper4.proper_compression_width_two' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Research/Proofs/Lead/Improved5AndImproper4.lean:4016:0: 'Research.Compact.Improved5AndImproper4.proper_compression_width_three' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Research/Proofs/Lead/Improved5AndImproper4.lean:4017:0: 'Research.Compact.Improved5AndImproper4.proper_compression_width_four' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Research/Proofs/Lead/Improved5AndImproper4.lean:4018:0: 'Research.Compact.Improved5AndImproper4.proper_compression_width_five' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Research/Proofs/Lead/Improved5AndImproper4.lean:4019:0: 'Research.Compact.Improved5AndImproper4.proper_compression_5_le_3' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+ℹ [31/37] Replayed Research.Proofs.Lead.Improved5UpTo9
+info: Research/Proofs/Lead/Improved5UpTo9.lean:5080:0: 'Research.Compact.Improved5UpTo9.proper_point_budget_vt_4t_minus_1' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Research/Proofs/Lead/Improved5UpTo9.lean:5081:0: 'Research.Compact.Improved5UpTo9.proper_compression_width_two_15' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Research/Proofs/Lead/Improved5UpTo9.lean:5082:0: 'Research.Compact.Improved5UpTo9.proper_compression_width_three_20' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Research/Proofs/Lead/Improved5UpTo9.lean:5083:0: 'Research.Compact.Improved5UpTo9.proper_compression_width_four_25' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Research/Proofs/Lead/Improved5UpTo9.lean:5084:0: 'Research.Compact.Improved5UpTo9.proper_compression_width_five_30' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Research/Proofs/Lead/Improved5UpTo9.lean:5085:0: 'Research.Compact.Improved5UpTo9.proper_compression_width_six_35' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Research/Proofs/Lead/Improved5UpTo9.lean:5086:0: 'Research.Compact.Improved5UpTo9.proper_compression_width_seven_40' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Research/Proofs/Lead/Improved5UpTo9.lean:5087:0: 'Research.Compact.Improved5UpTo9.proper_compression_width_eight_45' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Research/Proofs/Lead/Improved5UpTo9.lean:5088:0: 'Research.Compact.Improved5UpTo9.proper_compression_width_nine_50' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Research/Proofs/Lead/Improved5UpTo9.lean:5089:0: 'Research.Compact.Improved5UpTo9.proper_compression_5_le_9' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Research/Proofs/Lead/Improved5UpTo9.lean:5090:0: 'Research.Compact.Improved5UpTo9.maxStatesVT4tM1_le_sub4tPoly_three_pow' depends on axioms: [propext, Quot.sound]
+info: Research/Proofs/Lead/Improved5UpTo9.lean:5091:0: 'Research.Compact.Improved5UpTo9.proper_compression_sub_506' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [32/37] Replayed Research.Proofs.Lead.CombinedBudget5All
+info: Research/Proofs/Lead/CombinedBudget5All.lean:1776:0: 'Research.Compact.CombinedBudget5All.hasCombinedProperCompression_of_hasProperCompression' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Research/Proofs/Lead/CombinedBudget5All.lean:1777:0: 'Research.Compact.CombinedBudget5All.two_pow_mul_prod_le_two_pow' depends on axioms: [propext, Quot.sound]
+info: Research/Proofs/Lead/CombinedBudget5All.lean:1778:0: 'Research.Compact.CombinedBudget5All.two_pow_mul_prod_le_three_pow' depends on axioms: [propext, Quot.sound]
+info: Research/Proofs/Lead/CombinedBudget5All.lean:1779:0: 'Research.Compact.CombinedBudget5All.two_pow_mul_buildCandsComb_length_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Research/Proofs/Lead/CombinedBudget5All.lean:1780:0: 'Research.Compact.CombinedBudget5All.combined_proper_compression_asymptotic_4t' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Research/Proofs/Lead/CombinedBudget5All.lean:1781:0: 'Research.Compact.CombinedBudget5All.combined_proper_compression_asymptotic_412' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Research/Proofs/Lead/CombinedBudget5All.lean:1782:0: 'Research.Compact.CombinedBudget5All.combined_proper_compression_5_ge_7' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: Research/Proofs/Lead/CombinedBudget5All.lean:1783:0: 'Research.Compact.CombinedBudget5All.combined_proper_compression_5_all' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+✔ [34/37] Built Research.Proofs.Lead.Multipartite (2.5s)
+✔ [35/37] Built Research.Proofs.Lead.Uniform (53s)
+✔ [36/37] Built Research (1.1s)
+Build completed successfully (37 jobs).
