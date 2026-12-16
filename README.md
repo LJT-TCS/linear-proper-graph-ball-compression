@@ -1,32 +1,34 @@
 # Linear proper sample compression for graph balls
 
-Every finite nonempty unweighted simple graph of treewidth at most t admits an ordinary proper labeled sample compression scheme of total size at most **15(t+1)**. Retained vertices form an unordered labeled subsample; every auxiliary bit is charged. The decoder always returns a graph ball.
+**Lee-Juntong**, National University of Singapore · itachi12138@gmail.com
 
-Author: **Lee-Juntong**, NUS · itachi12138@gmail.com.
+For every finite nonempty unweighted simple graph of treewidth at most **t**, the balls admit a proper labeled compression scheme of total size **at most 6t + 5**. This gives **K = 6** in [the fixed problem](Research/Question.lean). The graph may be disconnected. Negative integer radii give the empty ball.
 
-## Build and verify
+[Paper](paper/main.pdf) · [LaTeX](paper/main.tex) · [Interactive explanation](explainer.html) · [Main Lean proof](Research/Proofs/Lead/Sharp6.lean)
 
-Install Lean using elan. The toolchain is pinned by `lean-toolchain`; the proof uses bundled Init/Std and no external Lean dependencies.
+## What is counted
 
-```sh
+The compressor keeps an unordered labeled subsample and a bit string. The decoder is fixed for the graph and always returns a ball. For every realizable sample the returned ball must agree with all original labels. The problem asks for separate point and bit caps fixed in advance for the graph.
+
+| Guarantee | Bound | Lean source |
+| --- | --- | --- |
+| Fixed caps, t ≥ 1 | 4t + 2 points and 2t + 3 bits | [Sharp6](Research/Proofs/Lead/Sharp6.lean) |
+| Fixed caps, t ≤ 9 | Total at most 5(t + 1) | [Improved5UpTo9](Research/Proofs/Lead/Improved5UpTo9.lean) |
+| Combined cost per sample | At most 5(t + 1), also 4t + 2 + ⌊log₂(15t + 16)⌋ for t ≥ 1 | [Sharp6](Research/Proofs/Lead/Sharp6.lean) |
+| Treedepth at most d ≥ 1 | Fixed total at most 6d − 1, combined at most 5d | [Sharp6](Research/Proofs/Lead/Sharp6.lean) |
+| Worst case at width at most t | At least t + 1 total, exact for t = 0, 1 | [Lower bound](Research/Proofs/Lead/LowerBound.lean), [forests](Research/Proofs/Lead/ForestExact2.lean) |
+
+Combined cost allows the space used by points and bits to trade off within a single message. The two fixed caps can attain their maxima on different samples. The lower bound concerns the worst graph in the class for each width. The construction uses classical choice.
+
+## Reproduce
+
+Install elan and Python 3. The pinned Lean 4.29.1 project uses bundled Init and Std.
+
+~~~sh
 lake build
 python scripts/verify.py
-```
+~~~
 
-The default build includes the entire proof. The verifier checks the closed theorem `Research.Compact.Nested.graph_ball_compression_15 : Research.Question`, its theorem-declaration status and standard axiom dependencies, then runs `leanchecker --fresh` over the whole import closure. Allowed axioms are `propext`, `Classical.choice`, `Quot.sound`. The exact source hashes and verification logs are recorded in `proof-manifest.json` and `verification/`.
+The default build includes the modular development and the standalone proof, namespaced as `Research.Compact.Sharp6` to allow both to coexist. The verifier checks the source manifest, the exact target and explicit constant, axiom dependencies, and a fresh replay of the import closure in the same Lean kernel. Only `propext`, `Classical.choice` and `Quot.sound` are allowed.
 
-## Overview
-
-[Open the illustrated HTML explainer](explainer.html) for the problem, an interactive example, and the proof idea. The HTML is self-contained: download it and open it in any browser.
-
-## Result and scope
-
-The target is the proper treewidth branch of the question in Bourneuf, Hodor, Micek and Rambaud, [*Sample compression schemes for balls in structurally sparse graphs*](https://arxiv.org/html/2604.02949v1). The theorem concerns ordinary messages, including all point and bit costs. The construction is classical and noncomputable; no running-time or optimal-constant claim is made. Integer radii allow an empty ball; the graph may be disconnected.
-
-The fixed formal statement and definitions are in [Question.lean](Research/Question.lean) and [Definitions.lean](Research/Definitions.lean). The proof starts at [Research.Proofs.Lead.Nested15](Research/Proofs/Lead/Nested15.lean).
-
-## Paper
-
-[Read the companion manuscript](paper/main.pdf) · [LaTeX and bibliography](paper/) · [Venue and build guidance](paper/README.md)
-
-The 17-page article includes complete mathematical proofs and is prepared in the initial-submission format recommended by TheoretiCS, a single-blind journal. Author: Lee-Juntong, NUS. It is a public manuscript for author review and has not been submitted. Theorem verification establishes the formal proposition; mathematical exposition, source correspondence and bibliographic comparisons are reviewed separately.
+The treewidth question comes from Section 9 of [Bourneuf, Hodor, Micek and Rambaud](https://arxiv.org/html/2604.02949v1). Download [the HTML explainer](explainer.html) to try the graph example offline.

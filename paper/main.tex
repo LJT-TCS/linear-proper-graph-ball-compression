@@ -1,14 +1,24 @@
 \documentclass[11pt]{article}
 
-\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm}
-\usepackage{booktabs}
-\usepackage{enumitem}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{lmodern}
 \usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{decorations.pathreplacing,arrows.meta}
 \PassOptionsToPackage{hyphens}{url}
-\usepackage[hidelinks]{hyperref}
+\usepackage{hyperref}
+
+\definecolor{linknavy}{RGB}{0,35,95}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=linknavy,
+  citecolor=linknavy,
+  urlcolor=linknavy
+}
+
 \setlength{\emergencystretch}{2em}
 
 \newtheorem{theorem}{Theorem}[section]
@@ -22,34 +32,19 @@
 
 \newcommand{\N}{\mathbb{N}}
 \newcommand{\Z}{\mathbb{Z}}
-\newcommand{\Within}{\mathrm{Within}}
-\newcommand{\dist}{d}
 \newcommand{\Balls}{\mathcal{B}}
 \newcommand{\Samples}{\mathcal{S}}
 \newcommand{\RealSamples}{\mathcal{S}_{\mathrm{real}}}
 \newcommand{\supp}{\operatorname{supp}}
-\newcommand{\key}{\operatorname{key}}
-\newcommand{\rep}{\operatorname{rep}}
-\newcommand{\Band}{\operatorname{Band}}
-\newcommand{\Gates}{\operatorname{Gates}}
-\newcommand{\cut}{\operatorname{cut}}
-\newcommand{\layout}{\operatorname{layout}}
-\newcommand{\core}{\operatorname{core}}
-\newcommand{\Good}{\operatorname{Good}}
-\newcommand{\enum}{\operatorname{enum}}
-\newcommand{\idx}{\operatorname{idx}}
-\newcommand{\bin}{\operatorname{bin}}
-\newcommand{\slot}{\operatorname{slot}}
-\newcommand{\wire}{\operatorname{wire}}
-\newcommand{\Orig}{\operatorname{Orig}}
-\newcommand{\CutSet}{\operatorname{Cut}}
 \newcommand{\tw}{\operatorname{tw}}
-\newcommand{\ind}[1]{\mathbf{1}_{#1}}
-\newcommand{\repofile}[2]{\href{https://github.com/LJT-TCS/linear-proper-graph-ball-compression/blob/267379b581c96ff766edf18fde2dc06b27110547/#1}{\texttt{#2}}}
+\newcommand{\td}{\operatorname{td}}
+\newcommand{\core}{\operatorname{core}}
+\newcommand{\dist}{d}
+\newcommand{\step}{\operatorname{step}}
 
-\title{Linear Proper Sample Compression for Balls in Graphs of Bounded Treewidth}
+\title{Linear Proper Sample Compression for Balls in Graphs\\of Bounded Treewidth and Treedepth}
 \author{Lee-Juntong\\
-NUS\\
+National University of Singapore\\
 \texttt{itachi12138@gmail.com}}
 \date{}
 
@@ -57,704 +52,790 @@ NUS\\
 \maketitle
 
 \begin{abstract}
-We prove that for every finite nonempty unweighted simple graph $G$ of treewidth at most $t$, the class of arbitrary-radius balls in $G$ admits an ordinary proper labeled sample compression scheme of total size at most $15(t+1)$. In the ordinary model, messages consist of an unordered labeled subsample and a finite bitstring with every retained vertex and auxiliary bit charged to the budget, and a single reconstructor fixed per graph always outputs a ball in $G$. This removes the logarithmic factor from the $\mathcal{O}(t \log t)$ ordinary proper scheme of Bourneuf, Hodor, Micek, and Rambaud (2026) and resolves the proper treewidth branch of their linear compression question for unweighted graphs. Two simplifications yield the bound: a headerless three-anchor separator locator obtained by contracting the original tree decomposition one edge at a time, and a minimal nested-cover argument producing private tight positive witnesses whose wall radii are recovered directly from an unordered witness set and an active-wall mask, without transmitting a witness permutation. The proof is a classical existence argument and is formally verified in Lean~4.
+We resolve the linear proper sample compression problem of Bourneuf, Hodor, Micek, and Rambaud (2026) for balls in finite unweighted simple graphs of bounded treewidth. For every finite nonempty graph $G$ of treewidth at most $t$, we construct an ordinary proper labeled sample compression scheme for the family $\Balls(G)$ of arbitrary-radius balls in which each compressed message consists of an \emph{unordered} labeled subsample $s'$ together with a finite bitstring $\omega \in \{0,1\}^*$, a single reconstructor fixed for $G$ always outputs a ball in $\Balls(G)$, and every retained vertex and auxiliary bit counts toward the compression size:
+\begin{enumerate}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item \emph{Separate-budget proper compression:} $\Balls(G)$ admits an ordinary proper scheme with fixed per-graph point and bit budgets $(k, b)$ satisfying $k + b \le 6t + 5 \le 6(t + 1)$ for all $t \ge 0$ (with exact optimal size $1$ at $t = 0$), and $k = 4t + 2$ with $k + b \le (4 + \frac{2}{3}\log_2 3)t + \mathcal{O}(\log t) \approx 5.0566\,t + \mathcal{O}(\log t)$ for all $t \ge 1$.
+\item \emph{Combined-budget proper compression:} Measuring total message size $|s'| + |\omega|$ per sample, an exact power-of-$2$ fiber-product cancellation $2^{|U|} \prod_{y \in U} |H(y)| \le 2^{|W|}$ eliminates the separate-budget decoupling loss, yielding $|s'| + |\omega| \le 4t + 2 + \lfloor \log_2(15t + 16) \rfloor = 4t + \mathcal{O}(\log t)$ for all $t \ge 1$ (matching the $4t$ leading slope of ordered arrays even when every auxiliary bit is charged) and uniform $|s'| + |\omega| \le 5(t + 1)$ for all $t \ge 0$.
+\item \emph{Bounded treedepth:} Via the sharp structural embedding $\tw(G) \le \td(G) - 1$, every finite nonempty graph of treedepth at most $t$ ($t \ge 1$) admits ordinary proper ball compression of separate budget $6t - 1$ and combined budget $5t$.
+\end{enumerate}
+Our construction replaces ordered witness-to-separator pairing with two combinatorial ingredients: a five-stratum virtual-tree separator locator on a binarized tree decomposition that absorbs up to three locator anchors into positive distance witnesses, and sum-minimal nested wall covers whose unique-hit observable fibers bound active-wall disambiguation simultaneously by Steiner's $3^{|W|/3}$ integer-partition product and by $2^{|W| - |U|}$. We complement these upper bounds with unconditional linear lower bounds ($k \ge t + 1$ for any scheme, $\mathrm{VC}(\Balls(G)) = t + 1$, and $k_{\mathrm{pos}} \ge t - 3$, $k_{\mathrm{neg}} \ge t - 3$, $k_{\mathrm{pos}} + k_{\mathrm{neg}} \ge 2t - 6$ for proper schemes), a uniform $4(t + 1)$ positive-only improper scheme, and seven counterexamples showing why $5.0566\,t$ is the natural structural limit of $2t$-wall fiber encodings under separate budgets. The proofs have been formally verified using the Lean~4 theorem prover.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
 
-Sample compression schemes, introduced by Littlestone and Warmuth (1986) and developed systematically by Floyd and Warmuth~\cite{FW95}, capture how a learning rule summarizes an arbitrarily large realizable labeled sample into a bounded subsample and bounded auxiliary side information from which a consistent hypothesis can be reconstructed. Any concept class admitting a bounded-size scheme has bounded Vapnik--Chervonenkis (VC) dimension. Conversely, Moran and Yehudayoff~\cite{MY16} established a $2^{\mathcal{O}(d)}$ upper bound for every class of VC dimension $d$; more recently, Cai et al.~\cite{CaiEtAl26} obtained an $\mathcal{O}(d^2 \log^2 d)$ general bound, and Chernikov~\cite{Chernikov26} proved that every nonempty class of VC dimension $d$ admits a \emph{proper} scheme---whose reconstructor always outputs a concept in the class---of size $2^{\mathcal{O}(d)}$. Floyd and Warmuth's conjecture~\cite{FW95} that size $\mathcal{O}(d)$ suffices in general remains open.
+Sample compression schemes, introduced by Littlestone and Warmuth~\cite{LW86} in the wake of Valiant's PAC learning model~\cite{Val84} and developed systematically by Floyd and Warmuth~\cite{FW95}, formalize how a learning rule can summarize an arbitrarily large realizable labeled sample $s = (X^+, X^-)$ into a bounded labeled subsample $s' \sqsubseteq s$ and a bounded binary string $\omega \in \{0,1\}^*$ from which a fixed reconstruction map $\rho(s', \omega)$ recovers a hypothesis consistent with $s$. In contrast to uniform-convergence arguments driven directly by Vapnik--Chervonenkis (VC) dimension~\cite{VC71,BEHW89} and the Sauer--Shelah--Perles growth lemma~\cite{Sau72,She72,BR95} (or one-inclusion graph prediction strategies achieving optimal PAC sample complexity~\cite{HLW94,Han16}), sample compression provides a purely structural certificate of generalization that extends across supervised and agnostic settings~\cite{DMY16}.
 
-For balls in graphs, Chalopin, Chepoi, Mc Inerney, Ratel, and Vax\`es~\cite{ChalopinEtAl23} constructed constant-size proper schemes for several metric graph families. Bourneuf, Hodor, Micek, and Rambaud~\cite{BHMR26} proved that balls in any graph of treewidth at most $t$ (or cliquewidth at most $t$) admit an ordinary proper sample compression scheme of size $\mathcal{O}(t \log t)$. This is optimal up to the logarithmic factor: as noted in~\cite{BHMR26}, the bipartite incidence graph between $[t]$ and $2^{[t]}$ has treewidth $t$ and ball VC dimension at least $t$, forcing every compression scheme to have size at least $t/5$ by~\cite{FW95}.
+By a compactness theorem of Ben-David and Litman~\cite{BDL98}, existence of size-$k$ compression schemes reduces to finite domains. Whether every concept class of VC dimension $d$ admits a sample compression scheme of linear size $\mathcal{O}(d)$---the sample compression conjecture of Floyd and Warmuth~\cite{FW95,War03}---remains a flagship open problem in learning theory. Optimal schemes of size $d$ have been constructed for structured set systems including intersection-closed classes~\cite{HSW90}, maximum classes~\cite{FW95,KW07,RBR09,RR12}, extremal (ample) classes via corner peelings and cubical geometry~\cite{MW16,CCMW22} (see also connections to recursive teaching~\cite{DFSZ14,MSWY15}), and topes of complexes of oriented matroids~\cite{CKP24}. At the same time, P\'alv\"olgyi and Tardos~\cite{PT20} exhibited VC-$d$ classes admitting no \emph{unlabeled} scheme of size $d$, and Chase, Chornomaz, Hanneke, Moran, and Yehudayoff~\cite{CCHMY24} proved via dual VC dimension that embedding general VC-$d$ classes into extremal classes requires exponential blowup. For arbitrary VC-$d$ classes, Moran and Yehudayoff~\cite{MY16} established the first constant-size ($2^{\mathcal{O}(d)}$) improper scheme (following $O(d 2^d \log \log |\mathcal{C}|)$ bounds~\cite{MSWY15}), Cai et al.~\cite{CaiEtAl26} recently achieved $\mathcal{O}(d^2 \log^2 d)$ improper compression, and Chernikov~\cite{Chernikov26} proved that every nonempty VC-$d$ class admits a \emph{proper} scheme---whose reconstructor always outputs a concept in the class---of size $2^{\mathcal{O}(d)}$.
 
-The logarithmic overhead in~\cite{BHMR26} arises from their intermediate \emph{array} model, in which messages are ordered tuples in $(V(G) \cup \{\bot\})^m$. For treewidth at most $t$, they construct a proper array scheme of size $4t+7$; however, in the \emph{ordinary} model a message consists of an \emph{unordered} labeled subsample together with an explicitly counted bitstring, and the standard translation records arbitrary role information using $\mathcal{O}(m \log m)$ bits in the worst case. As highlighted in~\cite[Section~3.1]{BHMR26}, pairing retained witnesses with separator vertices is the source of this $\log t$ loss. In~\cite[Section~9]{BHMR26}, they explicitly asked whether balls in graphs of treewidth (respectively, cliquewidth) at most $t$ admit a (proper) ordinary sample compression scheme of size $\mathcal{O}(t)$.
+Set systems induced by graph distances and metric balls $\Balls(G) = \{ B_G(c, r) : c \in V(G),\; r \in \Z \}$ form a prominent testbed at the interface of learning theory, metric graph theory~\cite{KKRUW97,BC08}, and structural sparsity~\cite{RS86,NdM12}. Following Chepoi, Estellon, and Vax\`es's proof that balls in planar graphs have VC dimension at most $4$~\cite{CEV07} (building on fractional Helly properties for bounded-VC families~\cite{Mat04}), Bousquet and Thomass\'e~\cite{BT15} bounded the ball VC dimension of $K_r$-minor-free graphs, enabling linear packing--covering dualities~\cite{BCvBE+21} and subquadratic diameter algorithms on bounded-distance-VC classes~\cite{DHV20} alongside tree-approximation results in $\delta$-hyperbolic graphs~\cite{CDEHV08}. Directly targeting sample compression for $\Balls(G)$, Chalopin, Chepoi, Mc~Inerney, Ratel, and Vax\`es~\cite{ChalopinEtAl23} constructed constant-size proper schemes for trees, interval graphs, cycles, and graphs of bounded hyperbolic or modular structure.
 
-We resolve the proper treewidth branch of this question for finite unweighted simple graphs, establishing an explicit linear bound in the ordinary model.
+Recently, Bourneuf, Hodor, Micek, and Rambaud~\cite{BHMR26} studied $\Balls(G)$ on graphs of treewidth at most $t$~\cite{RS86,Bod98} (where $\mathrm{VC}(\Balls(G)) \le t + 1$). Working first in an intermediate \emph{ordered-array} model---in which messages are ordered tuples in $(V(G) \cup \{\bot\})^m$---they constructed a proper array scheme of length $4t + 7$. In the standard \emph{ordinary} labeled sample compression model, however, the retained subsample $s'$ is an \emph{unordered} subset of the input sample and every bit of side information $\omega$ counts toward the budget. Translating an ordered tuple of $\Theta(t)$ vertices into an unordered subsample plus role-assignment bits incurs an $\mathcal{O}(t \log t)$ overhead in order to pair retained distance witnesses with vertices of a balanced separator~\cite[Section~3.1]{BHMR26}. Consequently, Bourneuf et al.\ obtained an ordinary proper scheme of size $\mathcal{O}(t \log t)$ and explicitly asked~\cite[Section~9]{BHMR26} whether balls in graphs of treewidth (or cliquewidth~\cite{CO00}) at most $t$ admit an ordinary proper sample compression scheme of linear size $\mathcal{O}(t)$.
 
-\begin{theorem}\label{thm:main}
-Let $t \in \N$, and let $G$ be a finite nonempty unweighted simple graph of treewidth at most $t$. Then:
-\begin{enumerate}[label=\textup{(\roman*)},nosep]
-\item If $t = 0$, the class $\Balls(G)$ of arbitrary-radius balls in $G$ admits an ordinary proper labeled sample compression scheme with point budget $k = 1$ and bit budget $b = 0$ \textup{(}total size $1$\textup{)}.
-\item For every $t \ge 0$, $\Balls(G)$ admits an ordinary proper labeled sample compression scheme with point budget $k = 4t + 7$ and bit budget $b = 5t + 14$ \textup{(}total size $9t + 21$\textup{)}.
+\subsection{Main Results}
+
+We resolve the proper treewidth branch of this problem for finite unweighted simple graphs, obtaining explicit small linear bounds in both standard variants of the ordinary model: the \emph{separate-budget} model (fixed per-graph budgets $|s'| \le k$ and $|\omega| \le b$, total size $k + b$) and the \emph{combined-budget} model (per-sample total size $|s'| + |\omega| \le m$).
+
+To state the asymptotic separate-budget constant explicitly, define $g : \N \to \N$ by $g(0) = g(1) = 1$, $g(2) = 2$, $g(3) = 3$, $g(4) = 4$, and
+\begin{equation}\label{eq:g-rec}
+g(m + 5) \;:=\; 3\,g(m + 2) \qquad (m \in \N),
+\end{equation}
+so that $g(m) \le 3^{\lfloor (m+2)/3 \rfloor}$ bounds the maximum product of positive integers summing to at most $m$ (Steiner's classical partition-product bound~\cite{Ste1850}), and define
+\begin{equation}\label{eq:Nmax}
+N_{\max}(t) \;:=\; 5(t + 1) + (26t + 84)\,g(t + 1) + (26t + 20)\,g(t)^2.
+\end{equation}
+
+\begin{theorem}[Separate-budget ordinary proper compression]\label{thm:main-separate}
+Let $G$ be a finite nonempty unweighted simple graph with $\tw(G) \le t$.
+\begin{enumerate}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item \emph{Exact bound at $t = 0$:} If $\tw(G) = 0$, $\Balls(G)$ admits an ordinary proper labeled sample compression scheme with $(k, b) = (1, 0)$ \textup{(}total size $1$\textup{)}, and no proper scheme of total size $0$ exists for all nonempty width-$0$ graphs.
+\item \emph{Asymptotic slope $4 + \frac{2}{3}\log_2 3 \approx 5.0566$:} For every $t \ge 1$, $\Balls(G)$ admits an ordinary proper scheme with point budget $k = 4t + 2$ and bit budget $b = \lfloor \log_2 N_{\max}(t) \rfloor$, achieving total size
+\[
+k + b \;=\; 4t + 2 + \bigl\lfloor \log_2 N_{\max}(t) \bigr\rfloor \;=\; \Bigl(4 + \frac{2}{3}\log_2 3\Bigr)t + \mathcal{O}(\log t) \;\approx\; 5.0566\,t + \mathcal{O}(\log t).
+\]
+\item \emph{Uniform linear bound:} For every $t \ge 0$, $\Balls(G)$ admits an ordinary proper scheme of separate budget $k + b \le 6t + 5$ \textup{(}via $(k, b) = (4t + 2, 2t + 3)$ for $t \ge 1$ and $(1, 0)$ for $t = 0$\textup{)}, and in particular $k + b \le 6(t + 1)$ for all $t \ge 0$.
 \end{enumerate}
-In particular, choosing the scheme in~\textup{(i)} when $t = 0$ and the scheme in~\textup{(ii)} when $t \ge 1$ gives an ordinary proper labeled sample compression scheme of total size at most $15(t+1)$ for every $t \ge 0$ \textup{(}with equality at $t = 1$, where $9 \cdot 1 + 21 = 30$\textup{)}.
 \end{theorem}
 
-Theorem~\ref{thm:main} eliminates the logarithmic factor from the $\mathcal{O}(t \log t)$ ordinary proper bound of~\cite{BHMR26} and matches the $\Omega(t)$ lower bound up to a constant factor; neither the exponential proper bound of~\cite{Chernikov26} nor the near-quadratic improper bound of~\cite{CaiEtAl26} yields a linear proper bound in treewidth.
+In Theorem~\ref{thm:main-separate}, the point budget $k = 4t + 2$ and bit budget $b \approx 1.0566\,t$ cannot be simultaneously tight on the same sample: achieving $|U| = 2t$ active positive witnesses forces every wall fiber to be a singleton (zero fiber-selection bits), whereas achieving $3^{2t/3}$ fiber choices forces $|U| \le 2t/3$ (saving $\frac{4}{3}t$ positive witnesses). Under the combined per-sample budget $|s'| + |\omega| \le m$, this trade-off cancels exactly:
 
-Two conceptual ideas replace the array witness assignment and tree binarization of~\cite{BHMR26}. First, contracting a fixed rooted tree decomposition bottom-up one edge at a time prevents three-way ties in first-merge times, so an ordered triple of sample vertices suffices to specify a cut $(A, B)$ with wall $W = A \cap B$ of size at most $2(t+1)$ separating an unknown ball center $c \in A$ from the sample support in $B$, with no locator header bits. Second, instead of sending a furthest positive witness assigned to each wall vertex, we shrink the wall-centered cover induced by the realizing ball to minimize the sum of its discrete levels. Every active wall vertex then acquires a \emph{private tight positive witness} lying on its own ball boundary and strictly outside every other active ball, so the unordered witness set and an active-wall bitmask recover the inner positive cover exactly with no witness permutation. Retaining one nearest reachable negative witness per wall vertex ensures that any compatible ball centered in $A$ realizes the entire sample.
+\begin{theorem}[Combined-budget ordinary proper compression]\label{thm:main-combined}
+Let $G$ be a finite nonempty unweighted simple graph with $\tw(G) \le t$.
+\begin{enumerate}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item \emph{Asymptotic slope $4$:} For every $t \ge 1$, the proper scheme $(\kappa, \rho)$ of Theorem~\ref{thm:main-separate} satisfies
+\[
+|\kappa_1(s)| + |\kappa_2(s)| \;\le\; 4t + 2 + \bigl\lfloor \log_2(15t + 16) \bigr\rfloor \qquad \text{for all } s \in \RealSamples(G).
+\]
+\item \emph{Uniform $5(t + 1)$ bound:} For every $t \ge 0$, $\Balls(G)$ admits a combined-budget ordinary proper scheme of size at most $5(t + 1)$ \textup{(}attaining $1 \le 5$ at $t = 0$, $10 = 5 \cdot 2$ at $t = 1$, $15 = 5 \cdot 3$ at $t = 2$, and strict slack for all $t \ge 3$\textup{)}.
+\end{enumerate}
+\end{theorem}
 
-Our proof is a classical existence construction using the axiom of choice, with no running-time or constant-optimality claim; it applies to unweighted finite simple graphs and does not resolve weighted graphs, cliquewidth, or the general linear VC-dimension conjecture. The entire proof has been formally verified in Lean~4 (Section~\ref{sec:verification}).
+Theorem~\ref{thm:main-combined}(1) recovers the $4t$ leading linear coefficient of Bourneuf et al.'s $4t + 7$ ordered-array scheme~\cite{BHMR26} inside the unordered ordinary model with all auxiliary bits counted. Combining Theorems~\ref{thm:main-separate} and~\ref{thm:main-combined} with the ancestor-bag embedding $\tw(G) \le \td(G) - 1$ immediately yields sharper constants for graphs of treedepth at most $t$:
+
+\begin{theorem}[Proper compression for bounded treedepth]\label{thm:main-treedepth}
+Let $G$ be a finite nonempty unweighted simple graph of treedepth $\td(G) \le t$ with $t \ge 1$. Then $\tw(G) \le t - 1$, and $\Balls(G)$ admits an ordinary proper labeled sample compression scheme of separate budget $k + b \le 6t - 1$ and combined budget $|s'| + |\omega| \le 5t$.
+\end{theorem}
+
+Finally, in Section~\ref{sec:barriers} we establish complementary unconditional linear lower bounds, an improper separation removing all negative witnesses, and small-width refinements:
+
+\begin{theorem}[Lower bounds, improper separation, and specialized regimes]\label{thm:main-lower}
+Let $t \in \N$.
+\begin{enumerate}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item \emph{VC dimension and point lower bound:} Every graph $G$ with $\tw(G) \le t$ satisfies $\mathrm{VC}(\Balls(G)) \le t + 1$, and for every $t \ge 0$ and every bit budget $b \in \N$ there exists a finite nonempty graph $G$ with $\tw(G) \le t$ such that $\mathrm{VC}(\Balls(G)) = t + 1$ and no labeled compression scheme \textup{(}proper or improper\textup{)} uses $k \le t$ points and $b$ bits; hence $k + b \ge t + 1$. At $t = 1$ \textup{(}forests\textup{)}, an exact zero-bit proper scheme achieves $(k, b) = (2, 0)$.
+\item \emph{Positive-only improper compression vs.\ $\Omega(t)$ proper witness lower bounds:} Dropping output-ball properness, every $\tw(G) \le t$ graph admits an improper ordinary scheme retaining $k_{\mathrm{neg}} = 0$ negative witnesses of uniform separate budget $4(t + 1)$ for all $t \ge 0$ and asymptotic size $(2 + \frac{2}{3}\log_2 3)t + \mathcal{O}(\log t) \approx 3.0566\,t + \mathcal{O}(\log t)$. Conversely, for every $t \ge 4$ and arbitrary auxiliary bit budget $b \in \N$, there exist $\tw(G) \le t$ graphs forcing every proper scheme to retain $k_{\mathrm{neg}} \ge t - 3$ negative witnesses \textup{(}for arbitrary $k_{\mathrm{pos}}$\textup{)}, $k_{\mathrm{pos}} \ge t - 3$ positive witnesses \textup{(}for arbitrary $k_{\mathrm{neg}}$\textup{)}, and $k_{\mathrm{pos}} + k_{\mathrm{neg}} \ge 2t - 6$ on their disjoint union \textup{(}strictly exceeding $\mathrm{VC}(\Balls(G)) = t + 1$ for all $t \ge 8$\textup{)}.
+\item \emph{Sub-$4t$ proper points and separate-budget $5(t + 1)$ for $t \le 9$:} Eliminating three negative witnesses via minimum-excess $1$-slack wall gates reduces the proper point budget to $k = 4t - 1$ for all $t \ge 1$ and yields separate-budget $k + b \le 5(t + 1)$ for all $0 \le t \le 9$.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Comparison of labeled sample compression bounds for balls in graphs of treewidth $\tw(G) \le t$ and treedepth $\td(G) \le t$. In the ordinary model, retained subsamples are unordered and all side-information bits are counted.}\label{tab:comparison}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}l l l l@{}}
+\toprule
+Graph Class \& Model & Point Budget & Total Size ($k + b$ or $|s'| + |\omega|$) & Source \\
+\midrule
+$\tw \le t$, proper (VC bound) & $2^{\mathcal{O}(t)}$ & $2^{\mathcal{O}(t)}$ & Chernikov~\cite{Chernikov26} \\
+$\tw \le t$, improper (VC bound) & $\mathcal{O}(t^2 \log^2 t)$ & $\mathcal{O}(t^2 \log^2 t)$ & Cai et al.~\cite{CaiEtAl26} \\
+$\tw \le t$, proper \emph{ordered array} & $4t + 7$ slots & $4t + 7$ ordered array entries & Bourneuf et al.~\cite{BHMR26} \\
+$\tw \le t$, proper ordinary & $4t + 7$ & $\mathcal{O}(t \log t)$ & Bourneuf et al.~\cite{BHMR26} \\
+\midrule
+$\tw \le t$, proper (separate) & $4t + 2$ ($4t - 1$) & $6t + 5$; $5.0566\,t + \mathcal{O}(\log t)$ & Theorems~\ref{thm:main-separate}, \ref{thm:main-lower}(3) \\
+$\tw \le 9$, proper (separate) & $\le 4t - 1$ & $\le 5(t + 1)$ ($1$ at $t=0$; $2$ at $t=1$) & Theorem~\ref{thm:main-lower}(1),(3) \\
+$\tw \le t$, proper (combined) & $\le 4t + 2$ & $5(t + 1)$; $4t + 2 + \lfloor \log_2(15t + 16) \rfloor$ & Theorem~\ref{thm:main-combined} \\
+$\td \le t$, proper (sep.\ / comb.) & $\le 4t - 2$ & $6t - 1$ (separate); $5t$ (combined) & Theorem~\ref{thm:main-treedepth} \\
+$\tw \le t$, improper ($k_{\mathrm{neg}} = 0$) & $2t + 2$ ($2t + 3$) & $4(t + 1)$; $3.0566\,t + \mathcal{O}(\log t)$ & Theorem~\ref{thm:main-lower}(2) \\
+\midrule
+$\tw \le t$, any scheme LB & $k \ge t + 1$ & $k + b \ge t + 1$ ($\forall b \in \N$) & Theorem~\ref{thm:main-lower}(1) \\
+$\tw \le t$, proper split LB ($t \ge 4$) & $k_{\mathrm{pos}}, k_{\mathrm{neg}} \ge t - 3$ & $k_{\mathrm{pos}} + k_{\mathrm{neg}} \ge 2t - 6$ ($\forall b \in \N$) & Theorem~\ref{thm:main-lower}(2) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Technical Overview}
+
+The $\mathcal{O}(t \log t)$ barrier in~\cite{BHMR26} stems from two sources: locating a balanced separator relative to an unknown ball center $c$, and pairing $\Theta(t)$ retained positive witnesses with their responsible separator vertices without ordering the subsample. We overcome both obstacles simultaneously.
+
+\paragraph{1. Sum-minimal wall covers and dual unique-hit fiber bounds.}
+Suppose a graph cut $\Gamma = (L, R, W)$ with wall $W \subseteq L \cap R$ separates an unknown ball center $c \in L$ from $X^+ \subseteq R$. Each wall vertex $w \in W$ reachable from $c$ within $r$ steps induces a nested family of discrete ball levels in $R$ up to remaining radius $r - \dist_G(c, w)$. Instead of retaining one furthest positive witness per wall vertex (which requires an explicit assignment permutation), we shrink the level vector $v : W \to \N$ covering $X^+$ so as to \emph{minimize $\sum_{w \in W} v(w)$}. Minimality forces every active wall vertex $w \in O := \{w \in W : v(w) > 0\}$ to admit a \emph{private tight witness} $y = f(w) \in X^+$ lying on the boundary of $w$'s level set and strictly outside every other wall vertex's level set. Consequently, $f : O \to U := f(O)$ is a bijection ($|U| = |O| \le |W|$), and from the \emph{unordered} set $U$ alone the decoder can observe $\ell(w) = \min\{k \ge 1 : B_G(w, k - 1) \cap U \neq \emptyset\} = v(w)$ for each $w \in O$ and see that $B_G(w, \ell(w) - 1) \cap U = \{y\}$ is a singleton. Thus each $w \in O$ paired with $y \in U$ must belong to the observable \emph{unique-hit fiber}
+\[
+H(\Gamma, U, y) \;:=\; \bigl\{ w \in W : B_G(w, \ell(w) - 1) \cap U = \{y\} \bigr\}.
+\]
+Because singleton intersections $\{y\} = \{y'\}$ imply $y = y'$, the fibers $\{H(\Gamma, U, y)\}_{y \in U}$ are pairwise disjoint subsets of $W$, so $\sum_{y \in U} |H(\Gamma, U, y)| \le |W|$. Disjointness yields two complementary bounds on the number $\prod_{y \in U} |H(\Gamma, U, y)|$ of candidate active sets $O$:
+\begin{itemize}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item \emph{Separate budget:} By Steiner's partition product inequality, $\prod_{y \in U} |H(y)| \le g(|W|) \le 3^{\lfloor(|W|+2)/3\rfloor}$, replacing $\Theta(t \log t)$ permutation bits (or $2t$ raw subset mask bits) by $\frac{2}{3}(\log_2 3)t + \mathcal{O}(1) \approx 1.0566\,t$ bits on a $2t$-vertex wall.
+\item \emph{Combined budget:} Since $2h \le 2^h$ for every $h \in \N_+$, we have $2^{|U|} \prod_{y \in U} |H(y)| = \prod_{y \in U} (2|H(y)|) \le 2^{\sum_{y \in U} |H(y)|} \le 2^{|W|}$, so every retained positive witness reduces the fiber product by at least a factor of $2$, capping $|U| + \log_2 \prod_{y \in U} |H(y)|$ at $|W|$ with zero decoupling loss.
+\end{itemize}
+Retaining at most one nearest reachable negative witness in $X^- \cap R$ per wall vertex suffices to certify that any ball centered in $L$ covering the positive core and avoiding those negative witnesses realizes all of $s$.
+
+\paragraph{2. Binary virtual-tree cut hierarchy and anchor absorption.}
+To locate a small wall separating $c$ from $\supp(s)$ using only $\mathcal{O}(\log t)$ header bits, we first binarize a fixed rooted tree decomposition $\mathcal{D}$ of $G$ into a binary rooted tree $T$ ($\le 2$ children per node) without increasing bag sizes. For any subsample $m$, the home bags $F_m = h(\supp(m)) \subseteq V(T)$ generate an induced binary virtual tree $\mathcal{V}(F_m)$ with at most $2|F_m| - 1$ nodes and at most $2|F_m| - 2$ virtual edges. Any center bag $b_c \in V(T)$ falls into one of five strata relative to $\mathcal{V}(F_s)$: a virtual-tree node bag, above the virtual root, an inactive child subtree of a sample home, an equal-bag transition zone, or the interior of an $F_s$-free virtual edge $(p_{\mathrm{hi}}, p_{\mathrm{lo}})$ with $W_{p_{\mathrm{hi}}} \neq W_{p_{\mathrm{lo}}}$. In the interior bridge case, sliding $p_{\mathrm{hi}}$ down and $p_{\mathrm{lo}}$ up along maximal equal-bag runs exposes two strict adhesion edges of size $\le t$ each (total wall $\le 2t$). Retaining at most $|A| \le 3$ anchor vertices ($\le 2$ whenever the lower bridge subtree already meets $U \cup V^-$, ensuring $|m| \le 4t + 2$) preserves the virtual-tree stratum in $\mathcal{V}(F_m)$, while any positive anchor outside $U$ is the \emph{unique} sample vertex in its defining tree cell and therefore lies in an observable list $M$ of size at most $3$ with $\sum |M| \le 3|m^+|$.
 
 \paragraph{Organization.}
-Section~\ref{sec:defs} states the definitions and formal specification. Section~\ref{sec:certificate} establishes the contraction-sweep three-anchor locator, the minimal nested-cover lemma with unordered positive recovery, and negative-witness exclusion. Section~\ref{sec:scheme} builds the encoding, total proper fiber decoder, width-zero case, and proof of Theorem~\ref{thm:main}. Section~\ref{sec:verification} summarizes the budget accounting and Lean~4 verification, and Section~\ref{sec:scope} discusses scope and further questions.
+Section~\ref{sec:prelim} sets up the formal model, proves the treedepth embedding $\tw(G) \le \td(G) - 1$, and establishes tree-decomposition binarization. Section~\ref{sec:fibers} proves sum-minimal nested-cover privatization and the dual unique-hit fiber product bounds. Section~\ref{sec:vtree} develops the five-stratum binary virtual-tree locator, anchor absorption, and the width-$1$ center reduction. Section~\ref{sec:scheme} analyzes candidate enumeration and variable-length binary indexing to complete the proofs of Theorems~\ref{thm:main-separate}--\ref{thm:main-treedepth}. Section~\ref{sec:barriers} presents the lower bounds, improper separations, and the seven structural obstructions to separate-budget $5(t + 1)$, and Section~\ref{sec:conclusion} concludes with open problems and a note on our Lean~4 verification.
 
-\section{Definitions}\label{sec:defs}
+\section{Preliminaries, Treedepth Embedding, and Binarization}\label{sec:prelim}
 
-Throughout, $\N = \{0, 1, 2, \dots\}$ and $\Z$ denote the natural numbers and integers.
+Throughout, $\N = \{0, 1, 2, \dots\}$, $\N_+ = \{1, 2, \dots\}$, and $\Z$ denote the nonnegative integers, positive integers, and integers.
 
-\subsection{Graphs, distances, and balls}\label{subsec:graphs}
+\subsection{Graphs, Metric Balls, and Sample Compression}
 
-Let $G = (V, E)$ be a finite nonempty unweighted simple graph on $n = |V| \ge 1$ vertices ($E$ symmetric and irreflexive; $G$ need not be connected). We identify $V$ with $\{0, 1, \dots, n-1\}$, endowing $V$ with a fixed canonical order and base vertex $v_0 := 0 \in V$.
+Let $G = (V, E)$ be a finite nonempty unweighted simple graph on $n = |V| \ge 1$ vertices ($E \subseteq \binom{V}{2}$; $G$ need not be connected). We endow $V$ with a fixed linear order $V = \{0, 1, \dots, n - 1\}$ and base vertex $v_0 := 0$. For $k \in \N$ and $u, v \in V$, we write $\dist_G(u, v) \le k$ if there exists a walk of length at most $k$ between $u$ and $v$ in $G$ (with $\dist_G(u, v) = \infty$ if $u$ and $v$ lie in different connected components). Clearly $\dist_G$ is symmetric and satisfies the triangle inequality $\dist_G(u, w) \le \dist_G(u, v) + \dist_G(v, w)$.
 
-For $k\in\N$, let $\Within_G(k,u,v)$ mean that a walk of length at most $k$ joins $u$ to $v$. This relation is symmetric and monotone in $k$, and concatenation gives $\Within_G(i,u,v)\land\Within_G(j,v,w)\Rightarrow\Within_G(i+j,u,w)$. Write $u\leadsto_G v$ when such a walk exists. The extended distance $d_G(u,v)$ is the minimum walk length for reachable pairs and is $\infty$ otherwise; every finite distance expression below is used only under a reachability hypothesis.
-
-\begin{definition}[Balls]\label{def:ball}
-For $c \in V$ and $r \in \Z$, set $r_+ := \max(r, 0) \in \N$. The \emph{ball} of radius $r$ centered at $c$ in $G$ is
+For $c \in V$ and $r \in \Z$, the \emph{ball} of radius $r$ centered at $c$ is
 \[
-B_G(c, r) := \{ v \in V : r \ge 0 \text{ and } \Within_G(r_+, c, v) \}.
+B_G(c, r) \;:=\; \{ v \in V : r \ge 0 \text{ and } \dist_G(c, v) \le r \},
+\qquad
+\Balls(G) \;:=\; \{ B_G(c, r) : c \in V,\; r \in \Z \}.
 \]
-Let $\Balls(G) := \{ B_G(c, r) : c \in V,\; r \in \Z \}$ denote the class of all balls in $G$.
-\end{definition}
+In particular, $B_G(v_0, -1) = \emptyset \in \Balls(G)$ because $n \ge 1$, and $B_G(c, 0) = \{c\} \in \Balls(G)$.
 
-When $r < 0$, $B_G(c, r) = \emptyset$; because $n \ge 1$, $\emptyset = B_G(v_0, -1) \in \Balls(G)$. Moreover $B_G(c, 0) = \{c\}$, and vertices outside the connected component of $c$ never enter $B_G(c, r)$.
+A \emph{labeled sample} on $G$ is a pair $s = (X^+, X^-)$ of disjoint subsets $X^+, X^- \subseteq V$, with support $\supp(s) := X^+ \cup X^-$ and size $|s| := |\supp(s)| = |X^+| + |X^-|$. Let $\Samples(G)$ denote the set of all labeled samples on $G$, and write $m = (Y^+, Y^-) \sqsubseteq s$ if $Y^+ \subseteq X^+$ and $Y^- \subseteq X^-$. A set $H \subseteq V$ \emph{realizes} $s = (X^+, X^-)$ if $X^+ \subseteq H$ and $H \cap X^- = \emptyset$; $\RealSamples(G) \subseteq \Samples(G)$ denotes the set of samples realized by at least one ball in $\Balls(G)$.
 
-\subsection{Ordinary proper labeled sample compression}\label{subsec:compression}
-
-A \emph{labeled sample} on $G$ is a pair $s = (X^+, X^-)$ of disjoint \emph{unordered} subsets $X^+, X^- \subseteq V$, with support $\supp(s) := X^+ \cup X^-$ and size $|s| := |\supp(s)|$. Let $\Samples(G)$ be the set of all labeled samples on $G$, $s_\emptyset := (\emptyset, \emptyset)$ the empty sample, and $\varepsilon \in \{0,1\}^*$ the empty bitstring. A set $B \subseteq V$ \emph{realizes} $s = (X^+, X^-)$ if $X^+ \subseteq B$ and $B \cap X^- = \emptyset$; let $\RealSamples(G) \subseteq \Samples(G)$ denote the samples realized by some $B \in \Balls(G)$ (every sample with $X^+ = \emptyset$, including $s_\emptyset$, is realized by $B_G(v_0, -1)$). We write $s' = (Y^+, Y^-) \sqsubseteq s$ if $Y^+ \subseteq X^+$ and $Y^- \subseteq X^-$.
-
-\begin{definition}[Ordinary proper labeled sample compression scheme]\label{def:scheme}
-Let $k, b \in \N$. An \emph{ordinary proper labeled sample compression scheme} for $\Balls(G)$ with point budget $k$ and bit budget $b$ is a pair of total functions
+\begin{definition}[Ordinary proper labeled sample compression]\label{def:compression}
+An \emph{ordinary proper labeled sample compression scheme} for $\Balls(G)$ is a pair of total maps
 \[
 \kappa = (\kappa_1, \kappa_2) : \Samples(G) \to \Samples(G) \times \{0,1\}^*,
 \qquad
 \rho : \Samples(G) \times \{0,1\}^* \to 2^V,
 \]
-such that:
-\begin{enumerate}[label=\textup{(\arabic*)},nosep]
-\item \emph{Subsample retention:} for every $s \in \RealSamples(G)$, $\kappa_1(s) \sqsubseteq s$;
-\item \emph{Point budget:} for every $s \in \RealSamples(G)$, $|\kappa_1(s)| \le k$;
-\item \emph{Bit budget:} for every $s \in \RealSamples(G)$, $|\kappa_2(s)| \le b$, where $|\omega|$ denotes bitstring length;
-\item \emph{Consistency:} for every $s \in \RealSamples(G)$, $\rho(\kappa(s))$ realizes $s$;
-\item \emph{Properness:} for every message $z \in \Samples(G) \times \{0,1\}^*$ (including malformed messages outside the image of $\kappa$), $\rho(z) \in \Balls(G)$.
-\end{enumerate}
-Its \emph{total size} is $k + b$. We say $\Balls(G)$ admits a proper scheme of size at most $M$ if such $(\kappa, \rho)$ exist with $k + b \le M$.
+such that $\kappa_1(s) \sqsubseteq s$ and $\rho(\kappa(s))$ realizes $s$ for every $s \in \RealSamples(G)$, and $\rho(z) \in \Balls(G)$ for \emph{every} pair $z \in \Samples(G) \times \{0,1\}^*$.
+\begin{itemize}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item The scheme has \emph{separate budgets $(k, b) \in \N^2$} (and separate total size $k + b$) if $|\kappa_1(s)| \le k$ and $|\kappa_2(s)| \le b$ for all $s \in \RealSamples(G)$.
+\item The scheme has \emph{combined budget $m \in \N$} if $|\kappa_1(s)| + |\kappa_2(s)| \le m$ for all $s \in \RealSamples(G)$.
+\end{itemize}
+An \emph{improper} scheme drops only the requirement $\rho(z) \in \Balls(G)$.
 \end{definition}
 
-Here $\kappa$ and $\rho$ are fixed for $G$, retained subsamples are unordered, and every auxiliary bit is charged, agreeing with the ordinary model of~\cite{BHMR26} on $\RealSamples(G)$ while additionally requiring a total proper fallback on all messages (harmless since $\emptyset \in \Balls(G)$).
+\subsection{Treewidth, Treedepth, and Binarized Tree Decompositions}
 
-\subsection{Tree decompositions and formal specification}\label{subsec:td}
+A \emph{rooted forest} $F$ on a finite node set $I$ is given by a parent map $\pi : I \to I \cup \{\bot\}$ and depth function $\operatorname{depth} : I \to \N$ such that $\operatorname{depth}(u) = 0$ whenever $\pi(u) = \bot$, and $\operatorname{depth}(v) = \operatorname{depth}(u) + 1$ whenever $\pi(v) = u$. We write $v \in T_u$ if $u$ is an ancestor of $v$ ($u = v$ or $u$ is a strict ancestor of $v$ along parent steps). Because depth increases strictly from parent to child, $F$ is acyclic, any two ancestors of a common node $x$ are comparable, and distinct children $q_1 \neq q_2$ of $u$ have disjoint subtrees $T_{q_1} \cap T_{q_2} = \emptyset$. When $u$ is a strict ancestor of $v$, we denote by $\step_F(u, v)$ the unique child $q$ of $u$ satisfying $v \in T_q$. A \emph{rooted tree} $T$ on $I$ is a rooted forest with a unique root $r_0 \in I$ ($\pi(u) = \bot \iff u = r_0$).
 
-\begin{definition}[Tree decomposition and treewidth]\label{def:td}
-A \emph{tree decomposition} of $G = (V, E)$ of width at most $t \in \N$ consists of a finite nonempty tree $T$ on index set $I$ ($|I| = a \ge 1$) and bags $(W_i)_{i \in I}$ with $W_i \subseteq V$ such that: \textup{(i)} every $v \in V$ belongs to some $W_i$ (\emph{vertex coverage}); \textup{(ii)} every edge $uv \in E$ lies in some $W_i$ (\emph{edge coverage}); \textup{(iii)} $|W_i| \le t + 1$ for every $i \in I$ (\emph{width bound}); and \textup{(iv)} for every $v \in V$, the occurrence set $\{i \in I : v \in W_i\}$ induces a connected subgraph of $T$ (\emph{connectedness of occurrences}). We write $\tw(G) \le t$ if such a decomposition exists.
+\begin{definition}[Treedepth and treewidth]\label{def:tw-td}
+Let $G = (V, E)$ be a finite nonempty graph and $t \in \N$ (following standard conventions for treedepth~\cite{NdM06,NdM12} and treewidth~\cite{RS86,Bod96,Bod98}).
+\begin{enumerate}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item $G$ has \emph{treedepth at most $t$} ($\td(G) \le t$) if there exists a rooted forest $F$ on $V$ with $\operatorname{depth}(v) < t$ for all $v \in V$ such that every edge $uv \in E$ satisfies $v \in T_u$ or $u \in T_v$.
+\item A \emph{rooted tree decomposition} of $G$ of width at most $t$ is a tuple $\mathcal{D} = (T, r_0, (W_i)_{i \in I})$ where $T$ is a finite rooted tree on $I$ ($|I| = a \ge 1$) with root $r_0$, and $W_i \subseteq V$ ($i \in I$) are bags satisfying: (i) $\bigcup_{i \in I} W_i = V$; (ii) for every $uv \in E$, $\{u, v\} \subseteq W_i$ for some $i \in I$; (iii) $|W_i| \le t + 1$ for all $i \in I$; and (iv) for every $v \in V$, $\{i \in I : v \in W_i\}$ induces a connected subtree of $T$. We write $\tw(G) \le t$ if such a decomposition exists.
+\end{enumerate}
 \end{definition}
 
-Relabeling $I = \{0, \dots, a-1\}$ and choosing any root $r_T \in I$ yields an equivalent \emph{rooted tree decomposition} $\mathcal{D} = (T, r_T, \pi, \operatorname{depth}, (W_i)_{i \in I})$, where $\pi : I \setminus \{r_T\} \to I$ is the parent map and $\operatorname{depth} : I \to \{0, \dots, a-1\}$ satisfies $\operatorname{depth}(r_T) = 0$ and $\operatorname{depth}(j) = \operatorname{depth}(\pi(j)) + 1$; conversely, any parent map with a unique root and such a depth function defines a finite rooted tree $T$ on $I$.
-
-These definitions match the frozen Lean~4 specification in \repofile{Research/Definitions.lean}{Research/Definitions.lean} and \repofile{Research/Question.lean}{Research/Question.lean} at commit \texttt{267379b5}, where graphs on $n$ vertices with $1 \le n$, walks, integer-radius balls, unordered samples, total proper schemes, rooted tree decompositions, and the linear treewidth target are formalized as \texttt{Graph}, \texttt{Within}, \texttt{Ball}, \texttt{Sample}, \texttt{ProperCompression}, \texttt{TreeDecomposition}, and \texttt{Research.Question}. In Sections~\ref{sec:certificate} and~\ref{sec:scheme} we fix a rooted tree decomposition of $G$ together with a home node $h(v) \in I$ ($v \in W_{h(v)}$) for each vertex, construct the three-anchor separator locator and unordered witness certificates, and assemble the compressed message and total proper fiber decoder.
-
-\section{A Small Structural Certificate}\label{sec:certificate}
-
-Fix a finite nonempty unweighted simple graph $G = (V, E)$ with $|V| = n \ge 1$ and treewidth at most $t$, and set $q := t + 1$.
-
-\subsection{Cuts and walk splitting}\label{subsec:cuts}
-
-\begin{definition}[Cut and wall]\label{def:cut}
-A \emph{cut} of $G$ is a pair $\Gamma = (A, B)$ of subsets of $V$ such that for every edge $xy \in E$, either $\{x, y\} \subseteq A$ or $\{x, y\} \subseteq B$. We call $A$ and $B$ the \emph{left} and \emph{right} sides of $\Gamma$, and $W(\Gamma) := A \cap B$ its \emph{wall}. Let $\CutSet(G)$ denote the set of all cuts of $G$.
-\end{definition}
-
-Every walk crossing from the left side of a cut to the right side must pass through the wall without increasing its length.
-
-\begin{lemma}[Walk splitting]\label{lem:cut-split}
-Let $\Gamma = (A, B)$ be a cut of $G$ with wall $W = A \cap B$. If $u \in A$, $v \in B$, and $\Within_G(i, u, v)$ for some $i \in \N$, then there exist $w \in W$ and $\ell, m \in \N$ such that $\ell + m \le i$, $\Within_G(\ell, u, w)$, and $\Within_G(m, w, v)$.
-\end{lemma}
-
-\begin{proof}
-We proceed by induction on $i \in \N$, quantifying over all $u \in A$.
-If $i = 0$, then $\Within_G(0, u, v)$ implies $u = v$, so $v \in A \cap B = W$; setting $w := v$ and $\ell = m := 0$ gives the claim.
-
-Now suppose $i = i' + 1$ and the statement holds for $i'$. If $u \in B$, then $u \in A \cap B = W$, and we may take $w := u$, $\ell := 0$, and $m := i' + 1$. Assume therefore that $u \notin B$. By definition of $\Within_G(i'+1, u, v)$, there are two cases:
-\begin{itemize}[nosep]
-\item If $\Within_G(i', u, v)$ holds, the induction hypothesis yields $w \in W$ and $\ell, m \in \N$ with $\ell + m \le i' \le i'+1$, $\Within_G(\ell, u, w)$, and $\Within_G(m, w, v)$.
-\item Otherwise, there exists $x \in V$ such that $ux \in E$ and $\Within_G(i', x, v)$. Since $\Gamma = (A, B)$ is a cut and $u \notin B$, we cannot have $\{u, x\} \subseteq B$; hence $u, x \in A$. Applying the induction hypothesis to $x \in A$, $v \in B$, and $\Within_G(i', x, v)$ gives $w \in W$ and $\ell', m \in \N$ with $\ell' + m \le i'$, $\Within_G(\ell', x, w)$, and $\Within_G(m, w, v)$. Since $ux \in E$, we have $\Within_G(\ell'+1, u, w)$ and $(\ell'+1) + m \le i'+1$, completing the induction. \qedhere
-\end{itemize}
-\end{proof}
-
-\subsection{Contraction sweep and join times}\label{subsec:sweep}
-
-Fix a rooted tree decomposition $\mathcal{D} = (T, r_T, \pi, \operatorname{depth}, (W_i)_{i \in I})$ of $G$ of width at most $t$, where $I = \{0, 1, \dots, a-1\}$ ($a \ge 1$). We also fix for each vertex $v \in V$ a \emph{home node} $h(v) \in I$ such that $v \in W_{h(v)}$ (which exists by vertex coverage). All objects constructed in Sections~\ref{subsec:sweep} and~\ref{subsec:locator} depend only on $G$, $\mathcal{D}$, and $h$.
-
-To contract $T$ bottom-up one edge at a time, define the integer \emph{key} of each node $i \in I$ by
-\[
-\key(i) := (a - \operatorname{depth}(i)) \cdot a + i,
-\]
-and set the terminal time $M := (a+1)a$. For each $k \in \N$, define the single-step map $\sigma_k : I \to I$ by
-\[
-\sigma_k(i) :=
-\begin{cases}
-\pi(i) & \text{if } \key(i) = k \text{ and } i \neq r_T,\\
-i & \text{otherwise.}
-\end{cases}
-\]
-Define the \emph{representative} $\rep_k : I \to I$ after $k$ steps inductively by
-\[
-\rep_0(i) := i, \qquad \rep_{k+1}(i) := \sigma_k(\rep_k(i)).
-\]
-Intuitively, step $k$ contracts the unique edge from $i$ to its parent $\pi(i)$ when $\key(i) = k$ (and does nothing if no non-root node has key $k$). Because children have strictly smaller keys than their parents, a node's entire subtree is contracted into it before its own upward edge is processed.
-
-\begin{lemma}[Contraction-sweep invariants]\label{lem:sweep-basic}
-The maps $\key$, $\sigma_k$, and $\rep_k$ satisfy the following properties for all $i, j \in I$ and $k, \ell \in \N$:
-\begin{enumerate}[label=\textup{(\roman*)},nosep]
-\item \emph{Children before parents:} if $i = \pi(j)$, then $\key(j) < \key(i)$.
-\item \emph{Injectivity and bound:} $\key : I \to \N$ is injective, and $\key(i) < M$ \textup{(}hence $\key(i) + 1 \le M$\textup{)}.
-\item \emph{Unchanged before key:} if $k \le \key(i)$, then $\rep_k(i) = i$.
-\item \emph{Persistence:} if $\rep_k(i) = \rep_k(j)$ and $k \le \ell$, then $\rep_\ell(i) = \rep_\ell(j)$.
-\item \emph{Parent--child merge:} if $i = \pi(j)$, then $\rep_{\key(j)+1}(j) = \rep_{\key(j)+1}(i) = i$.
-\item \emph{Edge dichotomy:} if $i = \pi(j)$, then either $\rep_k(i) = \rep_k(j)$ or $\bigl(\rep_k(i) = i \text{ and } \rep_k(j) = j\bigr)$.
-\item \emph{Coalescence:} $\rep_M(i) = \rep_M(r_T) = r_T$.
-\end{enumerate}
-\end{lemma}
-
-\begin{proof}
-\textup{(i)} If $i = \pi(j)$, then $\operatorname{depth}(j) = \operatorname{depth}(i) + 1 \le a - 1$, so $a - \operatorname{depth}(i) = (a - \operatorname{depth}(j)) + 1$. Therefore, since $0 \le i, j < a$,
-\[
-\key(i) - \key(j) = a + i - j \ge a + 0 - (a - 1) = 1 > 0.
-\]
-
-\textup{(ii)} Since $0 \le i < a$, we have $\key(i) \bmod a = i$, so $\key(i) = \key(j)$ implies $i = j$. Moreover, $a - \operatorname{depth}(i) \le a$ and $i < a$, giving $\key(i) \le a^2 + (a - 1) < (a+1)a = M$.
-
-\textup{(iii)} We induct on $k$. For $k = 0$, $\rep_0(i) = i$. If $k+1 \le \key(i)$, then $k < \key(i)$, so by induction $\rep_k(i) = i$ and $\sigma_k(i) = i$, whence $\rep_{k+1}(i) = i$.
-
-\textup{(iv)} Follows immediately by induction on $\ell \ge k$ since $\rep_{m+1} = \sigma_m \circ \rep_m$.
-
-\textup{(v)} If $i = \pi(j)$, then by \textup{(i)} we have $\key(j) + 1 \le \key(i)$. Applying \textup{(iii)} yields $\rep_{\key(j)+1}(i) = i$ and $\rep_{\key(j)}(j) = j$. Because $j \neq r_T$ and $\key(j) = \key(j)$, we obtain $\rep_{\key(j)+1}(j) = \sigma_{\key(j)}(j) = \pi(j) = i$.
-
-\textup{(vi)} If $k \le \key(j)$, then $k < \key(i)$ by \textup{(i)}, so \textup{(iii)} gives $\rep_k(i) = i$ and $\rep_k(j) = j$. If $k \ge \key(j) + 1$, then \textup{(v)} and \textup{(iv)} give $\rep_k(j) = \rep_k(i)$.
-
-\textup{(vii)} Observe first that $\sigma_k(r_T) = r_T$ for all $k$, so $\rep_M(r_T) = r_T$. We prove $\rep_M(i) = \rep_M(r_T)$ by induction on $\operatorname{depth}(i)$. If $\operatorname{depth}(i) = 0$, then $i = r_T$. Otherwise $p := \pi(i)$ satisfies $\operatorname{depth}(p) = \operatorname{depth}(i) - 1$; since $\key(i) + 1 \le M$ by \textup{(ii)}, items \textup{(v)} and \textup{(iv)} together with the induction hypothesis give $\rep_M(i) = \rep_M(p) = \rep_M(r_T)$.
-\end{proof}
-
-By Lemma~\ref{lem:sweep-basic}\textup{(vii)}, for any $i, j \in I$ we have $\rep_M(i) = r_T = \rep_M(j)$, so the set $\{k \in \N : \rep_k(i) = \rep_k(j)\}$ is nonempty. Define the \emph{join time} of $i$ and $j$ by
-\[
-J(i, j) := \min \{ k \in \N : \rep_k(i) = \rep_k(j) \}.
-\]
-By minimality and Lemma~\ref{lem:sweep-basic}\textup{(iv)} and~\textup{(vii)}, for all $i, j \in I$ and $k \in \N$,
-\begin{equation}\label{eq:join-equiv}
-\rep_k(i) = \rep_k(j) \iff J(i, j) \le k,
-\qquad
-J(i, j) = J(j, i) \le M,
-\qquad
-J(i, j) = 0 \iff i = j.
-\end{equation}
-
-The key structural property of one-edge-at-a-time contraction is that no positive step can merge three distinct equivalence classes simultaneously.
-
-\begin{lemma}[No three-way tie]\label{lem:no-three-way}
-\begin{enumerate}[label=\textup{(\roman*)},nosep]
-\item For any $k \in \N$ and $x, y, z \in I$, if $x \neq y$, $y \neq z$, and $\sigma_k(x) = \sigma_k(y) = \sigma_k(z)$, then $x = z$.
-\item For any $c, u, w \in I$ and $k \in \N$, if $J(c, u) = k + 1$ and $J(u, w) = k + 1$, then $J(c, w) \le k$.
-\end{enumerate}
-\end{lemma}
-
-\begin{proof}
-\textup{(i)} Consider whether $\key(y) = k$.
-If $\key(y) = k$, then injectivity of $\key$ (Lemma~\ref{lem:sweep-basic}\textup{(ii)}) together with $x \neq y$ and $z \neq y$ gives $\key(x) \neq k$ and $\key(z) \neq k$. Hence $\sigma_k(x) = x$ and $\sigma_k(z) = z$, so $x = \sigma_k(x) = \sigma_k(z) = z$.
-If instead $\key(y) \neq k$, then $\sigma_k(y) = y$. Since $x \neq y$ and $\sigma_k(x) = y$, we must have $\sigma_k(x) \neq x$, which forces $\key(x) = k$. By the same reasoning, $z \neq y$ and $\sigma_k(z) = y$ force $\key(z) = k$. Injectivity of $\key$ therefore yields $x = z$.
-
-\textup{(ii)} Set $x := \rep_k(c)$, $y := \rep_k(u)$, and $z := \rep_k(w)$. Because $J(c, u) = k+1 > k$, equivalence~\eqref{eq:join-equiv} gives $x \neq y$ and $\sigma_k(x) = \rep_{k+1}(c) = \rep_{k+1}(u) = \sigma_k(y)$. Symmetrically, $J(u, w) = k+1$ gives $y \neq z$ and $\sigma_k(y) = \sigma_k(z)$. By part~\textup{(i)}, $x = z$, that is, $\rep_k(c) = \rep_k(w)$, so $J(c, w) \le k$ by~\eqref{eq:join-equiv}.
-\end{proof}
-
-\subsection{Band cuts and the three-anchor separator locator}\label{subsec:locator}
-
-For a tree node $u \in I$ and thresholds $\mathrm{lo}, \mathrm{hi} \in \N$, define the \emph{band} of tree nodes
-\[
-\Band(u, \mathrm{lo}, \mathrm{hi}) := \{ i \in I : \rep_{\mathrm{hi}}(i) = \rep_{\mathrm{hi}}(u) \text{ and } \rep_{\mathrm{lo}}(i) \neq \rep_{\mathrm{lo}}(u) \}.
-\]
-By~\eqref{eq:join-equiv}, membership in a band has the simple join-time characterization
-\begin{equation}\label{eq:inband}
-i \in \Band(u, \mathrm{lo}, \mathrm{hi}) \iff \mathrm{lo} < J(u, i) \le \mathrm{hi}.
-\end{equation}
-Define the corresponding \emph{gate set} of graph vertices
-\[
-\Gates(u, \mathrm{lo}, \mathrm{hi}) := W_{\rep_{\mathrm{hi}}(u)} \cup W_{\rep_{\mathrm{lo}}(u)},
-\]
-and define the pair of vertex sets $\cut(u, \mathrm{lo}, \mathrm{hi}) := (A, B)$ by
-\begin{align*}
-A &:= \Gates(u, \mathrm{lo}, \mathrm{hi}) \cup \{ v \in V : h(v) \in \Band(u, \mathrm{lo}, \mathrm{hi}) \},\\
-B &:= \Gates(u, \mathrm{lo}, \mathrm{hi}) \cup \{ v \in V : h(v) \notin \Band(u, \mathrm{lo}, \mathrm{hi}) \}.
-\end{align*}
-
-\begin{lemma}[Band cuts]\label{lem:band-cut}
-For every $u \in I$ and $\mathrm{lo}, \mathrm{hi} \in \N$:
-\begin{enumerate}[label=\textup{(\roman*)},nosep]
-\item $\cut(u, \mathrm{lo}, \mathrm{hi})$ is a cut of $G$ with $A \cup B = V$ and wall $W(\cut(u, \mathrm{lo}, \mathrm{hi})) = \Gates(u, \mathrm{lo}, \mathrm{hi})$.
-\item $|W(\cut(u, \mathrm{lo}, \mathrm{hi}))| \le 2(t+1) = 2q$.
-\item In the degenerate case $\mathrm{lo} = \mathrm{hi} = 0$, we have $\cut(u, 0, 0) = (W_u, V)$; in particular, every vertex $v \in V$ with $h(v) = u$ lies on the left side of $\cut(u, 0, 0)$.
-\end{enumerate}
-\end{lemma}
-
-\begin{proof}
-First we establish a stability claim along edges of the decomposition tree $T$: let $k \in \N$, let $v \in V$ satisfy $v \notin W_{\rep_k(u)}$, and let $i = \pi(j)$ be a parent--child edge of $T$ with $v \in W_i \cap W_j$. Then
-\begin{equation}\label{eq:edge-stable}
-\rep_k(i) = \rep_k(u) \iff \rep_k(j) = \rep_k(u).
-\end{equation}
-Indeed, by the edge dichotomy (Lemma~\ref{lem:sweep-basic}\textup{(vi)}), either $\rep_k(i) = \rep_k(j)$, in which case~\eqref{eq:edge-stable} is immediate, or else $\rep_k(i) = i$ and $\rep_k(j) = j$. In the latter case, because $v \in W_i \cap W_j$ whereas $v \notin W_{\rep_k(u)}$, neither $i$ nor $j$ can equal $\rep_k(u)$, so both sides of~\eqref{eq:edge-stable} are false.
-
-Next, suppose $v \in V$ satisfies $v \notin \Gates(u, \mathrm{lo}, \mathrm{hi})$ and $v \in W_i \cap W_j$ for two nodes $i, j \in I$. By connectedness of occurrences in $\mathcal{D}$, there is a walk $i = b_0, b_1, \dots, b_\ell = j$ in $T$ such that $v \in W_{b_m}$ for every $0 \le m \le \ell$. For each step $b_m b_{m+1}$, one endpoint is the parent of the other, and $v \notin W_{\rep_{\mathrm{hi}}(u)} \cup W_{\rep_{\mathrm{lo}}(u)}$. Applying~\eqref{eq:edge-stable} at both $k = \mathrm{hi}$ and $k = \mathrm{lo}$ shows that $b_m \in \Band(u, \mathrm{lo}, \mathrm{hi}) \iff b_{m+1} \in \Band(u, \mathrm{lo}, \mathrm{hi})$. Inducting along the walk gives
-\begin{equation}\label{eq:stays}
-v \notin \Gates(u, \mathrm{lo}, \mathrm{hi}) \text{ and } v \in W_i \cap W_j \implies \bigl(i \in \Band(u, \mathrm{lo}, \mathrm{hi}) \iff j \in \Band(u, \mathrm{lo}, \mathrm{hi})\bigr).
-\end{equation}
-
-We can now verify~\textup{(i)}. Clearly $A \cup B = V$ and $A \cap B = \Gates(u, \mathrm{lo}, \mathrm{hi})$, since no vertex satisfies both $h(v) \in \Band$ and $h(v) \notin \Band$. Let $xy \in E$. By edge coverage of $\mathcal{D}$, there exists $i \in I$ with $x, y \in W_i$. For each $v \in \{x, y\}$, since $v \in W_{h(v)} \cap W_i$, implication~\eqref{eq:stays} ensures that either $v \in \Gates(u, \mathrm{lo}, \mathrm{hi})$ or else $h(v) \in \Band(u, \mathrm{lo}, \mathrm{hi}) \iff i \in \Band(u, \mathrm{lo}, \mathrm{hi})$. Thus if $i \in \Band(u, \mathrm{lo}, \mathrm{hi})$ then $\{x, y\} \subseteq A$, and if $i \notin \Band(u, \mathrm{lo}, \mathrm{hi})$ then $\{x, y\} \subseteq B$. Hence $\cut(u, \mathrm{lo}, \mathrm{hi})$ is a cut of $G$.
-
-For~\textup{(ii)}, the width bound of $\mathcal{D}$ gives $|W(\cut(u, \mathrm{lo}, \mathrm{hi}))| = |W_{\rep_{\mathrm{hi}}(u)} \cup W_{\rep_{\mathrm{lo}}(u)}| \le |W_{\rep_{\mathrm{hi}}(u)}| + |W_{\rep_{\mathrm{lo}}(u)}| \le 2(t+1) = 2q$.
-
-For~\textup{(iii)}, when $\mathrm{lo} = \mathrm{hi} = 0$, we have $\rep_0(u) = u$, $\Band(u, 0, 0) = \emptyset$ by~\eqref{eq:inband}, and $\Gates(u, 0, 0) = W_u$. Consequently $A = W_u$ and $B = V$. Every $v \in V$ with $h(v) = u$ satisfies $v \in W_{h(v)} = W_u = A$.
-\end{proof}
-
-We now assemble the headerless three-anchor locator. Define $\layout : I^3 \to \CutSet(G)$ by
-\[
-\layout(u, v, w) :=
-\begin{cases}
-\cut(u, J(u, v), M) & \text{if } w = u,\\
-\cut(u, 0, 0) & \text{if } w \neq u \text{ and } w = v,\\
-\cut(u, J(u, v), J(u, w) - 1) & \text{if } w \neq u \text{ and } w \neq v,
-\end{cases}
-\]
-and define the fixed map $L : V^3 \to \CutSet(G)$ by
-\[
-L(a_0, a_1, a_2) := \layout(h(a_0), h(a_1), h(a_2)).
-\]
-Note that in the third branch, if $J(u, w) = 0$ then $w = u$, which is already handled by the first branch; hence $J(u, w) \ge 1$ whenever the third branch is reached, so $J(u, w) - 1 \in \N$.
-
-\begin{theorem}[Three-anchor separator locator]\label{thm:three-anchor}
-The map $L : V^3 \to \CutSet(G)$ satisfies $|W(L(a))| \le 2(t+1)$ for all $a \in V^3$. Moreover, for every nonempty subset $S \subseteq V$ and every vertex $c \in V$, there exists an ordered triple $a = (a_0, a_1, a_2) \in S^3$ such that $L(a) = (A, B)$ satisfies $c \in A$ and $S \subseteq B$.
-\end{theorem}
-
-\begin{proof}
-The wall-size bound $|W(L(a))| \le 2(t+1)$ holds in all three branches of $\layout$ by Lemma~\ref{lem:band-cut}\textup{(ii)}.
-
-Now let $S \subseteq V$ be nonempty and let $c \in V$. Since $S \neq \emptyset$, we may choose $u \in S$ minimizing the join time $j := J(h(c), h(u))$. We distinguish two main cases according to whether $j = 0$ or $j > 0$.
-
-\smallskip
-\noindent\textbf{Case 1: $j = 0$.}
-By~\eqref{eq:join-equiv}, $h(c) = h(u)$, so $c \in W_{h(c)} = W_{h(u)}$.
-\begin{itemize}[leftmargin=*]
-\item \emph{Subcase 1a: there exists $w \in S$ with $h(w) \neq h(u)$.}
-Take $a := (u, w, w) \in S^3$. Since $h(w) \neq h(u)$ and $h(w) = h(w)$, the second branch of $\layout$ gives $L(a) = \cut(h(u), 0, 0) = (W_{h(u)}, V)$ by Lemma~\ref{lem:band-cut}\textup{(iii)}. Hence $c \in W_{h(u)} = A$ and $S \subseteq V = B$.
-
-\item \emph{Subcase 1b: $h(x) = h(u)$ for every $x \in S$.}
-Take $a := (u, u, u) \in S^3$. Since $h(u) = h(u)$ and $J(h(u), h(u)) = 0$, the first branch of $\layout$ gives $L(a) = \cut(h(u), 0, M)$. Here $\Gates(h(u), 0, M) = W_{\rep_M(h(u))} \cup W_{\rep_0(h(u))} = W_{r_T} \cup W_{h(u)}$, so $c \in W_{h(u)} \subseteq \Gates(h(u), 0, M) \subseteq A$. Meanwhile, for every $x \in S$, we have $h(x) = h(u)$ and hence $J(h(u), h(x)) = 0$, so $h(x) \notin \Band(h(u), 0, M)$ by~\eqref{eq:inband}; thus $x \in B$. Therefore $S \subseteq B$.
-\end{itemize}
-
-\smallskip
-\noindent\textbf{Case 2: $j > 0$.}
-For each $x \in V$, abbreviate $\delta(x) := J(h(u), h(x))$. Then $\delta(u) = 0$ and $\delta(c) = J(h(u), h(c)) = J(h(c), h(u)) = j$ by~\eqref{eq:join-equiv}.
-
-We first claim that $\delta(x) \neq j$ for every $x \in S$. Indeed, write $j = k + 1$ with $k \in \N$. If some $x \in S$ satisfied $J(h(u), h(x)) = k + 1$, then since $J(h(c), h(u)) = k + 1$, Lemma~\ref{lem:no-three-way}\textup{(ii)} would yield $J(h(c), h(x)) \le k < j$, contradicting the minimality of $j$.
-
-Since $u \in S$ satisfies $\delta(u) = 0 < j$, the set $\{x \in S : \delta(x) < j\}$ is nonempty. Choose $v \in S$ maximizing $\delta(v)$ subject to $\delta(v) < j$. Because no $x \in S$ has $\delta(x) = j$, it follows that
-\begin{equation}\label{eq:below-j}
-\forall x \in S,\qquad \delta(x) \le j \implies \delta(x) \le \delta(v).
-\end{equation}
-We now split into two subcases according to whether $S$ has any vertex above level $j$.
-\begin{itemize}[leftmargin=*]
-\item \emph{Subcase 2a: there exists $w \in S$ with $\delta(w) > j$.}
-Choose $w \in S$ minimizing $\delta(w)$ subject to $\delta(w) > j$. Because $\delta(w) > j > 0 = \delta(u)$ and $\delta(w) > j > \delta(v)$, we have $h(w) \neq h(u)$ and $h(w) \neq h(v)$. Setting $a := (u, v, w) \in S^3$, the third branch of $\layout$ gives $L(a) = \cut(h(u), \delta(v), \delta(w) - 1)$. Since $\delta(v) < j = \delta(c) \le \delta(w) - 1$, equivalence~\eqref{eq:inband} yields $h(c) \in \Band(h(u), \delta(v), \delta(w) - 1)$, so $c \in A$. Now take any $x \in S$. If $\delta(x) \le \delta(w) - 1$, then $\delta(x) < \delta(w)$, so the minimality of $\delta(w)$ rules out $\delta(x) > j$; hence $\delta(x) \le j$, which by~\eqref{eq:below-j} forces $\delta(x) \le \delta(v)$. Thus no $x \in S$ satisfies $\delta(v) < \delta(x) \le \delta(w) - 1$, meaning $h(x) \notin \Band(h(u), \delta(v), \delta(w) - 1)$ and therefore $x \in B$. Hence $S \subseteq B$.
-
-\item \emph{Subcase 2b: $\delta(x) \le j$ for every $x \in S$.}
-Set $a := (u, v, u) \in S^3$. Since $h(a_2) = h(u) = h(a_0)$, the first branch of $\layout$ gives $L(a) = \cut(h(u), \delta(v), M)$. By~\eqref{eq:join-equiv}, $\delta(v) < j = \delta(c) \le M$, so $h(c) \in \Band(h(u), \delta(v), M)$ and hence $c \in A$. For every $x \in S$, the assumption $\delta(x) \le j$ and~\eqref{eq:below-j} give $\delta(x) \le \delta(v)$, so $h(x) \notin \Band(h(u), \delta(v), M)$ and thus $x \in B$. Hence $S \subseteq B$. \qedhere
-\end{itemize}
-\end{proof}
-
-\subsection{Minimal nested covers and unordered positive recovery}\label{subsec:nested}
-
-We next prove the abstract nested-cover lemma that removes the witness-to-wall assignment overhead from ordinary sample compression.
-
-Let $I_0$ be a finite index set and let $\{F_w(k)\}_{w \in I_0,\, k \in \N}$ be a family of subsets of a ground set $X$ that is \emph{monotone} in the level $k$:
-\[
-k \le \ell \implies F_w(k) \subseteq F_w(\ell) \qquad \text{for all } w \in I_0 \text{ and } k, \ell \in \N.
-\]
-Given a target set $P \subseteq X$, we say that a level vector $\lambda : I_0 \to \N$ \emph{covers} $P$ if $P \subseteq \bigcup_{w \in I_0} F_w(\lambda(w))$.
-
-\begin{lemma}[Privatization of minimal nested covers]\label{lem:privatize}
-Let $\{F_w(k)\}_{w \in I_0,\, k \in \N}$ be a monotone family of subsets of $X$ indexed by a finite set $I_0$, let $P \subseteq X$, and let $\mathrm{cap} : I_0 \to \N$ be a level vector covering $P$. Then there exists a level vector $\lambda^* : I_0 \to \N$ such that:
-\begin{enumerate}[label=\textup{(\roman*)},nosep]
-\item $\lambda^*(w) \le \mathrm{cap}(w)$ for every $w \in I_0$, and $\lambda^*$ covers $P$;
-\item for every $i \in I_0$ with $\lambda^*(i) > 0$, there exists a \emph{private tight witness} $y_i \in P$ satisfying $y_i \in F_i(\lambda^*(i))$ and, for all $j \in I_0$ and $k \in \N$,
-\begin{equation}\label{eq:private-tight}
-y_i \in F_j(k) \implies
-\begin{cases}
-k \ge \lambda^*(i) & \text{if } j = i,\\
-k > \lambda^*(j) & \text{if } j \neq i.
-\end{cases}
-\end{equation}
-\end{enumerate}
-\end{lemma}
-
-\begin{proof}
-Consider the collection $\mathcal{L}$ of all level vectors $\lambda : I_0 \to \N$ that cover $P$ and satisfy $\lambda(w) \le \mathrm{cap}(w)$ for every $w \in I_0$. Because $\mathrm{cap} \in \mathcal{L}$, this collection is nonempty. Choose $\lambda^* \in \mathcal{L}$ minimizing the finite nonnegative integer sum $\sum_{w \in I_0} \lambda(w)$. Property~\textup{(i)} holds immediately.
-
-For~\textup{(ii)}, fix $i \in I_0$ with $\lambda^*(i) > 0$, and define $\tilde{\lambda} : I_0 \to \N$ by
-\[
-\tilde{\lambda}(j) :=
-\begin{cases}
-\lambda^*(i) - 1 & \text{if } j = i,\\
-\lambda^*(j) & \text{if } j \neq i.
-\end{cases}
-\]
-Then $\tilde{\lambda}(w) \le \lambda^*(w) \le \mathrm{cap}(w)$ for all $w \in I_0$, and $\sum_{w \in I_0} \tilde{\lambda}(w) = \bigl(\sum_{w \in I_0} \lambda^*(w)\bigr) - 1$. By minimality of $\lambda^*$, we have $\tilde{\lambda} \notin \mathcal{L}$, so $\tilde{\lambda}$ does not cover $P$. Hence there exists $y_i \in P$ such that $y_i \notin F_j(\tilde{\lambda}(j))$ for every $j \in I_0$.
-
-Now let $j \in I_0$ and $k \in \N$ satisfy $y_i \in F_j(k)$. If $k \le \tilde{\lambda}(j)$, monotonicity would yield $y_i \in F_j(\tilde{\lambda}(j))$, a contradiction. Therefore $k > \tilde{\lambda}(j)$. When $j = i$, this reads $k > \lambda^*(i) - 1$, i.e., $k \ge \lambda^*(i)$; when $j \neq i$, this reads $k > \lambda^*(j)$. This proves~\eqref{eq:private-tight}. Finally, since $\lambda^*$ covers $P$ and $y_i \in P$, there exists some $j \in I_0$ with $y_i \in F_j(\lambda^*(j))$. By~\eqref{eq:private-tight}, $j \neq i$ would give $\lambda^*(j) > \lambda^*(j)$, which is impossible; hence $j = i$ and $y_i \in F_i(\lambda^*(i))$.
-\end{proof}
-
-For any subsets $O \subseteq I_0$ and $U \subseteq X$, define the \emph{core} generated by $(O, U)$ to be
-\begin{equation}\label{eq:abstract-core}
-\core_F(O, U) := \bigcup_{w \in O} \Bigl\{ x \in X : \forall k \in \N,\; \forall y \in U,\; \bigl(y \in F_w(k) \implies x \in F_w(k)\bigr) \Bigr\}.
-\end{equation}
-In words, for each active index $w \in O$, we take the intersection of all sets $F_w(k)$ that meet the unordered set $U$. On a valid minimized cover, this intersection is simply the smallest level at $w$ hitting $U$, and it recovers the entire minimized union without knowing which witness in $U$ belongs to which index in $O$.
-
-\begin{corollary}[Unordered recovery without witness assignment]\label{cor:unordered-recovery}
-Under the hypotheses of Lemma~\ref{lem:privatize}, suppose in addition that $F_w(0) = \emptyset$ for every $w \in I_0$. Let $\lambda^*$ and $\{y_i : i \in O\}$ be given by Lemma~\ref{lem:privatize}, where $O := \{i \in I_0 : \lambda^*(i) > 0\}$ is the active set and $U := \{y_i : i \in O\}$ is the unordered set of private tight witnesses. Then:
-\begin{enumerate}[label=\textup{(\roman*)},nosep]
-\item For every $w \in O$, $\min\{k \in \N : F_w(k) \cap U \neq \emptyset\} = \lambda^*(w)$.
-\item $\core_F(O, U) = \bigcup_{w \in O} F_w(\lambda^*(w)) = \bigcup_{w \in I_0} F_w(\lambda^*(w)) \supseteq P$.
-\end{enumerate}
-\end{corollary}
-
-\begin{proof}
-\textup{(i)} Fix $w \in O$. Since $y_w \in U \cap F_w(\lambda^*(w))$, the set $\{k \in \N : F_w(k) \cap U \neq \emptyset\}$ contains $\lambda^*(w)$. Conversely, suppose $k \in \N$ and $y \in U \cap F_w(k)$. Write $y = y_i$ for some $i \in O$. By~\eqref{eq:private-tight}, we have $k \ge \lambda^*(w)$ if $i = w$, and $k > \lambda^*(w)$ if $i \neq w$; in either case $k \ge \lambda^*(w)$. Thus the minimum equals $\lambda^*(w)$.
-
-\textup{(ii)} Because $F_w(0) = \emptyset$ for all $w \in I_0$, we have $\bigcup_{w \in I_0} F_w(\lambda^*(w)) = \bigcup_{w \in O} F_w(\lambda^*(w)) \supseteq P$. To prove $\core_F(O, U) = \bigcup_{w \in O} F_w(\lambda^*(w))$:
-\begin{itemize}[nosep]
-\item If $x \in F_w(\lambda^*(w))$ for some $w \in O$, then for any $k \in \N$ and $y \in U$ with $y \in F_w(k)$, part~\textup{(i)} gives $\lambda^*(w) \le k$, so $x \in F_w(k)$ by monotonicity; hence $x \in \core_F(O, U)$.
-\item Conversely, if $x \in \core_F(O, U)$, witnessed by $w \in O$, then instantiating the universal quantifier in~\eqref{eq:abstract-core} at $k = \lambda^*(w)$ and $y = y_w \in U$ (since $y_w \in F_w(\lambda^*(w))$) gives $x \in F_w(\lambda^*(w))$. \qedhere
-\end{itemize}
-\end{proof}
-
-We now instantiate this framework on the wall-centered ball chains of a cut $\Gamma = (A, B)$ with wall $W = W(\Gamma)$. For each $w \in V$ and $k \in \N$, define
-\[
-F^\Gamma_w(k) := \{ x \in V : w \in W,\; k > 0,\text{ and } \Within_G(k-1, w, x) \}.
-\]
-Thus $F^\Gamma_w(0) = \emptyset$, $F^\Gamma_w(k) = \emptyset$ whenever $w \notin W$, and for $w \in W$ and $k \ge 1$, $F^\Gamma_w(k) = B_G(w, k-1)$. By monotonicity of $\Within_G$, the family $\{F^\Gamma_w(k)\}_{w \in V,\, k \in \N}$ is monotone in $k$. Write $\core(\Gamma, O, U) := \core_{F^\Gamma}(O, U)$. Notice that defining $\core(\Gamma, O, U)$ via~\eqref{eq:abstract-core} never invokes a numerical distance for unreachable vertices: if $y \in U$ is unreachable from $w$, then $y \notin F^\Gamma_w(k)$ for all $k \in \N$, so $y$ imposes no constraint.
-
-\begin{proposition}[Positive sandwich]\label{prop:positive-sandwich}
-Let $\Gamma = (A, B)$ be a cut of $G$ with wall $W = A \cap B$, let $s = (X^+, X^-)$ be a sample realized by a ball $B_G(c, r)$ \textup{(}$c \in V$, $r \in \Z$\textup{)}, and suppose $c \in A$ and $X^+ \subseteq B$. Then there exist an active wall subset $O \subseteq W$ and a map $f : O \to X^+$ such that, setting $U := \{f(w) : w \in O\} \subseteq X^+$,
-\[
-X^+ \subseteq \core(\Gamma, O, U) \subseteq B_G(c, r).
-\]
-In particular, $|U| \le |O| \le |W|$.
+\begin{proposition}[Treedepth-to-treewidth embedding]\label{prop:td-to-tw}
+For every graph $G$ on $n \ge 1$ vertices and every integer $t \ge 1$, if $\td(G) \le t$, then $\tw(G) \le t - 1$~\cite{NdM06,NdM12}.
 \end{proposition}
 
 \begin{proof}
-Set $r_+ := \max(r, 0) \in \N$ (matching \texttt{r.toNat} when $r \in \Z$). Define the cap vector $\mathrm{cap} : V \to \N$ by
+Let $F$ be a rooted elimination forest on $V$ with $\operatorname{depth}_F(v) \le t - 1$ for all $v \in V$. For each $i \in V$, define its ancestor-chain bag $W_i := \{ u \in V : i \in T_u \}$. Walking parent pointers from $i$ to its $F$-root visits $\operatorname{depth}_F(i) + 1$ pairwise distinct vertices, so $|W_i| = \operatorname{depth}_F(i) + 1 \le t = (t - 1) + 1$. Form a single rooted tree $T'$ on $I := V \cup \{r_0\}$ ($|I| = n + 1$) by adjoining a fresh root $r_0 \notin V$ with $W_{r_0} := \emptyset$ and attaching every $F$-root as a child of $r_0$ (shifting depths by $+1$ on $V$). Then $x \in W_x$ for every $x \in V$; every edge $xy \in E$ has $\{x, y\} \subseteq W_y$ (if $y \in T_x$) or $\{x, y\} \subseteq W_x$ (if $x \in T_y$); every bag has size at most $t$; and for any $x \in V$, $\{i \in I : x \in W_i\} = T_x \subseteq V$ induces the rooted subtree $T_x$, which is connected in $T'$. Hence $\tw(G) \le t - 1$.
+\end{proof}
+
+A rooted tree $T$ is \emph{binary} if every node $u \in I$ has at most $2$ children.
+
+\begin{lemma}[Tree-decomposition binarization]\label{lem:bintd}
+Every rooted tree decomposition $\mathcal{D} = (T, r_0, (W_i)_{i \in I})$ of $G$ of width at most $t$ on $a = |I|$ nodes admits a binary rooted tree decomposition $\mathcal{D}' = (T', r'_0, (W'_x)_{x \in I'})$ of $G$ of width at most $t$ on $a(a + 1)$ nodes.
+\end{lemma}
+
+\begin{proof}
+Identify $I = \{0, 1, \dots, a - 1\}$ and set $I' := I \times \{0, 1, \dots, a\}$ with root $r'_0 := (r_0, 0)$ and bags $W'_{(u, k)} := W_u$. Define the parent map $\pi'$ on $I' \setminus \{r'_0\}$ by
 \[
-\mathrm{cap}(w) :=
+\pi'(u, k) \;:=\;
 \begin{cases}
-r_+ - \dist_G(c, w) + 1 & \text{if } \Within_G(r_+, c, w),\\
-0 & \text{otherwise.}
+(u, k - 1) & \text{if } k > 0,\\
+(\pi(u),\, u + 1) & \text{if } k = 0 \text{ and } u \neq r_0.
 \end{cases}
 \]
-Observe the explicit reachability guard: $\dist_G(c, w)$ is evaluated only when $\Within_G(r_+, c, w)$ holds, in which case $c \leadsto_G w$ and $\dist_G(c, w) \le r_+$, so $\mathrm{cap}(w) \ge 1$.
-
-We first verify that $\mathrm{cap}$ covers $X^+$ with respect to $F^\Gamma$. Let $x \in X^+$. Because $B_G(c, r)$ realizes $s$, we have $x \in B_G(c, r)$, which implies $r \ge 0$ (hence $r_+ = r$) and $\Within_G(r_+, c, x)$. Since $c \in A$ and $x \in X^+ \subseteq B$, Lemma~\ref{lem:cut-split} produces $w \in W$ and $\ell, m \in \N$ with $\ell + m \le r_+$, $\Within_G(\ell, c, w)$, and $\Within_G(m, w, x)$. Since $\ell \le r_+$, monotonicity of $\Within_G$ gives $\Within_G(r_+, c, w)$, so $c \leadsto_G w$ and $\dist_G(c, w) \le \ell \le r_+$. Hence $\mathrm{cap}(w) = r_+ - \dist_G(c, w) + 1 \ge 1$ and
-\[
-m \le r_+ - \ell \le r_+ - \dist_G(c, w) = \mathrm{cap}(w) - 1.
-\]
-Monotonicity of $\Within_G$ yields $\Within_G(\mathrm{cap}(w) - 1, w, x)$, so $x \in F^\Gamma_w(\mathrm{cap}(w))$.
-
-Now apply Lemma~\ref{lem:privatize} and Corollary~\ref{cor:unordered-recovery} to $F^\Gamma$, $P = X^+$, and $\mathrm{cap}$, obtaining a minimizing level vector $\lambda^* \le \mathrm{cap}$, the active set $O := \{w \in V : \lambda^*(w) > 0\}$, private tight witnesses $f(w) := y_w \in X^+$ for $w \in O$, and $U := \{f(w) : w \in O\}$.
-For every $w \in O$, we have $f(w) \in F^\Gamma_w(\lambda^*(w))$, whose definition enforces $w \in W$; thus $O \subseteq W$. By Corollary~\ref{cor:unordered-recovery}\textup{(ii)},
-\[
-X^+ \subseteq \bigcup_{w \in O} F^\Gamma_w(\lambda^*(w)) = \core(\Gamma, O, U).
-\]
-It remains to prove $\core(\Gamma, O, U) \subseteq B_G(c, r)$. Let $x \in \core(\Gamma, O, U)$. By Corollary~\ref{cor:unordered-recovery}\textup{(ii)}, there exists $w \in O$ with $x \in F^\Gamma_w(\lambda^*(w))$, so $\lambda^*(w) \ge 1$ and $\Within_G(\lambda^*(w) - 1, w, x)$. Because $f(w) \in X^+ \subseteq B_G(c, r)$, we necessarily have $r \ge 0$ and $r_+ = r$. Moreover, $0 < \lambda^*(w) \le \mathrm{cap}(w)$ forces $\mathrm{cap}(w) > 0$, so the reachability guard $\Within_G(r, c, w)$ holds. Hence $\Within_G(\dist_G(c, w), c, w)$ and $\lambda^*(w) \le r - \dist_G(c, w) + 1$, giving $\dist_G(c, w) + (\lambda^*(w) - 1) \le r$. By walk concatenation and monotonicity, $\Within_G(r, c, x)$; since $r \ge 0$, we conclude $x \in B_G(c, r)$.
+Setting $\delta(r_0) := 0$, $\delta(u) := \delta(\pi(u)) + u + 2$ for $u \neq r_0$, and $\operatorname{depth}'(u, k) := \delta(u) + k$ yields $\operatorname{depth}'(x) = \operatorname{depth}'(\pi'(x)) + 1$ for all $x \neq r'_0$, with $\operatorname{depth}'(u, k) \le (a + 1)\operatorname{depth}(u) + k \le (a + 1)(a - 1) + a < a(a + 1)$, so $T'$ is a rooted tree on $I'$. Each node $(u, k)$ has at most two children: $(u, k + 1)$ (if $k < a$) and $(k - 1, 0)$ (if $k > 0$ and $\pi(k - 1) = u$). Vertex coverage, edge coverage, and $|W'_{(u, k)}| = |W_u| \le t + 1$ hold directly. Finally, for any $v \in V$, every $(u, k)$ with $v \in W_u$ connects along the uniform-$W_u$ chain to $(u, 0)$, and each edge $p = \pi(q)$ of $T$ with $v \in W_p \cap W_q$ lifts to the path $(p, 0) - \dots - (p, q + 1) - (q, 0)$ inside $\{x \in I' : v \in W'_x\}$, preserving occurrence connectedness.
 \end{proof}
 
-Notice that $\core(\Gamma, O, U)$ need not itself be a ball in $G$: it is a union of wall-centered balls that tightly sandwiches $X^+$ inside the realizing ball $B_G(c, r)$ and is reconstructible from $\Gamma$, $O$, and the unordered set $U$.
+\section{Unique-Hit Wall Fibers and Dual Product Bounds}\label{sec:fibers}
 
-\subsection{Nearest negative witnesses and exclusion}\label{subsec:negatives}
+\subsection{Cuts, Sum-Minimal Nested Covers, and Observable Fibers}
 
-To make the reconstructor proper while excluding every negative example in $X^-$, we retain at most one nearest reachable negative witness per wall vertex. Given a cut $\Gamma = (A, B)$ with wall $W = A \cap B$ and a sample $s = (X^+, X^-)$, define the subset of wall vertices from which some negative example is reachable:
+A \emph{cut} of $G = (V, E)$ is a triple $\Gamma = (L, R, W)$ of subsets of $V$ with wall $W \subseteq L \cap R$ such that every walk between $u \in L$ and $v \in R$ intersects $W$: whenever $\dist_G(u, v) \le i$, there exist $w \in W$ and $\ell, m \in \N$ with $\ell + m \le i$, $\dist_G(u, w) \le \ell$, and $\dist_G(w, v) \le m$. For $w \in V$ and $k \in \N$, define the $k$-th discrete wall level
 \[
-W^-(\Gamma, s) := \{ w \in W : \exists k \in \N,\; \exists y \in X^-,\; y \in F^\Gamma_w(k) \} = \{ w \in W : \exists y \in X^-,\; w \leadsto_G y \}.
+F^\Gamma_w(k) \;:=\; \{ x \in V : w \in W,\; k \ge 1,\text{ and } \dist_G(w, x) \le k - 1 \},
 \]
+so that $F^\Gamma_w(0) = \emptyset$ and $F^\Gamma_w(k) \subseteq F^\Gamma_w(k')$ for $1 \le k \le k'$.
 
-\begin{lemma}[Nearest negative witnesses]\label{lem:negatives}
-For any cut $\Gamma = (A, B)$ of $G$ and sample $s = (X^+, X^-)$, there exists a map $g : W^-(\Gamma, s) \to X^-$ such that for every $w \in V$, $k \in \N$, and $y \in X^-$,
-\[
-y \in F^\Gamma_w(k) \implies w \in W^-(\Gamma, s) \text{ and } g(w) \in F^\Gamma_w(k).
-\]
-\end{lemma}
-
-\begin{proof}
-For each $w \in W^-(\Gamma, s)$, the set $\{k \in \N : \exists z \in X^-,\; z \in F^\Gamma_w(k)\}$ is nonempty. Let $k_w$ be its minimum, and choose $g(w) \in X^-$ such that $g(w) \in F^\Gamma_w(k_w)$. Now suppose $y \in X^-$ satisfies $y \in F^\Gamma_w(k)$. Then $w \in W$ (by definition of $F^\Gamma_w(k)$), so $w \in W^-(\Gamma, s)$ and $k_w \le k$ by minimality of $k_w$. By monotonicity of $F^\Gamma_w$, $g(w) \in F^\Gamma_w(k_w) \subseteq F^\Gamma_w(k)$.
-\end{proof}
-
-\begin{lemma}[Negative exclusion]\label{lem:excludes}
-Let $\Gamma = (A, B)$ be a cut of $G$, let $s = (X^+, X^-)$ be a sample with $X^- \subseteq B$, and let $K^- \subseteq V$ satisfy the nearest-witness property:
-\[
-\forall w \in V,\; \forall k \in \N,\; \forall y \in X^-,\qquad y \in F^\Gamma_w(k) \implies \exists z \in K^-,\; z \in F^\Gamma_w(k).
-\]
-Then for every center $c' \in A$ and integer radius $r' \in \Z$, if $B_G(c', r') \cap K^- = \emptyset$, then $B_G(c', r') \cap X^- = \emptyset$.
-\end{lemma}
-
-\begin{proof}
-Suppose for contradiction that there exists $x \in X^- \cap B_G(c', r')$. Then $r' \ge 0$ and $\Within_G(r', c', x)$. Since $c' \in A$ and $x \in X^- \subseteq B$, Lemma~\ref{lem:cut-split} gives $w \in W(\Gamma)$ and $\ell, m \in \N$ with $\ell + m \le r'$, $\Within_G(\ell, c', w)$, and $\Within_G(m, w, x)$. Thus $x \in F^\Gamma_w(m + 1)$. By the nearest-witness property of $K^-$, there exists $z \in K^-$ with $z \in F^\Gamma_w(m + 1)$, meaning $\Within_G(m, w, z)$. Walk concatenation and monotonicity give $\Within_G(\ell + m, c', z)$ and hence $\Within_G(r', c', z)$. Since $r' \ge 0$, we obtain $z \in B_G(c', r') \cap K^-$, contradicting $B_G(c', r') \cap K^- = \emptyset$.
-\end{proof}
-
-Crucially, Lemma~\ref{lem:excludes} uses $K^-$ purely as an unordered set: neither the decoder nor the exclusion proof needs to know which retained negative witness was selected for which wall vertex, nor does adding extra negative anchors into $K^-$ affect exclusion.
-
-\section{The Proper Compression Scheme}\label{sec:scheme}
-
-We now assemble the structural lemmas of Section~\ref{sec:certificate} into a fully charged ordinary proper sample compression scheme.
-
-\subsection{Anchor slots, active masks, and unique decoding}\label{subsec:wire}
-
-Recall that $V = \{0, 1, \dots, n-1\}$ carries a fixed canonical linear order. For any subset $P \subseteq V$, let $\enum(P)$ denote the strictly increasing list of elements of $P$ in this canonical order; it has length $|P|$ and contains no duplicates. For $x \in P$, let $\idx_P(x) \in \{0, \dots, |P|-1\}$ denote the $0$-based position of $x$ in $\enum(P)$. Clearly, for $x, y \in P$, $\idx_P(x) = \idx_P(y)$ if and only if $x = y$.
-
-For $d, x \in \N$, let $\bin_d(x) \in \{0,1\}^d$ denote the $d$-bit binary representation of $x$ (least significant bit first): $\bin_0(x) := \varepsilon$ and $\bin_{d+1}(x) := (x \bmod 2) \Vert \bin_d(\lfloor x/2 \rfloor)$, where $\Vert$ denotes bitstring concatenation. By straightforward induction on $d$, $|\bin_d(x)| = d$, and if $x, y < 2^d$ satisfy $\bin_d(x) = \bin_d(y)$ then $x = y$.
-
-Fix a locator map $L : V^3 \to \CutSet(G)$ and write $W(a) := W(L(a))$ for $a \in V^3$.
-
-\begin{definition}[Encoding validity]\label{def:good}
-Given a sample $m = (Y^+, Y^-) \in \Samples(G)$, an anchor triple $a = (a_0, a_1, a_2) \in V^3$, and subsets $U, O \subseteq V$, we say that $\Good(m, a, U, O)$ holds if:
-\begin{enumerate}[label=\textup{(\arabic*)},nosep]
-\item $a_i \in \supp(m)$ for every $i \in \{0, 1, 2\}$;
-\item $U \subseteq Y^+$;
-\item for every $x \in Y^+$, if $x \notin \{a_0, a_1, a_2\}$, then $x \in U$;
-\item $O \subseteq W(a)$.
-\end{enumerate}
-\end{definition}
-
-For any parameter $q \in \N$, sample $m = (Y^+, Y^-)$, triple $a = (a_0, a_1, a_2) \in V^3$, and subsets $U, O \subseteq V$, define for each $x \in \supp(m)$ the $(q+3)$-bit anchor slot
-\[
-\slot_q(m, U, x) := \ind{x \in U} \;\Vert\; \bin_{q+2}\bigl(\idx_{\supp(m)}(x)\bigr) \in \{0,1\}^{q+3},
-\]
-where $\ind{x \in U} \in \{0, 1\}$ is $1$ if $x \in U$ and $0$ otherwise. Define the auxiliary bitstring
-\[
-\wire_q(m, a, U, O) := \slot_q(m, U, a_0) \;\Vert\; \slot_q(m, U, a_1) \;\Vert\; \slot_q(m, U, a_2) \;\Vert\; \bigl(\ind{w \in O}\bigr)_{w \in \enum(W(a))},
-\]
-where the final block lists the indicator bits of $O$ along the canonical ordering $\enum(W(a))$ of the wall $W(a)$.
-
-\begin{lemma}[Wire length and unique decoding]\label{lem:wire}
-Let $q \in \N$ and $m = (Y^+, Y^-) \in \Samples(G)$.
-\begin{enumerate}[label=\textup{(\roman*)},nosep]
-\item For all $a \in V^3$ and $U, O \subseteq V$ satisfying $\Good(m, a, U, O)$,
-\[
-|\wire_q(m, a, U, O)| = 3(q + 3) + |W(a)|.
-\]
-\item Suppose $|m| \le 4q + 3$. If both $(a, U, O)$ and $(b, U', O')$ satisfy $\Good(m, \cdot, \cdot, \cdot)$ and
-\[
-\wire_q(m, a, U, O) = \wire_q(m, b, U', O'),
-\]
-then $a = b$, $U = U'$, and $O = O'$.
-\end{enumerate}
-\end{lemma}
-
-\begin{proof}
-Part~\textup{(i)} is immediate because each of the three anchor slots has length $1 + (q + 2) = q + 3$ and the active mask has length $|\enum(W(a))| = |W(a)|$.
-
-For~\textup{(ii)}, first observe that $q < 2^q$ for every $q \in \N$ (by induction: $0 < 2^0 = 1$, and $q < 2^q$ implies $q + 1 \le 2^q < 2^{q+1}$). Therefore $q + 1 \le 2^q$, and hence
-\begin{equation}\label{eq:index-capacity}
-4q + 3 = 4(q + 1) - 1 \le 4 \cdot 2^q - 1 = 2^{q+2} - 1 < 2^{q+2}.
+\begin{lemma}[Sum-minimal cover privatization]\label{lem:privatize}
+Let $\Gamma = (L, R, W)$ be a cut, $P \subseteq V$, and $\mathrm{cap} : V \to \N$ satisfy $P \subseteq \bigcup_{w \in V} F^\Gamma_w(\mathrm{cap}(w))$. Then there exists $v : V \to \N$ with $v \le \mathrm{cap}$ pointwise and $P \subseteq \bigcup_{w \in V} F^\Gamma_w(v(w))$ such that for every $w \in V$ with $v(w) > 0$, there exists a \emph{private tight witness} $x_w \in P$ satisfying, for all $j \in V$ and $k \in \N$,
+\begin{equation}\label{eq:priv}
+x_w \in F^\Gamma_j(k) \;\Longrightarrow\;
+\begin{cases}
+v(w) \le k & \text{if } j = w,\\
+v(j) < k & \text{if } j \neq w.
+\end{cases}
 \end{equation}
-Because the first three blocks of $\wire_q$ each have fixed length $q + 3$, equality of the two bitstrings implies
-\[
-\begin{gathered}
-\slot_q(m, U, a_i) = \slot_q(m, U', b_i) \quad (i = 0, 1, 2),\\
-\bigl(\ind{w \in O}\bigr)_{w \in \enum(W(a))} = \bigl(\ind{w \in O'}\bigr)_{w \in \enum(W(b))}.
-\end{gathered}
-\]
-For each $i \in \{0, 1, 2\}$, property~(1) of Definition~\ref{def:good} gives $a_i, b_i \in \supp(m)$, so $\idx_{\supp(m)}(a_i)$ and $\idx_{\supp(m)}(b_i)$ are both strictly less than $|m| \le 4q + 3 < 2^{q+2}$ by~\eqref{eq:index-capacity}. Equality of the $(q+2)$-bit suffixes of $\slot_q(m, U, a_i)$ and $\slot_q(m, U', b_i)$ together with injectivity of $\bin_{q+2}$ on $\{0, \dots, 2^{q+2}-1\}$ yields $\idx_{\supp(m)}(a_i) = \idx_{\supp(m)}(b_i)$, and hence $a_i = b_i$. Thus $a = b$.
-
-Next we show $U = U'$. Let $x \in V$.
-\begin{itemize}[nosep]
-\item If $x = a_i$ for some $i \in \{0, 1, 2\}$, then since $b_i = a_i$, equality of the leading bits of $\slot_q(m, U, a_i)$ and $\slot_q(m, U', a_i)$ gives $\ind{x \in U} = \ind{x \in U'}$, so $x \in U \iff x \in U'$. (Notice that this works verbatim even when anchors repeat, i.e., $a_i = a_j$, or when an anchor belongs to $Y^-$ or $Y^+ \setminus U$.)
-\item If $x \notin \{a_0, a_1, a_2\}$, then by properties~(2) and~(3) of Definition~\ref{def:good}: $x \in U$ implies $x \in Y^+$, which implies $x \in U'$; symmetrically, $x \in U'$ implies $x \in Y^+$, which implies $x \in U$.
-\end{itemize}
-Hence $U = U'$.
-
-Finally, since $a = b$, the two trailing masks are indexed by the same list $\enum(W(a))$. Equality of these bitstrings gives $x \in O \iff x \in O'$ for every $x \in W(a)$. For $x \notin W(a)$, property~(4) of Definition~\ref{def:good} implies $x \notin O$ and $x \notin O'$. Thus $O = O'$.
-\end{proof}
-
-\subsection{Fiber reconstruction and total proper decoding}\label{subsec:fibers}
-
-To construct a single fixed total proper decoder cleanly---handling empty/no-positive samples and malformed messages uniformly---we isolate a general fiber-reconstruction lemma.
-
-\begin{lemma}[Fiber reconstruction]\label{lem:of-fibers}
-Let $G$ be a finite nonempty graph with fixed base vertex $v_0 \in V$, and let $k, b \in \N$. Suppose there exist an index set $\mathcal{I}$, a message map $\mu = (\mu_1, \mu_2) : \mathcal{I} \to \Samples(G) \times \{0,1\}^*$, and an output map $\beta : \mathcal{I} \to \Balls(G)$ such that for every realizable sample $s = (X^+, X^-) \in \RealSamples(G)$ with $X^+ \neq \emptyset$, there exists $p \in \mathcal{I}$ satisfying:
-\begin{enumerate}[label=\textup{(\roman*)},nosep]
-\item $\supp(\mu_1(p)) \neq \emptyset$;
-\item $\mu_1(p) \sqsubseteq s$, $|\mu_1(p)| \le k$, and $|\mu_2(p)| \le b$;
-\item \emph{Fiber consistency:} for every $p' \in \mathcal{I}$ with $\mu(p') = \mu(p)$, the ball $\beta(p')$ realizes $s$.
-\end{enumerate}
-Then $\Balls(G)$ admits an ordinary proper labeled sample compression scheme $(\kappa, \rho)$ with point budget $k$ and bit budget $b$.
 \end{lemma}
 
 \begin{proof}
-Define the total reconstructor $\rho : \Samples(G) \times \{0,1\}^* \to 2^V$ on any message $z = (m, \omega)$ as follows: if $\supp(m) \neq \emptyset$ and the fiber $\mu^{-1}(z) := \{p' \in \mathcal{I} : \mu(p') = z\}$ is nonempty, use the axiom of choice to select a single fixed element $p^*(z) \in \mu^{-1}(z)$ and set $\rho(z) := \beta(p^*(z))$; otherwise (whenever $\supp(m) = \emptyset$ or $\mu^{-1}(z) = \emptyset$), set $\rho(z) := \emptyset = B_G(v_0, -1)$. Because $\beta(\mathcal{I}) \subseteq \Balls(G)$ and $B_G(v_0, -1) \in \Balls(G)$, we have $\rho(z) \in \Balls(G)$ for \emph{every} message $z \in \Samples(G) \times \{0,1\}^*$.
-
-Now define the total compressor $\kappa : \Samples(G) \to \Samples(G) \times \{0,1\}^*$ as follows:
-\begin{itemize}[nosep]
-\item If $s \notin \RealSamples(G)$, or if $s = (X^+, X^-) \in \RealSamples(G)$ with $X^+ = \emptyset$, set $\kappa(s) := (s_\emptyset, \varepsilon)$.
-\item If $s = (X^+, X^-) \in \RealSamples(G)$ with $X^+ \neq \emptyset$, choose one origin $p_s \in \mathcal{I}$ guaranteed by the hypothesis and set $\kappa(s) := \mu(p_s)$.
-\end{itemize}
-We verify conditions~(1)--(4) of Definition~\ref{def:scheme} for an arbitrary realizable sample $s = (X^+, X^-) \in \RealSamples(G)$:
-\begin{itemize}[nosep]
-\item If $X^+ = \emptyset$, then $\kappa(s) = (s_\emptyset, \varepsilon)$ satisfies $s_\emptyset \sqsubseteq s$, $|s_\emptyset| = 0 \le k$, and $|\varepsilon| = 0 \le b$. Moreover $\supp(s_\emptyset) = \emptyset$, so $\rho(\kappa(s)) = \emptyset$, which realizes $s$ because $X^+ = \emptyset$.
-\item If $X^+ \neq \emptyset$, then $\kappa(s) = \mu(p_s)$ satisfies $\kappa_1(s) \sqsubseteq s$, $|\kappa_1(s)| \le k$, and $|\kappa_2(s)| \le b$ by~\textup{(ii)}. Since $\supp(\mu_1(p_s)) \neq \emptyset$ by~\textup{(i)} and $p_s \in \mu^{-1}(\mu(p_s)) \neq \emptyset$, the decoder selects some $p' := p^*(\mu(p_s)) \in \mathcal{I}$ with $\mu(p') = \mu(p_s)$ and returns $\rho(\kappa(s)) = \beta(p')$. By fiber consistency~\textup{(iii)}, $\beta(p')$ realizes $s$. \qedhere
-\end{itemize}
+Among all level vectors $v \le \mathrm{cap}$ covering $P$, choose one minimizing the finite natural number $\sum_{w \in V} v(w)$. If some $w$ with $v(w) > 0$ admitted no private tight witness satisfying~\eqref{eq:priv}, then for the vector $v'$ defined by $v'(w) := v(w) - 1$ and $v'(j) := v(j)$ for $j \neq w$, every $x \in P$ would belong to some $F^\Gamma_j(k)$ violating the conclusion of~\eqref{eq:priv}: either $j = w$ and $1 \le k \le v(w) - 1 = v'(w)$ (so $x \in F^\Gamma_w(v'(w))$), or $j \neq w$ and $k \le v(j) = v'(j)$ (so $x \in F^\Gamma_j(v'(j))$). Hence $v'$ would still cover $P$ with $\sum v' = \sum v - 1$, contradicting minimality.
 \end{proof}
 
-\begin{remark}[Existential choice versus transmitted side information]\label{rem:existential-choice}
-In our application of Lemma~\ref{lem:of-fibers}, an origin $p \in \mathcal{I}$ will carry a feasible center and radius $(c', r')$ alongside $(m, a, U, O)$, while the message $\mu(p) = (m, \wire_q(m, a, U, O))$ transmits \emph{no} information about $(c', r')$. Two distinct origins in the same fiber $\mu^{-1}(z)$ necessarily share the same $(m, a, U, O)$ (by Lemma~\ref{lem:wire}\textup{(ii)}), and hence the same cut $L(a)$ and inner set $\core(L(a), O, U)$, even though their balls $B_G(c', r')$ may differ. Fiber consistency guarantees that \emph{every} ball compatible with $(m, a, U, O)$ realizes the original sample $s$, so choosing any fixed representative ball in the fiber is valid and costs zero bits.
-\end{remark}
+For any candidate subset $U \subseteq V$ and $w \in V$, let $\ell_\Gamma(U, w) := \min\{k \ge 1 : U \cap F^\Gamma_w(k) \neq \emptyset\}$ (or $0$ if no such $k$ exists). For $O \subseteq V$, define the reconstructed core
+\[
+\core(\Gamma, O, U) \;:=\; \bigcup_{w \in O} F^\Gamma_w\bigl(\ell_\Gamma(U, w)\bigr),
+\]
+and for each $y \in U$, define its observable \emph{unique-hit wall fiber}
+\[
+H(\Gamma, U, y) \;:=\; \bigl\{ w \in W : U \cap F^\Gamma_w\bigl(\ell_\Gamma(U, w)\bigr) = \{y\} \bigr\}.
+\]
 
-\subsection{Width zero and assembly of the main theorem}\label{subsec:assembly}
-
-We first treat graphs of treewidth $0$.
-
-\begin{proposition}[Width-zero compression]\label{prop:width-zero}
-Let $G$ be a finite nonempty unweighted simple graph with $\tw(G) \le 0$. Then $\Balls(G)$ admits an ordinary proper labeled sample compression scheme with point budget $k = 1$ and bit budget $b = 0$.
+\begin{proposition}[Positive sandwich and unique-hit fiber factorization]\label{prop:positive-fibers}
+Let $\Gamma = (L, R, W)$ be a cut and $s = (X^+, X^-)$ a sample realized by $B_G(c, r)$ with $c \in L$ and $X^+ \subseteq R$. Then there exist an active wall subset $O \subseteq W$ and a positive witness subset $U \subseteq X^+$ with $|U| = |O| \le |W|$ such that:
+\begin{enumerate}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item $X^+ \subseteq \core(\Gamma, O, U) \subseteq B_G(c, r)$;
+\item the fibers $\{H(\Gamma, U, y)\}_{y \in U}$ are pairwise disjoint subsets of $W$, so $\sum_{y \in U} |H(\Gamma, U, y)| \le |W|$;
+\item writing $U = \{y_1 < \dots < y_u\}$ in canonical vertex order, $O = \{w_1, \dots, w_u\}$ for some choice tuple $(w_1, \dots, w_u) \in \prod_{i=1}^u H(\Gamma, U, y_i)$.
+\end{enumerate}
 \end{proposition}
 
 \begin{proof}
-Let $\mathcal{D}$ be a rooted tree decomposition of $G$ of width at most $0$, so $|W_i| \le 1$ for every bag $W_i$. We first observe that $G$ has no edges: if $uv \in E$, then $u \neq v$ (as $G$ is loopless), and edge coverage would provide a bag $W_i$ containing both $u$ and $v$, giving $|W_i| \ge 2$, a contradiction.
+For each $w \in W$ with $\dist_G(c, w) \le r$, set $\mathrm{cap}(w) := r - \dist_G(c, w) + 1 \ge 1$, and set $\mathrm{cap}(w) := 0$ for all other $w \in V$. For any $x \in X^+ \subseteq B_G(c, r) \cap R$, cut walk-splitting yields $w \in W$ with $\dist_G(c, w) + \dist_G(w, x) \le r$, so $\dist_G(w, x) \le \mathrm{cap}(w) - 1$ and $x \in F^\Gamma_w(\mathrm{cap}(w))$.
 
-Because $G$ is edgeless, induction on $r \in \N$ shows that $\Within_G(r, u, v) \iff u = v$ for all $u, v \in V$. Hence every ball $B_G(c, r)$ is either $\emptyset$ (if $r < 0$) or $\{c\}$ (if $r \ge 0$).
-
-Apply Lemma~\ref{lem:of-fibers} with $\mathcal{I} := V$, $\mu(x) := ((\{x\}, \emptyset), \varepsilon)$, and $\beta(x) := B_G(x, 0) = \{x\} \in \Balls(G)$, with budgets $k = 1$ and $b = 0$. Let $s = (X^+, X^-) \in \RealSamples(G)$ with $X^+ \neq \emptyset$, realized by $B_G(c, r)$. Pick $x \in X^+$. Since $x \in B_G(c, r)$, we must have $r \ge 0$ and $B_G(c, r) = \{c\}$, so $y = c$ for every $y \in X^+$ (in particular $c = x \in X^+$ and $X^+ = \{c\}$). Choose origin $p := c \in V$. Then $\supp(\mu_1(c)) = \{c\} \neq \emptyset$, $\mu_1(c) = (\{c\}, \emptyset) \sqsubseteq s$, $|\mu_1(c)| = 1 \le 1$, and $|\mu_2(c)| = 0 \le 0$. For any $p' \in V$ with $\mu(p') = \mu(c)$, equality of the positive sets gives $\{p'\} = \{c\}$, so $p' = c$, and $\beta(p') = \{c\}$ contains $X^+ = \{c\}$ and avoids $X^-$ (since $c \in X^+$ and $X^+ \cap X^- = \emptyset$). Thus Lemma~\ref{lem:of-fibers} yields a proper scheme with $(k, b) = (1, 0)$.
+Let $v \le \mathrm{cap}$ be the sum-minimal vector given by Lemma~\ref{lem:privatize} for $P = X^+$, set $O := \{w \in V : v(w) > 0\} \subseteq W$, pick a private tight witness $f(w) \in X^+$ satisfying~\eqref{eq:priv} for each $w \in O$, and let $U := f(O) \subseteq X^+$. For each $w \in O$, because $v$ covers $X^+$, $f(w) \in F^\Gamma_j(v(j))$ for some $j$; by~\eqref{eq:priv}, $j \neq w$ would imply $v(j) < v(j)$, so $j = w$ and $f(w) \in F^\Gamma_w(v(w))$. Moreover, if any $z = f(w') \in U$ ($w' \in O$) belongs to $F^\Gamma_w(k)$, then~\eqref{eq:priv} applied to $w'$ gives $k \ge v(w)$ when $w' = w$ and $k > v(w)$ when $w' \neq w$. Therefore $\ell_\Gamma(U, w) = v(w)$ and $U \cap F^\Gamma_w(v(w)) = \{f(w)\}$, proving $w \in H(\Gamma, U, f(w))$ and that $f : O \to U$ is a bijection. Singleton intersections make $\{H(\Gamma, U, y)\}_{y \in U}$ pairwise disjoint subsets of $W$, yielding $\sum_{y \in U} |H(\Gamma, U, y)| \le |W|$ and~(3). Finally, $X^+ \subseteq \bigcup_{w \in O} F^\Gamma_w(v(w)) = \core(\Gamma, O, U)$, and for every $x \in F^\Gamma_w(v(w))$ ($w \in O$), $\dist_G(c, x) \le \dist_G(c, w) + (v(w) - 1) \le \dist_G(c, w) + (\mathrm{cap}(w) - 1) = r$ (with $r \ge 0$ since $f(w) \in B_G(c, r)$), giving $\core(\Gamma, O, U) \subseteq B_G(c, r)$.
 \end{proof}
 
-We now assemble the general compression scheme for arbitrary treewidth $t \ge 0$.
-
-\begin{theorem}[General linear proper scheme]\label{thm:general-scheme}
-Let $t \in \N$, set $q := t + 1$, and let $G$ be a finite nonempty unweighted simple graph with $\tw(G) \le t$. Then $\Balls(G)$ admits an ordinary proper labeled sample compression scheme with point budget $k = 4q + 3 = 4t + 7$ and bit budget $b = 3(q + 3) + 2q = 5t + 14$ \textup{(}total size $9q + 12 = 9t + 21$\textup{)}.
-\end{theorem}
+\begin{lemma}[Nearest-negative exclusion]\label{lem:neg-exclusion}
+For every cut $\Gamma = (L, R, W)$ and sample $s = (X^+, X^-)$, there exists $V^- \subseteq X^-$ with $|V^-| \le |W|$ such that whenever $z \in X^- \cap R$ and $w \in W$ satisfy $\dist_G(w, z) \le k$, there exists $y \in V^-$ with $\dist_G(w, y) \le k$. Consequently, if $X^+ \subseteq \core(\Gamma, O, U)$, $X^- \subseteq R$, and $B_G(c', r')$ satisfies $c' \in L$, $\core(\Gamma, O, U) \subseteq B_G(c', r')$, and $B_G(c', r') \cap V^- = \emptyset$, then $B_G(c', r')$ realizes $s$.
+\end{lemma}
 
 \begin{proof}
-Let $L : V^3 \to \CutSet(G)$ be the fixed three-anchor separator locator given by Theorem~\ref{thm:three-anchor}, and write $L(a) = (A(a), B(a))$ with wall $W(a) = A(a) \cap B(a)$ of size at most $2q$ for every $a \in V^3$.
-
-Define the set of \emph{feasible origins} $\Orig(L)$ to consist of all tuples $p = (m, a, U, O, c', r')$, where $m = (Y^+, Y^-) \in \Samples(G)$, $a \in V^3$, $U, O \subseteq V$, $c' \in V$, and $r' \in \Z$, satisfying:
-\begin{enumerate}[label=\textup{(\alph*)},nosep]
-\item $\Good(m, a, U, O)$;
-\item $c' \in A(a)$;
-\item $\core(L(a), O, U) \subseteq B_G(c', r')$;
-\item $B_G(c', r') \cap Y^- = \emptyset$.
-\end{enumerate}
-Equip $\Orig(L)$ with the message map and ball output map
-\[
-\mu(p) := \bigl(m,\; \wire_q(m, a, U, O)\bigr),
-\qquad
-\beta(p) := B_G(c', r') \in \Balls(G).
-\]
-We verify the hypotheses of Lemma~\ref{lem:of-fibers} with $\mathcal{I} = \Orig(L)$, $k = 4q + 3$, and $b = 3(q + 3) + 2q$.
-
-Let $s = (X^+, X^-) \in \RealSamples(G)$ with $X^+ \neq \emptyset$. Since $s$ is realizable, there exist $c \in V$ and $r \in \Z$ such that $B_G(c, r)$ realizes $s$. Because $X^+ \neq \emptyset$, the support $S := \supp(s) = X^+ \cup X^-$ is nonempty.
-\begin{enumerate}[label=\textbf{Step \arabic*.},leftmargin=*]
-\item \emph{Locate the cut.} By Theorem~\ref{thm:three-anchor}, there exists an anchor triple $a = (a_0, a_1, a_2) \in S^3$ such that $\Gamma := L(a) = (A(a), B(a))$ satisfies $c \in A(a)$, $S \subseteq B(a)$, and $|W(a)| \le 2q$.
-
-\item \emph{Select positive and negative witnesses.} Since $B_G(c, r)$ realizes $s$, $c \in A(a)$, and $X^+ \subseteq S \subseteq B(a)$, Proposition~\ref{prop:positive-sandwich} yields an active wall subset $O \subseteq W(a)$ and a map $f : O \to X^+$ such that $U := \{f(w) : w \in O\} \subseteq X^+$ satisfies
-\begin{equation}\label{eq:sandwich}
-X^+ \subseteq \core(\Gamma, O, U) \subseteq B_G(c, r).
-\end{equation}
-By Lemma~\ref{lem:negatives}, there exists a map $g : W^-(\Gamma, s) \to X^-$ such that for all $w \in V$, $k \in \N$, and $y \in X^-$, if $y \in F^\Gamma_w(k)$ then $w \in W^-(\Gamma, s)$ and $g(w) \in F^\Gamma_w(k)$. Set $N := \{g(w) : w \in W^-(\Gamma, s)\} \subseteq X^-$.
-
-\item \emph{Form the retained subsample and check budgets.} Define $m := (Y^+, Y^-)$ by
-\[
-Y^+ := U \cup \bigl(\{a_0, a_1, a_2\} \cap X^+\bigr),
-\qquad
-Y^- := N \cup \bigl(\{a_0, a_1, a_2\} \cap X^-\bigr).
-\]
-Since $Y^+ \subseteq X^+$, $Y^- \subseteq X^-$, and $X^+ \cap X^- = \emptyset$, the sets $Y^+$ and $Y^-$ are disjoint, so $m \in \Samples(G)$ and $m \sqsubseteq s$. Moreover,
-\begin{itemize}[nosep]
-\item each $a_i \in S = X^+ \cup X^-$ belongs to either $Y^+$ or $Y^-$, so $a_i \in \supp(m)$; in particular $\supp(m) \neq \emptyset$ (it contains $a_0$);
-\item $U \subseteq Y^+$;
-\item if $x \in Y^+$ and $x \notin \{a_0, a_1, a_2\}$, then by definition of $Y^+$ we must have $x \in U$;
-\item $O \subseteq W(a)$.
-\end{itemize}
-Hence $\Good(m, a, U, O)$ holds.
-
-For the point bound, observe that $\supp(m) = \{a_0, a_1, a_2\} \cup U \cup N$, with $|U| \le |O| \le |W(a)|$ and $|N| \le |W^-(\Gamma, s)| \le |W(a)|$. Therefore
-\[
-|m| = |\supp(m)| \le 3 + |W(a)| + |W(a)| \le 3 + 4q = k.
-\]
-For the bit bound, Lemma~\ref{lem:wire}\textup{(i)} gives
-\[
-|\wire_q(m, a, U, O)| = 3(q + 3) + |W(a)| \le 3(q + 3) + 2q = b.
-\]
-
-\item \emph{Construct the origin and verify fiber consistency.} Consider $p := (m, a, U, O, c, r)$. We already verified $\Good(m, a, U, O)$, $c \in A(a)$, and $\core(L(a), O, U) \subseteq B_G(c, r)$ (by~\eqref{eq:sandwich}). Since $Y^- \subseteq X^-$ and $B_G(c, r)$ realizes $s$, we also have $B_G(c, r) \cap Y^- = \emptyset$. Thus $p \in \Orig(L)$.
-
-Now let $p' = (m', a', U', O', c', r') \in \Orig(L)$ be \emph{any} origin such that $\mu(p') = \mu(p)$. Comparing components of $\mu(p') = \mu(p)$ gives $m' = m$ and
-\[
-\wire_q(m, a', U', O') = \wire_q(m, a, U, O).
-\]
-Because $|m| \le 4q + 3$ and both $(a', U', O')$ and $(a, U, O)$ satisfy $\Good(m, \cdot, \cdot, \cdot)$, Lemma~\ref{lem:wire}\textup{(ii)} forces
-\[
-a' = a, \qquad U' = U, \qquad O' = O.
-\]
-We check that $\beta(p') = B_G(c', r')$ realizes $s = (X^+, X^-)$:
-\begin{itemize}[nosep]
-\item \emph{Positives:} By~\eqref{eq:sandwich} and condition~(c) of $p' \in \Orig(L)$,
-\[
-X^+ \subseteq \core(L(a), O, U) = \core(L(a'), O', U') \subseteq B_G(c', r').
-\]
-\item \emph{Negatives:} We have $c' \in A(a') = A(a)$ (by condition~(b) of $p'$), $X^- \subseteq S \subseteq B(a)$, and $B_G(c', r') \cap Y^- = \emptyset$ (by condition~(d) of $p'$ since $m' = m$). Because $N \subseteq Y^-$, every $w \in V$, $k \in \N$, and $y \in X^-$ with $y \in F^\Gamma_w(k)$ admits $z := g(w) \in N \subseteq Y^-$ with $z \in F^\Gamma_w(k)$. Applying Lemma~\ref{lem:excludes} with $K^- = Y^-$ gives $B_G(c', r') \cap X^- = \emptyset$.
-\end{itemize}
-Hence $\beta(p')$ realizes $s$.
-\end{enumerate}
-All hypotheses of Lemma~\ref{lem:of-fibers} are satisfied, completing the proof.
+For each $w \in W$ from which $X^- \cap R$ is reachable, select one vertex $y_w \in X^- \cap R$ minimizing $\dist_G(w, y_w)$, and let $V^-$ be the set of selected vertices ($|V^-| \le |W|$). If $B_G(c', r')$ satisfies the stated conditions, then $X^+ \subseteq \core(\Gamma, O, U) \subseteq B_G(c', r')$; if any $z \in X^- \subseteq R$ lay in $B_G(c', r')$, walk splitting from $c' \in L$ to $z \in R$ would yield $w \in W$ with $\dist_G(c', w) + \dist_G(w, z) \le r'$, whence $\dist_G(c', y_w) \le \dist_G(c', w) + \dist_G(w, y_w) \le r'$ for $y_w \in V^-$, contradicting $B_G(c', r') \cap V^- = \emptyset$.
 \end{proof}
 
-\begin{proof}[Proof of Theorem~\ref{thm:main}]
-Parts~\textup{(i)} and~\textup{(ii)} are Proposition~\ref{prop:width-zero} and Theorem~\ref{thm:general-scheme}, respectively. For the uniform bound $15(t+1)$: when $t = 0$, part~\textup{(i)} gives total size $1 + 0 = 1 \le 15(0+1)$; when $t \ge 1$, setting $q = t + 1 \ge 2$ gives $12 \le 6q$, so part~\textup{(ii)} yields total size $9q + 12 \le 15q = 15(t+1)$, with equality at $t = 1$ ($q = 2$, $9 \cdot 2 + 12 = 30 = 15 \cdot 2$).
+\subsection{Steiner's Partition Product and the Power-of-\texorpdfstring{$2$}{2} Tradeoff}
+
+By Proposition~\ref{prop:positive-fibers}(3), once $(\Gamma, U)$ is known, the active wall set $O$ lies in $\prod_{i=1}^{|U|} H(\Gamma, U, y_i)$, whose cardinality $\prod_{i=1}^u c_i$ satisfies $\sum_{i=1}^u c_i \le |W|$.
+
+\begin{lemma}[Dual fiber-product inequalities]\label{lem:dual-product}
+Let $c_1, \dots, c_u \in \N$ satisfy $\sum_{i=1}^u c_i \le W$, and let $g : \N \to \N$ be defined by~\eqref{eq:g-rec}. Then:
+\begin{enumerate}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item $\prod_{i=1}^u c_i \le g(W)$;
+\item $2^u \prod_{i=1}^u c_i \le 2^{\sum_{i=1}^u c_i} \le 2^W$, and therefore $\prod_{i=1}^u c_i \le \min\bigl(g(W),\, 2^{W - p_s}\bigr)$ for every $p_s \le u$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Direct inspection for $m \le 6$ and induction via $g(m + 7) = 3\,g(m + 4)$ show that $g$ is nondecreasing and satisfies $2\,g(m - 2) \le g(m)$ for all $m \ge 2$. We prove $c\,g(m - c) \le g(m)$ for all $0 \le c \le m$ by strong induction on $c$: the cases $c \in \{0, 1, 2, 3\}$ hold directly (for $c = 3$, $g(3) = 3$, $g(4) = 4 \ge 3$, and $g(m) = 3\,g(m - 3)$ for $m \ge 5$), while for $c' = c + 4 \ge 4$ we have $c + 4 \le 2(c + 2)$ and hence
+\[
+(c + 4)\,g(m - c - 4) \;\le\; 2(c + 2)\,g\bigl((m - 2) - (c + 2)\bigr) \;\le\; 2\,g(m - 2) \;\le\; g(m).
+\]
+Inducting on $u$ yields $\prod_{i=1}^u c_i \le c_1\,g(W - c_1) \le g(W)$.
+
+(2) If $c_i = 0$ for some $i$, the product vanishes. Otherwise $c_i \ge 1$ for all $i$; since $2c \le 2^c$ for every $c \ge 1$, multiplying over $i = 1, \dots, u$ gives $2^u \prod_{i=1}^u c_i = \prod_{i=1}^u (2c_i) \le 2^{\sum_{i=1}^u c_i} \le 2^W$. When $p_s \le u$ and $\prod c_i \ge 1$, we have $u \le W$ and $2^{p_s} \prod c_i \le 2^u \prod c_i \le 2^{p_s} \cdot 2^{W - p_s}$, so dividing by $2^{p_s}$ yields $\prod c_i \le 2^{W - p_s}$.
 \end{proof}
 
-\section{Bounds and Formal Verification}\label{sec:verification}
+\section{Binary Virtual-Tree Cut Hierarchy and Anchor Absorption}\label{sec:vtree}
 
-Writing $q = t + 1$, the point and bit budgets proved in Section~\ref{sec:scheme} are fixed per graph before inspecting the sample. For $t = 0$, Proposition~\ref{prop:width-zero} uses $k = 1$ point and $b = 0$ bits (total size $1 \le 15$). For $t \ge 1$, Theorem~\ref{thm:general-scheme} charges every retained vertex and auxiliary bit as summarized in Table~\ref{tab:budget}, yielding $k + b = 9q + 12 = 9t + 21 \le 15(t+1)$ (with equality at $t = 1$, and strictly tighter linear growth $9t + 21$ for all $t \ge 2$).
+Fix a binary rooted tree decomposition $\mathcal{D} = (T, r_0, (W_i)_{i \in I})$ of $G$ of width at most $t$ (Lemma~\ref{lem:bintd}), and choose for each vertex $x \in V$ a fixed home bag $h(x) \in I$ with $x \in W_{h(x)}$. For any sample $m$, denote its set of sample homes by $F_m := \{ h(x) : x \in \supp(m) \} \subseteq I$ ($|F_m| \le |m|$).
 
-\begin{table}[ht]
+\subsection{Induced Binary Virtual Trees}
+
+For a nonempty node subset $S \subseteq I$, call $u \in I$ $S$-\emph{active} if $T_u \cap S \neq \emptyset$, and call $u$ an $S$-\emph{branch} if $u$ has two distinct children $q_1 \neq q_2$ that are both $S$-active. Define the \emph{virtual tree} $\mathcal{V}(S) := S \cup \{u \in I : u \text{ is an } S\text{-branch}\}$ and the pure branch set $\mathcal{B}^*(S) := \mathcal{V}(S) \setminus S$. For each $v \in I$, let its \emph{virtual parent} $\pi_S(v)$ be the deepest strict ancestor $p \in \mathcal{V}(S)$ of $v$ (or $\bot$ if none exists), and let $E_{\mathrm{virt}}(S) := \{ (p, v) : v \in \mathcal{V}(S),\; \pi_S(v) = p \}$ be the set of virtual edges.
+
+\begin{lemma}[Virtual-tree size and degree bounds]\label{lem:vtree}
+For every nonempty $S \subseteq I$ in a binary rooted tree $T$:
+\begin{enumerate}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item There is a unique virtual root $r_S \in \mathcal{V}(S)$ with $\pi_S(r_S) = \bot$, and $S \subseteq T_{r_S}$.
+\item $|\mathcal{B}^*(S)| \le |S| - 1$, $|\mathcal{V}(S)| \le 2|S| - 1$, and $|E_{\mathrm{virt}}(S)| \le 2|S| - 2$.
+\item Every node $u \in I$ has at most $2$ outgoing virtual edges $(u, v) \in E_{\mathrm{virt}}(S)$ and at most $1$ incoming virtual edge.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Let $r_S \in I$ be a deepest node satisfying $S \subseteq T_{r_S}$. If $r_S \notin S$, maximality of $\operatorname{depth}(r_S)$ prevents $S$ from lying inside a single child subtree of $r_S$, so $r_S$ has two $S$-active children and lies in $\mathcal{V}(S)$. No $p \in \mathcal{V}(S)$ can be a strict ancestor of $r_S$ (neither $p \in S \subseteq T_{r_S}$ nor two disjoint $S$-active children of $p$ are possible when $S \subseteq T_{r_S}$), and every other $v \in \mathcal{V}(S)$ lies strictly inside $T_{r_S}$, making $r_S$ unique.
+(2) We induct strongly on $|S|$. If $\mathcal{B}^*(S) \neq \emptyset$, pick a deepest $v \in \mathcal{B}^*(S)$ with $S$-active children $q_1 \neq q_2$; setting $S' := S \setminus T_{q_1}$ gives $1 \le |S'| \le |S| - 1$ and $\mathcal{B}^*(S) \subseteq \{v\} \cup \mathcal{B}^*(S')$, so $|\mathcal{B}^*(S)| \le 1 + (|S'| - 1) \le |S| - 1$. Then $|\mathcal{V}(S)| = |S| + |\mathcal{B}^*(S)| \le 2|S| - 1$, and every node in $\mathcal{V}(S) \setminus \{r_S\}$ contributes one edge to $E_{\mathrm{virt}}(S)$.
+(3) If $(u, v_1), (u, v_2) \in E_{\mathrm{virt}}(S)$ satisfied $\step_T(u, v_1) = \step_T(u, v_2) = q$ with $v_1 \neq v_2$, the deepest common ancestor $w \in T_q$ of $v_1$ and $v_2$ would belong to $\mathcal{V}(S)$ strictly below $u$, violating $\pi_S(v_1) = u$ or $\pi_S(v_2) = u$. Thus $\step_T(u, \cdot)$ injects outgoing virtual edges from $u$ into the $\le 2$ children of $u$.
+\end{proof}
+
+\subsection{Region Cuts and the Five-Stratum Center Locator}
+
+For any node region $R \subseteq I$ and vertex subset $W \subseteq V$ containing $W_u \cap W_v$ for every tree edge $uv$ of $T$ with $u \in R$ and $v \notin R$, setting $L := W \cup \bigcup_{i \in R} W_i$ and $R' := W \cup \bigcup_{j \notin R} W_j$ defines a valid cut $\Gamma(R, W) = (L, R', W)$ of $G$: every graph edge is covered by some bag (hence lies inside $L$ or $R'$), and by occurrence connectedness any vertex appearing in both $\bigcup_{i \in R} W_i$ and $\bigcup_{j \notin R} W_j$ also lies in $W_u \cap W_v \subseteq W$ across some boundary edge of $R$.
+
+For each $v \in I$, let $v^\uparrow \in I$ denote the highest ancestor of $v$ satisfying $W_{v^\uparrow} = W_v$. Similarly, for any strict ancestor $p_{\mathrm{hi}}$ of $p_{\mathrm{lo}}$ with $W_{p_{\mathrm{hi}}} \neq W_{p_{\mathrm{lo}}}$, let $p'_{\mathrm{hi}}$ be the deepest ancestor of $p_{\mathrm{lo}}$ in $T_{p_{\mathrm{hi}}}$ satisfying $W_{p'_{\mathrm{hi}}} = W_{p_{\mathrm{hi}}}$, and set $p'_{\mathrm{lo}} := p_{\mathrm{lo}}^\uparrow$. Because $W_{p_{\mathrm{hi}}} \neq W_{p_{\mathrm{lo}}}$, $p'_{\mathrm{hi}}$ remains a strict ancestor of $p_{\mathrm{lo}}$ with $q'_{\mathrm{hi}} := \step_T(p'_{\mathrm{hi}}, p_{\mathrm{lo}})$ satisfying $W_{p'_{\mathrm{hi}}} \neq W_{q'_{\mathrm{hi}}}$, while $p'_{\mathrm{lo}}$ remains a strict descendant of $p_{\mathrm{hi}}$ whose parent $\mathrm{par}_{\mathrm{lo}} := \pi(p'_{\mathrm{lo}})$ satisfies $W_{\mathrm{par}_{\mathrm{lo}}} \neq W_{p'_{\mathrm{lo}}}$. Since distinct bags of size at most $t + 1$ intersect in at most $t$ vertices, both adhesion walls $W_{\mathrm{top}} := W_{p'_{\mathrm{hi}}} \cap W_{q'_{\mathrm{hi}}}$ and $W_{\mathrm{bot}} := W_{\mathrm{par}_{\mathrm{lo}}} \cap W_{p'_{\mathrm{lo}}}$ have cardinality at most $t$.
+
+We define six canonical region cuts (illustrated in Figure~\ref{fig:vtree-cuts}):
+\begin{itemize}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item $\Gamma_{\mathrm{root}}(r) := \Gamma(I \setminus T_r,\, W_r)$ and $\Gamma_{\mathrm{child}}(v, q) := \Gamma(T_q,\, W_v)$ for $\pi(q) = v$ (each of wall $W_r$ or $W_v$, size $\le t + 1$);
+\item $\Gamma_{\mathrm{above}}(v) := \Gamma(T_{v^\uparrow} \setminus T_v,\, W_v)$ (wall $W_v$, size $\le t + 1$);
+\item $\Gamma_{\mathrm{below}}(p_{\mathrm{hi}}, p_{\mathrm{lo}})$ for a strict ancestor $p_{\mathrm{hi}}$ of $p_{\mathrm{lo}}$ with $q_{\mathrm{hi}} := \step_T(p_{\mathrm{hi}}, p_{\mathrm{lo}})$: wall $W_{p_{\mathrm{hi}}}$ (size $\le t + 1$) over region $T_{q_{\mathrm{hi}}} \setminus T_{q'_{\mathrm{hi}}}$ if $W_{p_{\mathrm{hi}}} \neq W_{p_{\mathrm{lo}}}$, or over $T_{q_{\mathrm{hi}}} \setminus T_{p_{\mathrm{lo}}}$ if $W_{p_{\mathrm{hi}}} = W_{p_{\mathrm{lo}}}$;
+\item Double-adhesion bridge cuts when $W_{p_{\mathrm{hi}}} \neq W_{p_{\mathrm{lo}}}$:
+\[
+\Gamma_{\mathrm{top}} := \Gamma(T_{q'_{\mathrm{hi}}},\, W_{\mathrm{top}}), \qquad
+\Gamma_{\mathrm{bot}} := \Gamma(I \setminus T_{p'_{\mathrm{lo}}},\, W_{\mathrm{bot}}), \qquad
+\Gamma_{\mathrm{brg}} := \Gamma(T_{q'_{\mathrm{hi}}} \setminus T_{p'_{\mathrm{lo}}},\, W_{\mathrm{top}} \cup W_{\mathrm{bot}}),
+\]
+satisfying $|W(\Gamma_{\mathrm{top}})| \le t$, $|W(\Gamma_{\mathrm{bot}})| \le t$, and $|W(\Gamma_{\mathrm{brg}})| \le 2t$.
+\end{itemize}
+
+\begin{figure}[t]
 \centering
-\small
-\begin{tabular}{@{}lc@{}}
-\toprule
-Component ($q=t+1$, $t\ge1$) & Bound \\
-\midrule
-Retained vertices: anchors and witnesses & $k=4q+3$ \\
-Anchor indices and membership flags & $3(q+2)+3$ bits \\
-Active-wall mask & at most $2q$ bits \\
-Total auxiliary bits & $b=5q+9$ \\
-\midrule
-Total size & $k+b=9q+12\le15q$ \\
-\bottomrule
-\end{tabular}
-\caption{Charged point and bit budgets of Theorem~\ref{thm:general-scheme} for $t \ge 1$ ($q = t + 1$); the $t = 0$ case uses $(k, b) = (1, 0)$ by Proposition~\ref{prop:width-zero}.}
-\label{tab:budget}
-\end{table}
+\begin{tikzpicture}[scale=0.94, every node/.style={font=\small}]
+  \node[draw=black!75, rounded corners=2pt, minimum width=2.5cm, minimum height=0.58cm] (phi) at (0, 4.55) {$p_{\mathrm{hi}} \in \mathcal{V}(S)$};
+  \node[draw=black!60, rounded corners=2pt, minimum width=2.8cm, minimum height=0.55cm] (phip) at (0, 3.5) {$p'_{\mathrm{hi}}$ ($W_{p'_{\mathrm{hi}}} = W_{p_{\mathrm{hi}}}$)};
+  \node[draw=black!85, rounded corners=2pt, minimum width=3.1cm, minimum height=0.58cm] (qhip) at (0, 2.3) {$q'_{\mathrm{hi}} = \step_T(p'_{\mathrm{hi}}, p_{\mathrm{lo}})$};
+  \node[draw=black!85, rounded corners=2pt, minimum width=3.1cm, minimum height=0.58cm] (parlo) at (0, 1.15) {$\mathrm{par}_{\mathrm{lo}} = \pi(p'_{\mathrm{lo}})$};
+  \node[draw=black!60, rounded corners=2pt, minimum width=2.8cm, minimum height=0.55cm] (plop) at (0, 0.0) {$p'_{\mathrm{lo}} = p_{\mathrm{lo}}^\uparrow$ ($W_{p'_{\mathrm{lo}}} = W_{p_{\mathrm{lo}}}$)};
+  \node[draw=black!75, rounded corners=2pt, minimum width=2.5cm, minimum height=0.58cm] (plo) at (0, -1.05) {$p_{\mathrm{lo}} \in \mathcal{V}(S)$};
 
-\paragraph{Formal verification in Lean~4.}
-The proof uses Lean~4.29.1 and its bundled \texttt{Init}/\texttt{Std} libraries, with no external Lean dependencies. The artifact is available at
-\begin{center}
-\url{https://github.com/LJT-TCS/linear-proper-graph-ball-compression}
-\end{center}
-The proof snapshot is commit \texttt{267379b581c96ff766edf18fde2dc06b27110547}. Its root is \repofile{Research/Proofs/Lead/Nested15.lean}{Nested15.lean}, in the namespace \texttt{Research.Compact.Nested}. The main closed theorem is
-\begin{center}
-\texttt{graph\_ball\_compression\_15 : Research.Question}.
-\end{center}
-The same module proves the explicit bound \texttt{proper\_compression\_15}. The definitions and target are in \repofile{Research/Definitions.lean}{Definitions.lean} and \repofile{Research/Question.lean}{Question.lean}. Key formal counterparts are the three-anchor locator in \repofile{Research/Proofs/A0031/Direct.lean}{Direct.lean}, the minimal-cover lemma in \repofile{Research/Proofs/Lead/NestedCover.lean}{NestedCover.lean}, positive and negative reconstruction in \repofile{Research/Proofs/Lead/LevelGeometry.lean}{LevelGeometry.lean}, and the codec in \repofile{Research/Proofs/Lead/TripleCode.lean}{TripleCode.lean}.
+  \node[draw=black!45, rounded corners=2pt, minimum width=2.3cm, minimum height=0.52cm] (other) at (-4.3, 3.5) {sibling branch $q' \neq q_{\mathrm{hi}}$};
+  \draw[->, black!60] (phi.south west) -- (other.north east);
 
-The script \repofile{scripts/verify.py}{scripts/verify.py} performs three checks:
-\begin{enumerate}[label=\textup{(\arabic*)},nosep]
-\item a build of the full library and a source SHA-256 check against the \repofile{proof-manifest.json}{manifest};
-\item the exact closed target and explicit $15(t+1)$ bound, theorem-declaration status, and axiom dependencies;
-\item a fresh replay of the full import closure into the pinned Lean kernel.
+  \draw[dashed] (phi) -- node[right, font=\footnotesize] {equal-bag zone $\Gamma_{\mathrm{below}}(p_{\mathrm{hi}}, p_{\mathrm{lo}})$} (phip);
+  \draw[very thick] (phip) -- node[right, font=\footnotesize] {top adhesion $W_{\mathrm{top}} = W_{p'_{\mathrm{hi}}} \cap W_{q'_{\mathrm{hi}}}$, $|W_{\mathrm{top}}| \le t$} (qhip);
+  \draw[dotted, thick] (qhip) -- node[right, font=\footnotesize] {$S$-free bridge interior ($b_c \in T_{q'_{\mathrm{hi}}} \setminus T_{p'_{\mathrm{lo}}}$)} (parlo);
+  \draw[very thick] (parlo) -- node[right, font=\footnotesize] {bottom adhesion $W_{\mathrm{bot}} = W_{\mathrm{par}_{\mathrm{lo}}} \cap W_{p'_{\mathrm{lo}}}$, $|W_{\mathrm{bot}}| \le t$} (plop);
+  \draw[dashed] (plop) -- node[right, font=\footnotesize] {equal-bag zone $\Gamma_{\mathrm{above}}(p_{\mathrm{lo}})$} (plo);
+
+  \draw[decorate, decoration={brace, amplitude=5pt, mirror}, thick] (-2.2, 2.58) -- (-2.2, 0.87)
+    node[midway, left=7pt, align=right, font=\footnotesize] {$\Gamma_{\mathrm{brg}}$ interior:\\$|U_1|, |V_1| \le t$ outside $T_{p_{\mathrm{lo}}}$\\$|U_2|, |V_2| \le t$ inside $T_{p_{\mathrm{lo}}}$};
+\end{tikzpicture}
+\caption{Decomposition of an $S$-free virtual edge $(p_{\mathrm{hi}}, p_{\mathrm{lo}}) \in E_{\mathrm{virt}}(S)$ when $W_{p_{\mathrm{hi}}} \neq W_{p_{\mathrm{lo}}}$. Equal-bag segments near $p_{\mathrm{hi}}$ and $p_{\mathrm{lo}}$ are covered by single-bag cuts of wall $\le t + 1$, isolating the strictly interior bridge region $\Gamma_{\mathrm{brg}}$ bounded by two size-$\le t$ adhesion walls $W_{\mathrm{top}}$ and $W_{\mathrm{bot}}$.}\label{fig:vtree-cuts}
+\end{figure}
+
+\begin{theorem}[Five-stratum center locator]\label{thm:locate-cut}
+For every nonempty $S \subseteq I$ in a binary rooted tree decomposition $\mathcal{D}$ and every bag node $b_c \in I$, at least one of the following holds:
+\begin{enumerate}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item \emph{Virtual-tree bag:} $b_c \in \mathcal{V}(S)$;
+\item \emph{Above virtual root:} $b_c \notin T_{r_S}$ and $S \subseteq T_{r_S}$ \textup{(}separated by $\Gamma_{\mathrm{root}}(r_S)$\textup{)};
+\item \emph{Inactive child subtree:} there exist $v \in S$ and child $q$ of $v$ with $b_c \in T_q$ and $S \cap T_q = \emptyset$ \textup{(}separated by $\Gamma_{\mathrm{child}}(v, q)$\textup{)};
+\item \emph{Lower equal-bag zone:} there exists $v \in \mathcal{V}(S)$ with $b_c \in T_{v^\uparrow} \setminus T_v$ and $S \cap (T_{v^\uparrow} \setminus T_v) = \emptyset$ \textup{(}separated by $\Gamma_{\mathrm{above}}(v)$\textup{)};
+\item \emph{Virtual-edge zone:} there exists $(p_{\mathrm{hi}}, p_{\mathrm{lo}}) \in E_{\mathrm{virt}}(S)$ with $q_{\mathrm{hi}} = \step_T(p_{\mathrm{hi}}, p_{\mathrm{lo}})$ and $S \cap (T_{q_{\mathrm{hi}}} \setminus T_{p_{\mathrm{lo}}}) = \emptyset$ such that either $W_{b_c} \subseteq L(\Gamma_{\mathrm{below}}(p_{\mathrm{hi}}, p_{\mathrm{lo}}))$ or $W_{p_{\mathrm{hi}}} \neq W_{p_{\mathrm{lo}}}$ with $b_c \in T_{q'_{\mathrm{hi}}} \setminus T_{p'_{\mathrm{lo}}}$ \textup{(}separated by $\Gamma_{\mathrm{top}}, \Gamma_{\mathrm{bot}}, \Gamma_{\mathrm{brg}}$\textup{)}.
 \end{enumerate}
-All checks passed; the recorded \repofile{verification/result.json}{result.json} and \repofile{verification/exact-target.log}{exact-target.log} report only \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. Fresh replay uses the same kernel implementation, rather than a separate proof assistant. These checks certify the formal proposition; correspondence with the mathematical definitions, prose arguments, and bibliographic comparisons is assessed separately.
+\end{theorem}
 
+\begin{proof}
+If $b_c \notin T_{r_S}$, Case~(2) holds. Otherwise let $u \in \mathcal{V}(S)$ be the deepest virtual-tree ancestor of $b_c$. If $u = b_c$, Case~(1) holds. Otherwise set $q := \step_T(u, b_c)$. If $S \cap T_q = \emptyset$, then $u$ cannot lie in $\mathcal{B}^*(S)$ because $T$ is binary ($u$ has at most $2$ children, whereas an $S$-branch has two $S$-active children distinct from $q$); thus $u \in S$ and Case~(3) holds. If $S \cap T_q \neq \emptyset$, let $v \in \mathcal{V}(S) \cap T_q$ minimize $\operatorname{depth}(v)$. Minimality forces $\pi_S(v) = u$, so $(u, v) \in E_{\mathrm{virt}}(S)$, and prevents any $x \in S$ from lying in $T_q \setminus T_v$ (whose deepest common ancestor with $v$ in $T_q$ would lie in $\mathcal{V}(S)$ at smaller depth than $v$). Maximality of $u$ gives $b_c \notin T_v$. If $W_u = W_v$, then $b_c \in T_q \setminus T_v$ gives $W_{b_c} \subseteq L(\Gamma_{\mathrm{below}}(u, v))$. If $W_u \neq W_v$, partitioning $T_q \setminus T_v$ at $T_{q'_{\mathrm{hi}}}$ and $T_{p'_{\mathrm{lo}}}$ places $b_c$ into $\Gamma_{\mathrm{below}}(u, v)$, Case~(4) at $v$, or the interior bridge $T_{q'_{\mathrm{hi}}} \setminus T_{p'_{\mathrm{lo}}}$ of Case~(5).
+\end{proof}
 
-\section{Scope and Further Questions}\label{sec:scope}
+\subsection{Anchor Absorption, Linear Candidate Sums, and the Width-\texorpdfstring{$1$}{1} Reduction}
 
-The verified theorem concerns finite nonempty unweighted simple graphs and integer radii. Its formal maps use classical choice; no running-time bound or optimality of the constants $15$ and $9$ is claimed. Algorithmic analysis, tighter encodings, and weighted extensions lie outside the present formal result; this does not assert that efficient implementations or weighted versions are globally unresolved.
+In Cases~(2)--(5) of Theorem~\ref{thm:locate-cut} (with $S = F_s$), Proposition~\ref{prop:positive-fibers} and Lemma~\ref{lem:neg-exclusion} supply positive and negative witness sets $U \subseteq X^+$ and $V^- \subseteq X^-$. To ensure that the decoder can reconstruct the same virtual-tree node or edge from the retained subsample $m$, we augment $U \cup V^-$ by a small anchor list $A \subseteq \supp(s)$ ($|A| \le 3$): for each defining tree cell $C \subseteq V$ needed to witness $v \in F_m$, $v \in \mathcal{B}^*(F_m)$, or $(p_{\mathrm{hi}}, p_{\mathrm{lo}}) \in E_{\mathrm{virt}}(F_m)$, we add one sample vertex from $C$ \emph{only} when $(U \cup V^-) \cap C = \emptyset$, forming $m := (U \cup (A \cap X^+),\, V^- \cup (A \cap X^-))$.
 
-The ordinary linear cliquewidth question of~\cite[Section~9]{BHMR26} and the general linear-in-VC-dimension conjecture~\cite{FW95} remain distinct from the treewidth theorem proved here. The proper-compression landscape has also changed since~\cite{BHMR26}: its recorded ball VC-dimension bounds, combined with Chernikov's general proper $2^{\mathcal{O}(d)}$ theorem~\cite[Theorem~1.2]{Chernikov26}, already yield constant-size proper schemes for planar balls and proper $2^{\mathcal{O}(t)}$ schemes for balls in $K_t$-minor-free graphs. Those consequences are not new claims of this paper.
+Whenever a positive anchor $a \in (A \cap X^+) \setminus U$ is added for a cell $C$, $a$ is the \emph{unique} vertex of $\supp(m)$ belonging to $C$. Consequently, $m^+ \setminus U$ is always a subset of a short observable list of unique-cell positive vertices of $m$:
+\begin{align*}
+M_{\mathrm{at}}(m, v) &:= \{ x \in m^+ : h(x) = v \text{ uniquely in } \supp(m) \},\\
+M_{\mathrm{br}}(m, v) &:= \{ x \in m^+ : \exists q \text{ child of } v,\; h(x) \in T_q \text{ uniquely in } \supp(m) \},\\
+M_{\mathrm{sib}}(m, p_{\mathrm{hi}}, q_{\mathrm{hi}}) &:= \{ x \in m^+ : \exists q' \neq q_{\mathrm{hi}} \text{ child of } p_{\mathrm{hi}},\; h(x) \in T_{q'} \text{ uniquely in } \supp(m) \},
+\end{align*}
+and, for $q_{\mathrm{hi}} = \step_T(p_{\mathrm{hi}}, p_{\mathrm{lo}})$, $M_{\mathrm{edge}}(m, p_{\mathrm{hi}}, p_{\mathrm{lo}}) := M_{\mathrm{lo}} \cup M_{\mathrm{hi}}$, where $M_{\mathrm{lo}}$ is $M_{\mathrm{at}}(m, p_{\mathrm{lo}})$ if $p_{\mathrm{lo}} \in F_m$ (else $M_{\mathrm{br}}(m, p_{\mathrm{lo}})$) and $M_{\mathrm{hi}}$ is $M_{\mathrm{at}}(m, p_{\mathrm{hi}})$ if $p_{\mathrm{hi}} \in F_m$ (else $M_{\mathrm{sib}}(m, p_{\mathrm{hi}}, q_{\mathrm{hi}})$).
 
-\section*{Tool Assistance}
+\begin{lemma}[Anchor sizes and amortized linear sum bounds]\label{lem:anchor-sums}
+For every subsample $m$ in a binary rooted tree decomposition $\mathcal{D}$ with $p = |m^+|$:
+\begin{enumerate}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item $|M_{\mathrm{at}}(m, v)| \le 1$, $|M_{\mathrm{br}}(m, v)| \le 2$, $|M_{\mathrm{sib}}(m, p_{\mathrm{hi}}, q_{\mathrm{hi}})| \le 1$, and $|M_{\mathrm{edge}}(m, p_{\mathrm{hi}}, p_{\mathrm{lo}})| \le 3$.
+\item $\sum_{v \in F_m} |M_{\mathrm{at}}(m, v)| \le p$, $\sum_{v \in \mathcal{B}^*(F_m)} |M_{\mathrm{br}}(m, v)| \le p$, and $\sum_{e \in E_{\mathrm{virt}}(F_m)} |M_{\mathrm{edge}}(m, e)| \le 3p$.
+\item For any $(p_{\mathrm{hi}}, p_{\mathrm{lo}}) \in E_{\mathrm{virt}}(F_s)$ and $U \subseteq X^+$, $V^- \subseteq X^-$, there exists $A \subseteq \supp(s)$ with $|A| \le 3$---and $|A| \le 2$ whenever $p_{\mathrm{lo}} \in F_s$ or $(U \cup V^-) \cap \{z : h(z) \in T_{p_{\mathrm{lo}}}\} \neq \emptyset$---such that $(p_{\mathrm{hi}}, p_{\mathrm{lo}}) \in E_{\mathrm{virt}}(F_m)$ and $m^+ \setminus U \subseteq M_{\mathrm{edge}}(m, p_{\mathrm{hi}}, p_{\mathrm{lo}})$.
+\end{enumerate}
+\end{lemma}
 
-AI tools assisted the conceptual and technical development, formalization, and simplification of the proof, especially the three-anchor locator and nested-cover argument (Astra; Categories~2--3). Neon assisted manuscript drafting and refinement (Category~4). Codex assisted verification, manuscript review, literature checks, and artifact preparation (Categories~5--6). Formal builds, axiom audits, and fresh kernel replays were performed in Lean~4 as described above.
+\begin{proof}
+(1) Uniqueness in each cell caps $|M_{\mathrm{at}}| \le 1$; binary branching caps $|M_{\mathrm{br}}| \le 2$ and $|M_{\mathrm{sib}}| \le 1$, so $|M_{\mathrm{edge}}| \le 2 + 1 = 3$.
+(2) Each $x \in m^+$ has one home $h(x)$ and can belong to $M_{\mathrm{br}}(m, v)$ for at most \emph{one} pure branch $v \in \mathcal{B}^*(F_m)$ (if $v_1$ were a strict ancestor of $v_2$, the two active child subtrees of $v_2$ would put at least two vertices of $\supp(m)$ into $v_1$'s child subtree containing $h(x)$, violating uniqueness of $x$). Likewise, each $x \in m^+$ belongs to $M_{\mathrm{edge}}(m, e)$ for at most $3$ virtual edges $e = (e_1, e_2) \in E_{\mathrm{virt}}(F_m)$: if $x \in M_{\mathrm{br}}(m, v_0)$ for a unique $v_0 \in \mathcal{B}^*(F_m)$, then either $e_2 = h(x)$ ($\le 1$ edge), $e_2 = v_0$ ($\le 1$ edge), or $e_1 = v_0$ along the child of $v_0$ not containing $h(x)$ ($\le 1$ edge); otherwise $e_2 = h(x)$ ($\le 1$ edge) or $e_1 = h(x)$ ($\le 2$ edges by Lemma~\ref{lem:vtree}(3)). Double counting gives $\sum_{e} |M_{\mathrm{edge}}(m, e)| \le 3p$.
+(3) Witnessing $p_{\mathrm{lo}} \in \mathcal{V}(F_m)$ needs $1$ cell when $p_{\mathrm{lo}} \in F_s$ and $2$ active child cells when $p_{\mathrm{lo}} \in \mathcal{B}^*(F_s)$; in the latter case, if $U \cup V^-$ already intersects $\{z : h(z) \in T_{p_{\mathrm{lo}}}\}$, one of those two child cells is already hit at zero anchor cost, leaving $\le 1$ anchor for $p_{\mathrm{lo}}$ plus $\le 1$ anchor for $p_{\mathrm{hi}}$ ($|A| \le 2$).
+\end{proof}
 
-\bibliographystyle{plain}
-\bibliography{references}
+Lemma~\ref{lem:anchor-sums}(3) keeps $|m| \le 4t + 2$ on every interior bridge: splitting $s$ into vertices with $h(z) \notin T_{p_{\mathrm{lo}}}$ (handled by $\Gamma_{\mathrm{top}}$, $|U_1|, |V_1| \le t$) and $h(z) \in T_{p_{\mathrm{lo}}}$ (handled by $\Gamma_{\mathrm{bot}}$, $|U_2|, |V_2| \le t$), if $U_2 \cup V_2 \neq \emptyset$ then $|A| \le 2$ and $|m| \le 4t + 2$, whereas if $U_2 \cup V_2 = \emptyset$ then $|U| + |V^-| \le 2t$ and $|A| \le 3$, giving $|m| \le 2t + 3 \le 4t + 2$ for all $t \ge 1$.
+
+At $t = 1$, a single case could otherwise reach $7 > 4(1) + 2 = 6$ points: $\Gamma_{\mathrm{below}}(p_{\mathrm{hi}}, p_{\mathrm{lo}})$ when $|W_{p_{\mathrm{hi}}}| = t + 1 = 2$ and $|A| = 3$. We eliminate size-$2$ $\Gamma_{\mathrm{below}}$ cuts at $t = 1$ by shifting the ball center upward in $T$:
+
+\begin{lemma}[Width-$1$ center-shift reduction]\label{lem:reduce-t1}
+Suppose $t = 1$, $B_G(c, r)$ realizes $s$ with $X^+ \neq \emptyset$, $b_c \in I$ is a minimum-depth bag containing $c$, and $c \in L(\Gamma_{\mathrm{below}}(p_{\mathrm{hi}}, p_{\mathrm{lo}})) \setminus (W_{p_{\mathrm{hi}}} \cup W_{p_{\mathrm{lo}}})$ with $|W_{p_{\mathrm{hi}}}| = 2$. Then there exist $w_0 \in V$, a bag $b_w \ni w_0$ with $\operatorname{depth}(b_w) < \operatorname{depth}(b_c)$, and $d_0 \in \N$ such that $B_G(w_0, r - d_0)$ also realizes $s$.
+\end{lemma}
+
+\begin{proof}
+Because $c \notin W_{p_{\mathrm{hi}}} \cup W_{p_{\mathrm{lo}}}$ and $|W_i| \le 2$ for all $i$, occurrence connectedness prevents $b_c$ from lying on the ancestor path of $p_{\mathrm{lo}}$ (otherwise the equal-bag path from $p_{\mathrm{hi}}$ to $p'_{\mathrm{hi}}$ or $p_{\mathrm{lo}}$ would pass through $b_c$, forcing $W_{p_{\mathrm{hi}}} \cup \{c\} \subseteq W_{b_c}$ of size $3$). Since $F_s \cap (T_{q_{\mathrm{hi}}} \setminus T_{p_{\mathrm{lo}}}) = \emptyset$, we obtain $F_s \cap T_{b_c} = \emptyset$. Let $\mathrm{par} := \pi(b_c)$; by depth minimality of $b_c$, $c \notin W_{\mathrm{par}}$, so $|W_{\mathrm{par}} \cap W_{b_c}| \le 1$. Walk splitting from $c$ to any $x_0 \in X^+$ across $\Gamma(T_{b_c}, W_{\mathrm{par}} \cap W_{b_c})$ forces $W_{\mathrm{par}} \cap W_{b_c} = \{w_0\}$ for a unique gate $w_0 \in W_{\mathrm{par}}$. Setting $d_0 := \dist_G(c, w_0)$, every walk between $c$ and $\supp(s)$ passes through $w_0$, so $B_G(w_0, r - d_0)$ realizes $s$ while $\min_{b \ni w_0} \operatorname{depth}(b) \le \operatorname{depth}(\mathrm{par}) < \operatorname{depth}(b_c)$. Inducting on minimum bag depth reduces $c$ until $|W_{p_{\mathrm{hi}}}| \le 1$ on every $\Gamma_{\mathrm{below}}$ cut at $t = 1$.
+\end{proof}
+
+\section{Candidate Enumeration and Proof of the Main Upper Bounds}\label{sec:scheme}
+
+\subsection{Empty-Free Binary Indexing and the Six-Bucket Reconstructor}
+
+Define the empty-free binary bijection $\beta : \N \to \{0,1\}^*$ recursively by $\beta(0) := \varepsilon$ and, for $k \ge 0$, $\beta(k + 1) := b_0 \beta(\lfloor k / 2 \rfloor)$ where $b_0 \in \{0, 1\}$ is $(k \bmod 2)$. By induction, $\beta$ is injective on $\N$, and because $\sum_{j=0}^b 2^j = 2^{b+1} - 1$, $|\beta(k)| \le b$ whenever $0 \le k < 2^{b+1} - 1$.
+
+Given any retained subsample $m = (m^+, m^-)$ with $p = |m^+| \ge 1$, $q = |m^-|$, and $F = p + q$, set $W_{\mathrm{cb}} := 1$ if $t = 1$ and $W_{\mathrm{cb}} := t + 1$ if $t \ge 2$. From $\mathcal{D}$ and $m$ alone, the reconstructor forms a deterministic candidate list $\mathcal{L}(\mathcal{D}, m)$ concatenating six buckets:
+\begin{enumerate}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item \emph{Bucket~0 ($F \le 3$):} direct center candidates $c \in W_v$ for $v \in \mathcal{V}(F_m)$, evaluated as $B_G(c, r_{\min})$ where $r_{\min} = \max_{x \in m^+} \dist_G(c, x)$ (or $\emptyset$ if unreachable).
+\item \emph{Bucket~1 ($p, q \le t + 2$):} single-cut tuples $(\Gamma, U, O)$ over $v \in F_m$ for $\Gamma = \Gamma_{\mathrm{above}}(v)$ and $\Gamma = \Gamma_{\mathrm{child}}(v, q')$ ($\pi(q') = v$), taking $m^+ \setminus U \subseteq M_{\mathrm{at}}(m, v)$ of size $\le j_1 := \min(1 - (q - (t+1))_+,\, p - 1)$ with $|U| \le t + 1$, and $O \in \prod_{y \in U} H(\Gamma, U, y)$.
+\item \emph{Buckets~2 \& 3 ($p, q \le t + 3$):} single-cut tuples over $v \in \mathcal{B}^*(F_m)$ for $\Gamma_{\mathrm{above}}(v)$ using $M_{\mathrm{br}}(m, v)$, plus $\Gamma_{\mathrm{root}}(r_{F_m})$ using $M_{\mathrm{at}}$ or $M_{\mathrm{br}}$, up to anchor excess $j_2 := \min(2 - (q - (t+1))_+,\, p - 1)$.
+\item \emph{Bucket~4 ($p, q \le W_{\mathrm{cb}} + 3$, and $F \le 5$ if $t = 1$):} single-cut tuples over $e = (e_1, e_2) \in E_{\mathrm{virt}}(F_m)$ with $|W_{e_1}| \le W_{\mathrm{cb}}$ for $\Gamma_{\mathrm{below}}(e_1, e_2)$ using $M_{\mathrm{edge}}(m, e)$ up to $j_3 := \min(3 - (q - W_{\mathrm{cb}})_+,\, p - 1)$.
+\item \emph{Bucket~5 ($p, q \le 2t + 2$):} bridge tuples $(\Gamma_{\mathrm{top}}, \Gamma_{\mathrm{bot}}, \Gamma_{\mathrm{brg}}, U_{\mathrm{top}}, U_{\mathrm{bot}}, O_1, O_2)$ over $e = (p_{\mathrm{hi}}, p_{\mathrm{lo}}) \in E_{\mathrm{virt}}(F_m)$ with $W_{p_{\mathrm{hi}}} \neq W_{p_{\mathrm{lo}}}$, taking $m^+ \setminus U \subseteq M_{\mathrm{edge}}(m, e)$ of size at most
+\[
+j_4 \;:=\; \min\Bigl(\max\bigl(2 - (q - 2t)_+,\; \mathbf{1}_{p, q \le t + 3}\,(3 - (q - t)_+)\bigr),\; p - 1\Bigr),
+\]
+with $|U| \le 2t$, partitioning $U$ into $U_{\mathrm{top}} = \{x \in U : h(x) \notin T_{p_{\mathrm{lo}}}\}$ and $U_{\mathrm{bot}} = U \setminus U_{\mathrm{top}}$, and choosing $O_1 \in \prod_{y \in U_{\mathrm{top}}} H(\Gamma_{\mathrm{top}}, U_{\mathrm{top}}, y)$ and $O_2 \in \prod_{y \in U_{\mathrm{bot}}} H(\Gamma_{\mathrm{bot}}, U_{\mathrm{bot}}, y)$.
+\end{enumerate}
+Here $(z)_+ := \max(z, 0)$. Each single-cut (or bridge) candidate evaluates to a canonically chosen ball $B_G(c', r')$ with $c' \in L(\Gamma)$ (or $c' \in L(\Gamma_{\mathrm{brg}}) \subseteq L(\Gamma_{\mathrm{top}}) \cap L(\Gamma_{\mathrm{bot}})$) containing $\core(\Gamma, O, U)$ (or $\core(\Gamma_{\mathrm{top}}, O_1, U_{\mathrm{top}}) \cup \core(\Gamma_{\mathrm{bot}}, O_2, U_{\mathrm{bot}})$) and disjoint from $m^-$, defaulting to $B_G(v_0, -1) = \emptyset \in \Balls(G)$ if no such ball exists.
+
+\subsection{State-Count Bounds and Completion of the Proofs}
+
+For wall bound $W$, positive count $p$, anchor cap $j_{\max}$, and product ceiling $M_W$, set
+\[
+\tau(W, p, j_{\max}, M_W, k) \;:=\;
+\begin{cases}
+\min\bigl(M_W,\; 2^{W - (p - k)}\bigr) & \text{if } k \le j_{\max} \text{ and } p - k \le W,\\
+0 & \text{otherwise,}
+\end{cases}
+\]
+$c_0 := \tau(\dots, 0)$, and $\sigma := \sum_{k=1}^3 \tau(\dots, k)$. Because $\binom{m}{k} \le m$ for every $m \in \{0, 1, 2, 3\}$ and every $k \in \{1, 2, 3\}$, summing $\min(M_W, 2^{W - |U|})$ over all valid anchor subsets of a candidate list $M$ ($|M| \le 3$) is at most $c_0 + \sigma |M|$. Summing this linear bound across Buckets~0--5 via Lemmas~\ref{lem:dual-product}, \ref{lem:vtree}(2), and~\ref{lem:anchor-sums}(2) (noting on Bucket~5 that $2^{|U_{\mathrm{top}}|} C_1 \le 2^t$ and $2^{|U_{\mathrm{bot}}|} C_2 \le 2^t$ multiply to $2^{|U|} C_1 C_2 \le 2^{2t}$) bounds $|\mathcal{L}(\mathcal{D}, m)| \le \Phi(t, p, q)$ for an explicit arithmetic function $\Phi(t, p, q)$ of $(t, p, q)$.
+
+\begin{lemma}[Separate and combined state-count bounds]\label{lem:phi-bounds}
+For all integers $t \ge 1$, $p \ge 1$, and $q \ge 0$ with $p + q \le 4t + 2$:
+\begin{enumerate}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item $\Phi(t, p, q) \le N_{\max}(t)$, where $N_{\max}(t)$ is defined in~\eqref{eq:Nmax};
+\item $\Phi(t, p, q) \le 2^{2t + 4} - 1$;
+\item $2^{p + q}\,\Phi(t, p, q) \le (15t + 16)\,2^{4t + 2}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Bounding $c_0 \le \mathbf{1}_{p \le W} M_W$ and $\sigma \le k_{\max} M_W$ (where $j_{\max} \le k_{\max} \le 3$) over each bucket's $(p, q)$ domain yields at most $5(t + 1)$ states in Bucket~0, $(9t + 18)g(t + 1)$ in Bucket~1, $(4t + 16)g(t + 1)$ in Buckets~2--3, $(13t + 50)g(t + 1)$ in Bucket~4, and $(26t + 20)g(t)^2$ in Bucket~5, whose sum is $N_{\max}(t)$.
+
+(2) Direct finite evaluation over $1 \le p \le 4t + 2$, $0 \le q \le 4t + 2 - p$ verifies $\Phi(t, p, q) \le 2^{2t+4} - 1$ for $t \in \{1, 2, 3\}$ ($63, 255, 1023$). For $t \in \{4, 5, 6\}$, $N_{\max}(t)$ equals $1{,}825 \le 4{,}095$, $3{,}346 \le 16{,}383$, and $7{,}659 \le 65{,}535$. For $t = m + 7 \ge 7$,~\eqref{eq:g-rec} gives $g(t + 1) = 3\,g(m + 5)$ and $g(t)^2 = 9\,g(m + 4)^2$, while $26(m + 7) + 20 \le 2(26(m + 4) + 20)$ yields $N_{\max}(m + 7) \le 18\,N_{\max}(m + 4) \le 64(2^{2(m+4)+4} - 1) + 63 = 2^{2(m+7)+4} - 1$ by strong induction.
+
+(3) Finite evaluation verifies $2^{p+q}\Phi(t, p, q) \le (15t + 16)2^{4t+2}$ for $t \in \{1, 2\}$. For $t \ge 3$, whenever $\tau(W, p, j_{\max}, M_W, k) > 0$, we have $k \le j_{\max}$ and
+\[
+2^{p + q}\,\tau(W, p, j_{\max}, M_W, k) \;\le\; 2^{p + q} \cdot 2^{W - (p - k)} \;=\; 2^{q + W + k}.
+\]
+In Buckets~1--4 ($W = t + 1$), $k \le j_r$ enforces $q + (t + 1) + k \le t + 4 \le 4t - 5$, so $2^{q+W+k} \le 2^{4t+2}/128$, while Bucket~0 ($p + q \le 3$) contributes at most $8 \cdot 5(t + 1) \le (t + 1)2^{4t+2}$. In Bucket~5 ($W = 2t$), either $p, q \le t + 3$ and $q + 2t + k \le 3t + 3 \le 4t$ (contributing at most $(26t + 20)2^{4t} \le (7t + 5)2^{4t+2}$), or $q + 2t + k \le 4t + 2$ with $k \le 2$ (contributing at most $((2F - 2) + 2 \cdot 3p)2^{4t+2} \le (14t + 14)2^{4t+2}$). Summing all buckets gives $2^{p+q}\Phi(t, p, q) \le (15t + 16)2^{4t+2}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorems~\ref{thm:main-separate}, \ref{thm:main-combined}, and \ref{thm:main-treedepth}]
+When $t = 0$, all bags have size $\le 1$, so $E = \emptyset$ and every nonempty ball is a singleton $\{c\}$. Retaining $(\{x_0\}, \emptyset)$ with $\omega = \varepsilon$ when $X^+ \neq \emptyset$ (reconstructing $B_G(x_0, 0)$) and $((\emptyset, \emptyset), \varepsilon)$ when $X^+ = \emptyset$ (reconstructing $\emptyset$) achieves $(k, b) = (1, 0)$. Conversely, on the $1$-vertex graph $G_1$ ($\tw(G_1) = 0$), any size-$0$ compressor maps both realizable samples $(\{v_0\}, \emptyset)$ and $(\emptyset, \{v_0\})$ to $((\emptyset, \emptyset), \varepsilon)$, whose single decoded set cannot realize both, proving Theorem~\ref{thm:main-separate}(1).
+
+Now assume $t \ge 1$ and fix a binary width-$t$ tree decomposition $\mathcal{D}$ of $G$ (Lemma~\ref{lem:bintd}). On any $s \in \RealSamples(G)$ with $X^+ = \emptyset$, set $\kappa(s) := ((\emptyset, \emptyset), \varepsilon)$, decoding to $B_G(v_0, -1) = \emptyset$. When $X^+ \neq \emptyset$, Theorem~\ref{thm:locate-cut}, Lemma~\ref{lem:neg-exclusion}, and Lemma~\ref{lem:reduce-t1} yield $m \sqsubseteq s$ with $|m| = p + q \le 4t + 2$, $p \ge 1$, and a candidate in $\mathcal{L}(\mathcal{D}, m)$ whose decoded ball realizes $s$. Let $\mathrm{idx} < |\mathcal{L}(\mathcal{D}, m)| \le \Phi(t, p, q)$ be the first such index and set $\kappa(s) := (m, \beta(\mathrm{idx}))$; injectivity of $\beta$ ensures exact decoding, while every message outputs a ball in $\Balls(G)$.
+\begin{itemize}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item By Lemma~\ref{lem:phi-bounds}(1), $\mathrm{idx} < N_{\max}(t) \le 2^{\lfloor \log_2 N_{\max}(t) \rfloor + 1} - 1$, so $|\beta(\mathrm{idx})| \le \lfloor \log_2 N_{\max}(t) \rfloor$, establishing Theorem~\ref{thm:main-separate}(2).
+\item By Lemma~\ref{lem:phi-bounds}(2), $\mathrm{idx} < 2^{2t+4} - 1$, so $|\beta(\mathrm{idx})| \le 2t + 3$ and $k + b = (4t + 2) + (2t + 3) = 6t + 5 \le 6(t + 1)$, establishing Theorem~\ref{thm:main-separate}(3).
+\item By Lemma~\ref{lem:phi-bounds}(3), writing $F = p + q \le 4t + 2$ and $L := \lfloor \log_2(15t + 16) \rfloor$ (so $15t + 17 \le 2^{L + 1}$),
+\[
+2^F(\mathrm{idx} + 2) \;\le\; 2^F \Phi(t, p, q) + 2^F \;\le\; (15t + 17)2^{4t + 2} \;\le\; 2^{4t + 2 + L + 1} \;=\; 2^F \cdot 2^{(4t + 2 + L - F) + 1}.
+\]
+Dividing by $2^F$ gives $\mathrm{idx} < 2^{(4t + 2 + L - F) + 1} - 1$, hence $|\beta(\mathrm{idx})| \le 4t + 2 + L - F$ and $F + |\beta(\mathrm{idx})| \le 4t + 2 + \lfloor \log_2(15t + 16) \rfloor$, proving Theorem~\ref{thm:main-combined}(1). Because $15t + 16 < 2^{t + 4}$ for all $t \ge 1$, $L \le t + 3$ and $4t + 2 + L \le 5(t + 1)$, proving Theorem~\ref{thm:main-combined}(2).
+\end{itemize}
+Finally, Proposition~\ref{prop:td-to-tw} ($\tw(G) \le t - 1$) combined with Theorem~\ref{thm:main-separate}(3) ($6(t - 1) + 5 = 6t - 1$) and Theorem~\ref{thm:main-combined}(2) ($5((t - 1) + 1) = 5t$) yields Theorem~\ref{thm:main-treedepth}.
+\end{proof}
+
+\section{Lower Bounds, Separations, and Structural Barriers}\label{sec:barriers}
+
+\subsection{Lower Bounds and Positive-Only Improper Compression}
+
+\paragraph{Exact VC dimension $t + 1$ and unconditional $k \ge t + 1$.}
+In any graph $G$ with $\tw(G) \le t$, projecting a putative shattered $(t + 2)$-element subset $Y \subseteq V$ onto closest vertices in each bag and descending $T$ toward a bag balanced with respect to ball separations shows $\mathrm{VC}(\Balls(G)) \le t + 1$ (attained by $K_{t+1}$ with one pendant leaf attached to each clique vertex). To prove $k \ge t + 1$ against \emph{arbitrary} auxiliary bit budget $b \in \N$, set $M := (t + 1)^{t + 2} 2^{b + 1} + 1$. For $t = m + 1 \ge 1$, construct $G_{m, M}$ from $m$ apex vertices $h_0, \dots, h_{m-1}$, a base path $p_0 - \dots - p_{6M}$ carrying $M$ left and $M$ right target vertices, $m$ private target paths of length $M$ hanging from $h_0, \dots, h_{m-1}$, and $M^{t+1}$ spider centers $c_{\mathbf{r}}$ ($\mathbf{r} \in \{1, \dots, M\}^{t+1}$) linked by subdivided legs of lengths $\in [6M, 9M - 1]$ to the central spine and apices. Deleting $\{h_0, \dots, h_{m-1}\}$ leaves a forest, so $\tw(G_{m, M}) \le m + 1 = t$. The balls $B(c_{\mathbf{r}}, R(\mathbf{r}))$ induce $M^{t+1}$ distinct prefix-box intersections on the $(t + 1)M$ targets, strictly exceeding the $\le (t + 1)^2 ((t + 1)M)^t 2^{b + 1} < M^{t+1}$ messages of point budget $k \le t$. At $t = 1$ (forests), unique tree geodesics allow diameter endpoints of $X^+$ (or one positive and one blocking negative witness when diameter $2m + 1$ is odd) to compress balls with $(k, b) = (2, 0)$.
+
+\paragraph{Positive-only improper compression vs.\ $k_{\mathrm{pos}}, k_{\mathrm{neg}} \ge t - 3$ proper lower bounds.}
+If $\rho$ is not required to output a ball, Proposition~\ref{prop:positive-fibers}(1) guarantees $X^+ \subseteq \core(\Gamma, O, U) \subseteq B_G(c, r) \subseteq V \setminus X^-$, so outputting $\core(\Gamma, O, U)$ directly requires \emph{zero} negative witnesses. Coupling this with single-anchor absorption yields an improper scheme of uniform size $4(t + 1)$ for all $t \ge 0$ and asymptotic size $(2 + \frac{2}{3}\log_2 3)t + \mathcal{O}(\log t)$. By contrast, properness forces $\Omega(t)$ witnesses of \emph{both} signs regardless of $b$:
+\begin{itemize}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item On an exact-sum $(t - 2)$-apex negative spider ($\tw \le t$, $t \ge 4$) with two fixed positive vertices $\{z, z'\}$ and $L^{t - 3}$ negative-prefix tuples, intersecting candidate realizing balls forces $k_{\mathrm{neg}} \ge t - 3$ for any $k_{\mathrm{pos}}, b \in \N$ (and $k_{\mathrm{neg}} \ge 1$ already on $K_{2, M}$ at $t = 2$).
+\item Dually, using $d = t - 2$ ray apices plus a single global negative apex with shortcut-guarded hanging legs ($\tw \le d + 2 = t$, $t \ge 4$) produces $L^{t - 3}$ positive-prefix samples forcing $k_{\mathrm{pos}} \ge t - 3$ for any $k_{\mathrm{neg}}, b \in \N$. On the disjoint union $G_{\mathrm{neg}} \sqcup G_{\mathrm{pos}}$ ($\tw \le t$), any split-budget proper scheme $(k_{\mathrm{pos}}, k_{\mathrm{neg}}, b)$ must satisfy both bounds simultaneously, giving $k_{\mathrm{pos}} + k_{\mathrm{neg}} \ge 2t - 6 > t + 1$ for all $t \ge 8$.
+\end{itemize}
+
+\paragraph{Sub-$4t$ point budget and $5(t + 1)$ up to $t \le 9$.}
+Shrinking $r$ until an active wall gate is tight eliminates its negative witness; choosing among realizing balls to make a second exit gate within $1$-slack and minimize shifted excess reach on a canonical third gate eliminates three negative witnesses per bridge, lowering the proper point budget to $k = 4t - 1$ for all $t \ge 1$ and satisfying separate-budget $k + b \le 5(t + 1)$ for all $0 \le t \le 9$.
+
+\subsection{Seven Structural Obstructions to Separate-Budget \texorpdfstring{$5(t + 1)$}{5(t + 1)} for General \texorpdfstring{$t$}{t}}
+
+Across Buckets~0--4, every cut has a single-bag wall $|W| \le t + 1$, using at most $2t + 5$ points and $\frac{1}{3}(\log_2 3)t + \mathcal{O}(\log t) \approx 0.5283\,t$ bits ($\approx 2.53\,t$ total). The entire $5.0566\,t$ separate-budget slope arises in Bucket~5 (interior $F_s$-free bridges of combined wall $2t$). Clearing separate-budget $5(t + 1)$ for all $t$ requires $\mathrm{slope}(k) + \mathrm{slope}(b) < 5$. Seven natural mechanisms within the $2t$-wall framework fail by explicit counterexamples:
+\begin{enumerate}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item \emph{Encoding bits in unused point slots:} When $|\supp(s)| = k + 1$ on twin-isomorphic vertices, padding $|s'|$ from $2t$ up to $k$ transmits only $\mathcal{O}(\log t)$ cardinality bits.
+\item \emph{Pairwise reach-order bits or extra positive witnesses:} Strictly concordant gapped reach profiles make pairwise orderings uninformative, and adding positives on claw triples still leaves $3$ incompatible active fibers per triple.
+\item \emph{Tropical graph-realizability pruning of unique-hit fibers:} Linking a single $t$-vertex cut $E$ by subdivided paths of lengths $M_{k, j}$ to $2t$ wall vertices ($2t/3$ triples) preserves $\tw \le t$. Already at $t = 6$ ($|W| = 12$, $3^4 = 81$ vs.\ $2^6 = 64$), an explicit $6 \times 12$ integer distance matrix realizes $65 > 2^6$ distinct unique-hit fibers (consistent with Zaslavsky's $2^{\mathcal{O}(t \log t)}$ hyperplane-arrangement region count in $\mathbb{R}^{t-1}$~\cite{Zas75}), ruling out $\mathrm{slope}(b) < 1$ via realizability pruning.
+\item \emph{Pareto-minimal or minimum-radius bridge decoders:} Exact set-cover instances on $2t$-wall bridges force $k_{\mathrm{neg}}^* = 3 = 2t - 1$ at $t = 2$ and $k_{\mathrm{neg}}^* = 6 = 2t - 2$ at $t = 4$ ($|O| + k_{\mathrm{neg}}^* = 13 > 3t$).
+\item \emph{Canonical-order zero-bit decoders on partial samples ($\supp(s) \subsetneq V$):} Worst-case partial-sample size equals the upper transversal number $\tau^+(\{B \triangle B^* : B \prec B^*\})$, which grows as $\Omega(n)$ already at $\tw = 2$ on subdivided $K_{2, m}$ with hanging legs ($\tau^+ = 14$ at $m = 10, n = 52$).
+\item \emph{1D bridge-path prefix certification ($\tw \le 3$):} Separating a bridge path $a_0 - c_1 - \dots - c_m - a_1$ by $W_{\mathrm{top}} = \{a_0, a_1\}$ and $W_{\mathrm{bot}} = \{z\}$ (with length-$(m+1)$ paths $c_j \to z$ capping each $c_j$ at radius $m$) and attaching $m$ positive leaves $L_1, \dots, L_m$ at distances $(m + 1 - k, k)$ from $(a_0, a_1)$ causes each $B(c_j, m)$ to miss \emph{uniquely} $L_j$ while $B(c^*, 2m)$ covers all $L_k$ and avoids $z$, forcing $\ge m = \Omega(n)$ witnesses to certify the first valid bridge bag.
+\item \emph{Unsplit VC shattering barrier:} Because $\mathrm{VC}(\Balls(G)) \le t + 1$, no single ball can independently shatter $d_+ + d_- > t + 1$ rays, making $k_{\mathrm{pos}} + k_{\mathrm{neg}} \ge 2t - 6$ structurally sharp for shattering-based lower bounds in the split-budget model.
+\end{enumerate}
+
+\section{Concluding Remarks and Open Problems}\label{sec:conclusion}
+
+We have shown that balls in finite unweighted simple graphs of treewidth at most $t$ admit ordinary proper labeled sample compression schemes of linear size: $6t + 5 \le 6(t + 1)$ (and asymptotically $(4 + \frac{2}{3}\log_2 3)t + \mathcal{O}(\log t) \approx 5.0566\,t + \mathcal{O}(\log t)$) under fixed separate point and bit budgets, and $5(t + 1)$ (asymptotically $4t + 2 + \lfloor \log_2(15t + 16) \rfloor = 4t + \mathcal{O}(\log t)$) under per-sample combined budgets, yielding $6t - 1$ and $5t$ for graphs of treedepth at most $t$. Three natural open problems emerge from this work:
+\begin{enumerate}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item \emph{Closing the leading-constant gap:} Narrowing the gap between the $4t + \mathcal{O}(\log t)$ combined-budget proper upper bound (and $3.0566\,t + \mathcal{O}(\log t)$ improper upper bound) and the $t + 1$ unsplit / $2t - 6$ split-budget proper lower bounds. In particular, does a non-separator-fiber construction achieve separate-budget $k + b \le 5(t + 1)$ for $t \ge 10$?
+\item \emph{Edge-weighted graphs:} Extending $\mathcal{O}(t)$ ordinary proper compression to graphs of treewidth at most $t$ with arbitrary positive real edge lengths, where discrete walk-level induction on $F^\Gamma_w(k)$ must be replaced by a purely continuous or order-theoretic privatization argument.
+\item \emph{Bounded cliquewidth:} Resolving the cliquewidth~\cite{CO00} branch of the linear ordinary sample compression question of Bourneuf et al.~\cite[Section~9]{BHMR26}.
+\end{enumerate}
+
+\paragraph{Formal verification.}
+To guard against subtle boundary errors in the virtual-tree case analysis and small-$t$ finite checks, the mathematical proofs of Theorems~\ref{thm:main-separate}, \ref{thm:main-combined}, \ref{thm:main-treedepth}, and~\ref{thm:main-lower} have been formally verified in the Lean~4 theorem prover~\cite{dMU21} (using only Lean's standard library and standard classical axioms). The formalization and verification scripts are publicly available at \url{https://github.com/LJT-TCS/linear-proper-graph-ball-compression}.
+
+\begin{thebibliography}{99}
+
+\bibitem{BC08}
+Hans-J\"urgen Bandelt and Victor Chepoi.
+\newblock Metric graph theory and geometry: a survey.
+\newblock In \emph{Surveys on Discrete and Computational Geometry: Twenty Years Later}, volume 453 of \emph{Contemporary Mathematics}, pages 49--86. American Mathematical Society, 2008.
+\newblock DOI: \href{https://doi.org/10.1090/conm/453/08795}{10.1090/conm/453/08795}.
+
+\bibitem{BDL98}
+Shai Ben-David and Ami Litman.
+\newblock Combinatorial variability of {Vapnik--Chervonenkis} classes with applications to sample compression schemes.
+\newblock \emph{Discrete Applied Mathematics}, 86(1):3--25, 1998.
+
+\bibitem{BEHW89}
+Anselm Blumer, Andrzej Ehrenfeucht, David Haussler, and Manfred~K. Warmuth.
+\newblock Learnability and the {Vapnik--Chervonenkis} dimension.
+\newblock \emph{Journal of the ACM}, 36(4):929--965, 1989.
+
+\bibitem{Bod96}
+Hans~L. Bodlaender.
+\newblock A linear-time algorithm for finding tree-decompositions of small treewidth.
+\newblock \emph{SIAM Journal on Computing}, 25(6):1305--1317, 1996.
+\newblock DOI: \href{https://doi.org/10.1137/S0097539793251219}{10.1137/S0097539793251219}.
+
+\bibitem{Bod98}
+Hans~L. Bodlaender.
+\newblock A partial $k$-arboretum of graphs with bounded treewidth.
+\newblock \emph{Theoretical Computer Science}, 209(1--2):1--45, 1998.
+\newblock DOI: \href{https://doi.org/10.1016/S0304-3975(97)00228-4}{10.1016/S0304-3975(97)00228-4}.
+
+\bibitem{BR95}
+B\'ela Bollob\'as and A.~J. Radcliffe.
+\newblock Defect {Sauer} results.
+\newblock \emph{Journal of Combinatorial Theory, Series A}, 72(2):189--208, 1995.
+\newblock DOI: \href{https://doi.org/10.1016/0097-3165(95)90060-8}{10.1016/0097-3165(95)90060-8}.
+
+\bibitem{BHMR26}
+Romain Bourneuf, J\k{e}drzej Hodor, Piotr Micek, and Cl\'ement Rambaud.
+\newblock Sample compression schemes for balls in structurally sparse graphs.
+\newblock Preprint, \texttt{arXiv:2604.02949v1}, April 2026.
+\newblock \url{https://arxiv.org/html/2604.02949v1}.
+
+\bibitem{BCvBE+21}
+Nicolas Bousquet, Wouter Cames~van Batenburg, Louis Esperet, Gwena\"el Joret, William Lochet, Carole Muller, and Fran\c{c}ois Pirot.
+\newblock Packing and covering balls in graphs excluding a minor.
+\newblock \emph{Combinatorica}, 41(3):299--318, 2021.
+
+\bibitem{BT15}
+Nicolas Bousquet and St\'ephan Thomass\'e.
+\newblock {VC}-dimension and {Erd\H{o}s--P\'osa} property.
+\newblock \emph{Discrete Mathematics}, 338(12):2302--2317, 2015.
+\newblock \url{https://arxiv.org/abs/1412.1793}.
+
+\bibitem{CaiEtAl26}
+Yang Cai, Vineet Gupta, Yanchen Jiang, Christopher Liaw, Aranyak Mehta, Shay Moran, Grigoris Velegkas, Di~Wang, and Manfred~K. Warmuth.
+\newblock Near-quadratic sample compression for all {VC} classes.
+\newblock Preprint, \texttt{arXiv:2611.25011v1}, November 2026.
+\newblock \url{https://arxiv.org/abs/2611.25011v1}.
+
+\bibitem{ChalopinEtAl23}
+J\'er\'emie Chalopin, Victor Chepoi, Fionn Mc~Inerney, S\'ebastien Ratel, and Yann Vax\`es.
+\newblock Sample compression schemes for balls in graphs.
+\newblock \emph{SIAM Journal on Discrete Mathematics}, 37(4):2585--2616, 2023.
+\newblock DOI: \href{https://doi.org/10.1137/22M1527817}{10.1137/22M1527817}.
+
+\bibitem{CCMW22}
+J\'er\'emie Chalopin, Victor Chepoi, Shay Moran, and Manfred~K. Warmuth.
+\newblock Unlabeled sample compression schemes and corner peelings for ample and maximum classes.
+\newblock \emph{Journal of Computer and System Sciences}, 127:1--28, 2022.
+\newblock DOI: \href{https://doi.org/10.1016/j.jcss.2022.01.003}{10.1016/j.jcss.2022.01.003}.
+
+\bibitem{CCHMY24}
+Zachary Chase, Bogdan Chornomaz, Steve Hanneke, Shay Moran, and Amir Yehudayoff.
+\newblock Dual {VC} dimension obstructs sample compression by embeddings.
+\newblock In \emph{Proceedings of the 37th Conference on Learning Theory (COLT)}, volume 247 of \emph{Proceedings of Machine Learning Research}, pages 923--946, 2024.
+\newblock \url{https://proceedings.mlr.press/v247/chase24a.html}.
+
+\bibitem{CDEHV08}
+Victor Chepoi, Feodor~F. Dragan, Bertrand Estellon, Michel Habib, and Yann Vax\`es.
+\newblock Diameters, centers, and approximating trees of $\delta$-hyperbolic geodesic spaces and graphs.
+\newblock In \emph{Proceedings of the 24th Annual Symposium on Computational Geometry (SoCG)}, pages 59--68, 2008.
+
+\bibitem{CEV07}
+Victor Chepoi, Bertrand Estellon, and Yann Vax\`es.
+\newblock Covering planar graphs with a fixed number of balls.
+\newblock \emph{Discrete \& Computational Geometry}, 37(2):237--244, 2007.
+
+\bibitem{CKP24}
+Victor Chepoi, Kolja Knauer, and Manon Philibert.
+\newblock Labeled sample compression schemes for complexes of oriented matroids.
+\newblock \emph{Journal of Computer and System Sciences}, 144:103543, 2024.
+\newblock DOI: \href{https://doi.org/10.1016/j.jcss.2024.103543}{10.1016/j.jcss.2024.103543}.
+
+\bibitem{Chernikov26}
+Artem Chernikov.
+\newblock Proper sample compression schemes for {VC} classes.
+\newblock Preprint, \texttt{arXiv:2611.40502v2}, December 2026.
+\newblock \url{https://arxiv.org/abs/2611.40502v2}.
+
+\bibitem{CO00}
+Bruno Courcelle and Stephan Olariu.
+\newblock Upper bounds to the clique width of graphs.
+\newblock \emph{Discrete Applied Mathematics}, 101(1--3):77--114, 2000.
+\newblock DOI: \href{https://doi.org/10.1016/s0166-218x(99)00184-5}{10.1016/s0166-218x(99)00184-5}.
+
+\bibitem{DMY16}
+Ofir David, Shay Moran, and Amir Yehudayoff.
+\newblock Supervised learning through the lens of compression.
+\newblock In \emph{Advances in Neural Information Processing Systems 29 (NIPS)}, 2016.
+
+\bibitem{dMU21}
+Leonardo de~Moura and Sebastian Ullrich.
+\newblock The {Lean~4} theorem prover and programming language.
+\newblock In \emph{Automated Deduction -- CADE 28}, volume 12699 of \emph{Lecture Notes in Computer Science}, pages 625--635. Springer, 2021.
+\newblock \url{https://lean-lang.org/papers/lean4.pdf}.
+
+\bibitem{DFSZ14}
+Thorsten Doliwa, Gaojian Fan, Hans~Ulrich Simon, and Sandra Zilles.
+\newblock Recursive teaching dimension, learning complexity, and maximum classes.
+\newblock \emph{Journal of Machine Learning Research}, 15:3107--3131, 2014.
+
+\bibitem{DHV20}
+Guillaume Ducoffe, Michel Habib, and Laurent Viennot.
+\newblock Diameter computation on $H$-minor free graphs and graphs of bounded (distance) {VC}-dimension.
+\newblock In \emph{Proceedings of the 2020 ACM-SIAM Symposium on Discrete Algorithms (SODA)}, pages 1905--1922. SIAM, 2020.
+\newblock DOI: \href{https://doi.org/10.1137/1.9781611975994.117}{10.1137/1.9781611975994.117}.
+
+\bibitem{FW95}
+Sally Floyd and Manfred~K. Warmuth.
+\newblock Sample compression, learnability, and the {Vapnik--Chervonenkis} dimension.
+\newblock \emph{Machine Learning}, 21(3):269--304, 1995.
+\newblock DOI: \href{https://doi.org/10.1007/BF00993593}{10.1007/BF00993593}.
+
+\bibitem{Han16}
+Steve Hanneke.
+\newblock The optimal sample complexity of {PAC} learning.
+\newblock \emph{Journal of Machine Learning Research}, 17(38):1--15, 2016.
+\newblock \url{https://jmlr.org/papers/v17/15-389.html}.
+
+\bibitem{HLW94}
+David Haussler, Nick Littlestone, and Manfred~K. Warmuth.
+\newblock Predicting $\{0,1\}$-functions on randomly drawn points.
+\newblock \emph{Information and Computation}, 115(2):248--292, 1994.
+
+\bibitem{HSW90}
+David Helmbold, Robert Sloan, and Manfred~K. Warmuth.
+\newblock Learning nested differences of intersection-closed concept classes.
+\newblock \emph{Machine Learning}, 5(2):165--196, 1990.
+
+\bibitem{KKRUW97}
+Evangelos Kranakis, Danny Krizanc, Berthold Ruf, Jorge Urrutia, and Gerhard~J. Woeginger.
+\newblock The {VC}-dimension of set systems defined by graphs.
+\newblock \emph{Discrete Applied Mathematics}, 77(3):237--257, 1997.
+
+\bibitem{KW07}
+Dima Kuzmin and Manfred~K. Warmuth.
+\newblock Unlabeled compression schemes for maximum classes.
+\newblock \emph{Journal of Machine Learning Research}, 8(70):2047--2081, 2007.
+\newblock \url{https://jmlr.org/papers/v8/kuzmin07a.html}.
+
+\bibitem{LW86}
+Nick Littlestone and Manfred~K. Warmuth.
+\newblock Relating data compression and learnability.
+\newblock Technical report, University of California, Santa Cruz, June 1986.
+
+\bibitem{Mat04}
+Ji\v{r}\'i Matou\v{s}ek.
+\newblock Bounded {VC}-dimension implies a fractional {Helly} theorem.
+\newblock \emph{Discrete \& Computational Geometry}, 31(2):251--255, 2004.
+
+\bibitem{MSWY15}
+Shay Moran, Amir Shpilka, Avi Wigderson, and Amir Yehudayoff.
+\newblock Teaching and compressing for low {VC}-dimension.
+\newblock \emph{Electronic Colloquium on Computational Complexity}, Report TR15-025, 2015.
+\newblock Preliminary version in \emph{FOCS 2015}.
+
+\bibitem{MW16}
+Shay Moran and Manfred~K. Warmuth.
+\newblock Labeled compression schemes for extremal classes.
+\newblock Preprint, \texttt{arXiv:1506.00165}, 2016.
+\newblock \url{https://arxiv.org/abs/1506.00165}.
+
+\bibitem{MY16}
+Shay Moran and Amir Yehudayoff.
+\newblock Sample compression schemes for {VC} classes.
+\newblock \emph{Journal of the ACM}, 63(3):21:1--21:10, 2016.
+\newblock DOI: \href{https://doi.org/10.1145/2890490}{10.1145/2890490}.
+
+\bibitem{NdM06}
+Jaroslav Ne\v{s}et\v{r}il and Patrice Ossona~de Mendez.
+\newblock Tree-depth, subgraph coloring and homomorphism bounds.
+\newblock \emph{European Journal of Combinatorics}, 27(6):1022--1041, 2006.
+
+\bibitem{NdM12}
+Jaroslav Ne\v{s}et\v{r}il and Patrice Ossona~de Mendez.
+\newblock \emph{Sparsity: Graphs, Structures, and Algorithms}, volume~28 of \emph{Algorithms and Combinatorics}.
+\newblock Springer, 2012.
+
+\bibitem{PT20}
+D\"om\"ot\"or P\'alv\"olgyi and G\'abor Tardos.
+\newblock Unlabeled compression schemes exceeding the {VC}-dimension.
+\newblock \emph{Discrete Applied Mathematics}, 276:102--107, 2020.
+
+\bibitem{RS86}
+Neil Robertson and Paul~D. Seymour.
+\newblock Graph minors. {II}. {Algorithmic} aspects of tree-width.
+\newblock \emph{Journal of Algorithms}, 7(3):309--322, 1986.
+\newblock DOI: \href{https://doi.org/10.1016/0196-6774(86)90023-4}{10.1016/0196-6774(86)90023-4}.
+
+\bibitem{RBR09}
+Benjamin~I.~P. Rubinstein, Peter~L. Bartlett, and J.~Hyam Rubinstein.
+\newblock Shifting: One-inclusion mistake bounds and sample compression.
+\newblock \emph{Journal of Computer and System Sciences}, 75(1):37--59, 2009.
+
+\bibitem{RR12}
+Benjamin~I.~P. Rubinstein and J.~Hyam Rubinstein.
+\newblock A geometric approach to sample compression.
+\newblock \emph{Journal of Machine Learning Research}, 13(42):1221--1261, 2012.
+\newblock \url{https://www.jmlr.org/papers/v13/rubinstein12a.html}.
+
+\bibitem{Sau72}
+Norbert Sauer.
+\newblock On the density of families of sets.
+\newblock \emph{Journal of Combinatorial Theory, Series A}, 13(1):145--147, 1972.
+\newblock DOI: \href{https://doi.org/10.1016/0097-3165(72)90019-2}{10.1016/0097-3165(72)90019-2}.
+
+\bibitem{She72}
+Saharon Shelah.
+\newblock A combinatorial problem; stability and order for models and theories in infinitary languages.
+\newblock \emph{Pacific Journal of Mathematics}, 41(1):247--261, 1972.
+\newblock DOI: \href{https://doi.org/10.2140/pjm.1972.41.247}{10.2140/pjm.1972.41.247}.
+
+\bibitem{Ste1850}
+Jakob Steiner.
+\newblock {\"Uber} das gr\"o{\ss}te {Product} der {Theile} oder {Summanden} jeder {Zahl}.
+\newblock \emph{Journal f\"ur die reine und angewandte Mathematik}, 40:208, 1850.
+
+\bibitem{Val84}
+Leslie~G. Valiant.
+\newblock A theory of the learnable.
+\newblock \emph{Communications of the ACM}, 27(11):1134--1142, 1984.
+
+\bibitem{VC71}
+Vladimir~N. Vapnik and Alexey~Ya. Chervonenkis.
+\newblock On the uniform convergence of relative frequencies of events to their probabilities.
+\newblock \emph{Theory of Probability and Its Applications}, 16(2):264--280, 1971.
+\newblock DOI: \href{https://doi.org/10.1137/1116025}{10.1137/1116025}.
+
+\bibitem{War03}
+Manfred~K. Warmuth.
+\newblock Compressing to {VC} dimension many points.
+\newblock In \emph{Proceedings of the 16th Annual Conference on Learning Theory and 7th Kernel Workshop (COLT/Kernel)}, volume 2777 of \emph{Lecture Notes in Artificial Intelligence}, pages 743--744. Springer, 2003.
+
+\bibitem{Zas75}
+Thomas Zaslavsky.
+\newblock Facing up to arrangements: face-count formulas for partitions of space by hyperplanes.
+\newblock \emph{Memoirs of the American Mathematical Society}, 1(154), 1975.
+\newblock DOI: \href{https://doi.org/10.1090/memo/0154}{10.1090/memo/0154}.
+
+\end{thebibliography}
 
 \end{document}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="A short interactive explanation of proper sample compression for graph balls and the proof of the 15(t+1) bound.">
+<meta name="description" content="A short interactive explanation of proper sample compression for graph balls and the proof of the 6(t+1) bound.">
 <title>Remembering a neighborhood: graph-ball compression</title>
 <style>
 /* Hallmark · shape: Map / Diagram · genre: editorial · theme: Loom (deal 1/3, seed quick-offline-mathematical-explainer-8ed2) · job: try · draw: 7c08b5
@@ -144,10 +144,10 @@ noscript p{margin-block:var(--space-md);font-size:14px}
 <noscript><p>The static diagram shows center B and radius 2. Enable JavaScript to change the ball and try reconstruction.</p></noscript>
 <section id="problem" class="document-section question">
 <div><h2>What must we remember?</h2><p>Vertices are labeled inside (+) or outside (−) an unknown ball. Save an <strong>unordered labeled subsample</strong> and bits; recover a ball matching <strong>every original label</strong>.</p><p>“Proper” means the output is a graph ball.</p></div>
-<div class="theorem"><div class="formula">At most 15(t + 1)</div><p>Retained vertices plus bits, for treewidth at most t.</p><small>Treewidth t allows overlapping bags of at most t+1 vertices arranged in a tree. Trees have treewidth at most 1.</small></div>
+<div class="theorem"><div class="formula">At most 6(t + 1)</div><p>Retained vertices plus bits, for treewidth at most t.</p><small>Treewidth t allows overlapping bags of at most t+1 vertices arranged in a tree. Trees have treewidth at most 1.</small></div>
 </section>
 <section class="document-section proof" id="proof">
-<h2>Why a small certificate works</h2><p>Write q = t + 1. The proof has three ingredients.</p>
+<h2>Why a small certificate works</h2><p>The proof uses the tree decomposition to summarize distant labels.</p>
 <div class="proof-layout">
 <div class="tabs" role="tablist" aria-label="Proof ingredients" aria-orientation="vertical">
 <button role="tab" id="tab-wall" aria-controls="wall" aria-selected="true" data-panel="wall">Locate a small wall</button>
@@ -155,14 +155,14 @@ noscript p{margin-block:var(--space-md);font-size:14px}
 <button role="tab" id="tab-negative" aria-controls="negative" aria-selected="false" data-panel="negative">Exclude the negatives</button>
 </div>
 <div>
-<article class="proof-panel" id="wall" role="tabpanel" aria-labelledby="tab-wall"><h3>Three anchors locate a separator</h3><p>Contract decomposition edges one at a time. Three sample vertices identify a cut separating the unknown center from the sample, with a wall of at most 2q vertices.</p><p class="math-line">Center on one side; samples on the other.</p></article>
-<article class="proof-panel" id="positive" role="tabpanel" aria-labelledby="tab-positive"><h3>A private witness fixes each radius</h3><p>Shrink a cover by wall-centered balls until lowering any active radius uncovers a positive example. These private boundary witnesses, kept unordered, plus an active-wall mask recover a cover containing all positives and lying inside the original ball.</p><p class="math-line">No witness-to-wall assignment is sent.</p></article>
+<article class="proof-panel" id="wall" role="tabpanel" aria-labelledby="tab-wall"><h3>Find a small separator</h3><p>Mark the bags that contain the sample vertices and connect them in the decomposition tree. Locate the center relative to this smaller tree. Paths from the center to the sample must meet a small set of vertices called the wall.</p><p class="math-line">At most 2t wall vertices for t ≥ 1.</p></article>
+<article class="proof-panel" id="positive" role="tabpanel" aria-labelledby="tab-positive"><h3>A private witness fixes each radius</h3><p>Shrink the wall-centered balls covering the positives. Each remaining ball has a boundary example covered by it alone. At its center this is the nearest retained witness. Group possible centers by which witness they hit first, then encode a choice within each group.</p><p class="math-line">The witnesses can travel unordered.</p></article>
 <article class="proof-panel" id="negative" role="tabpanel" aria-labelledby="tab-negative"><h3>Nearby negatives guard the wall</h3><p>Retain a nearest reachable negative for each wall vertex. Any ball centered on the correct side, containing the recovered positive cover and avoiding those negatives, matches every label. Fix one such ball as the decoder’s output.</p><p class="math-line">Paths crossing the cut must meet the wall.</p></article>
 </div></div>
 </section>
 <section class="document-section budget">
-<div><h2>All information is charged</h2><p>Anchor indices, membership flags and the wall mask are paid for explicitly.</p><p>Lean 4 verifies existence for finite nonempty unweighted simple graphs. No running-time bound is claimed.</p></div>
-<table><caption>Message budget for t ≥ 1, with q = t + 1</caption><tbody><tr><th scope="row">Retained vertices</th><td>≤ 4q + 3</td></tr><tr><th scope="row">Auxiliary bits</th><td>≤ 5q + 9</td></tr><tr><th scope="row">Total</th><td>≤ 9q + 12 ≤ 15q</td></tr></tbody><tfoot><tr><td colspan="2">For t = 0: one vertex, zero bits suffice.</td></tr></tfoot></table>
+<div><h2>All information is charged</h2><p>The extra bits identify the cut and the active wall vertices. The point and bit limits are fixed for the whole graph.</p><p>Lean 4 verifies existence for finite nonempty unweighted simple graphs. No running-time bound is claimed.</p></div>
+<table><caption>Fixed budgets for t ≥ 1</caption><tbody><tr><th scope="row">Retained vertices</th><td>≤ 4t + 2</td></tr><tr><th scope="row">Auxiliary bits</th><td>≤ 2t + 3</td></tr><tr><th scope="row">Total</th><td>≤ 6t + 5 ≤ 6(t + 1)</td></tr></tbody><tfoot><tr><td colspan="2">For t = 0: one vertex, zero bits suffice.</td></tr></tfoot></table>
 </section>
 </main>
 <footer><p>Lee-Juntong, NUS</p><p><a href="https://github.com/LJT-TCS/linear-proper-graph-ball-compression/blob/main/paper/main.pdf">Full proof and paper</a> / <a href="https://github.com/LJT-TCS/linear-proper-graph-ball-compression">Verified Lean sources</a></p></footer>
