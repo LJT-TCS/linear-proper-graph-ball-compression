@@ -26,7 +26,7 @@ theorem privatize {F : Family n} (mono : ∀ w k l, k ≤ l → Subset (F w k) (
     have weak := best _ ⟨s,⟨fun j => Nat.le_trans (de j) (le j),cs⟩,rfl⟩
     have := (sum_order (List.finRange n) s r de).2 weak i (List.mem_finRange _)
     simp [s] at this; omega
-  unfold Covers at fail; simp only [Classical.not_forall,Classical.not_imp,not_exists] at fail
+  simp [Covers] at fail
   obtain ⟨y,hp,miss⟩ := fail
   refine ⟨y,hp,?_⟩; intro j k hit
   have h : s j < k := Nat.lt_of_not_ge fun e => miss j (mono j _ _ e y hit)

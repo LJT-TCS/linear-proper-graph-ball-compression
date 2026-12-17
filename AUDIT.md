@@ -19,7 +19,7 @@ Run `python scripts/verify.py` from the project root. The replay uses the same L
 
 ## Paper checks
 
-For Theorem 1.1, [Sharp6.scheme_pos](Research/Proofs/Lead/Sharp6.lean#L1424) gives a single encoder and decoder, the point cap, and the word index bound. The fixed and combined estimates follow from that same bound in `proper_compression_asymptotic` and `combined_proper_compression_asymptotic_4t_sharp`. The public fixed-total statement quantifies over the two caps.
+For Theorem 1.1, [Sharp6.scheme_pos](Research/Proofs/Lead/Sharp6.lean#L1430) gives a single encoder and decoder, the point cap, and the word index bound. The fixed and combined estimates follow from that same bound in `proper_compression_asymptotic` and `combined_proper_compression_asymptotic_4t_sharp`. The public fixed-total statement quantifies over the two caps.
 
 The Lean proof of the VC upper bound uses separator descent. Section 6 gives a direct argument via nearest-site cells and intersecting subtrees. The four-cycle example for combined cost one and the treedepth consequence with fixed total ⌊16d/3⌋ are proved in the article. They are not separate targets of the automated verification.
 

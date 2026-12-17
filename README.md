@@ -40,6 +40,6 @@ python scripts/verify.py
 python scripts/check_paper_counts.py
 ~~~
 
-The default build includes the modular development and the standalone proof, namespaced as `Research.Compact.Sharp6` to allow both to coexist. The verifier checks the source manifest, the exact target and explicit constant, axiom dependencies, and a fresh replay of the import closure in the same Lean kernel. Only `propext`, `Classical.choice` and `Quot.sound` are allowed.
+The default build includes `Research.Compact.Sharp6`, which applies the shared [nested cover lemma](Research/Proofs/Lead/NestedCover.lean) to graph distance levels. The verifier checks the source manifest, the exact target and explicit constant, axiom dependencies, and a fresh replay of the import closure in the same Lean kernel. Only `propext`, `Classical.choice` and `Quot.sound` are allowed.
 
 Download [the HTML explainer](explainer.html) to try the graph example offline.

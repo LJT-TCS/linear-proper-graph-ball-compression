@@ -327,7 +327,7 @@ M_{\mathrm{sib}}(m, p_{\mathrm{hi}}, q_{\mathrm{hi}}) &:= \{ x \in m^+ : \exists
 and, for $q_{\mathrm{hi}} = \step_T(p_{\mathrm{hi}}, p_{\mathrm{lo}})$, $M_{\mathrm{edge}}(m, p_{\mathrm{hi}}, p_{\mathrm{lo}}) := M_{\mathrm{lo}} \cup M_{\mathrm{hi}}$, where $M_{\mathrm{lo}}$ is $M_{\mathrm{at}}(m, p_{\mathrm{lo}})$ if $p_{\mathrm{lo}} \in F_m$ (else $M_{\mathrm{br}}(m, p_{\mathrm{lo}})$) and $M_{\mathrm{hi}}$ is $M_{\mathrm{at}}(m, p_{\mathrm{hi}})$ if $p_{\mathrm{hi}} \in F_m$ (else $M_{\mathrm{sib}}(m, p_{\mathrm{hi}}, q_{\mathrm{hi}})$).
 
 \begin{lemma}[Anchor sizes and amortized linear sum bounds]\label{lem:anchor-sums}
-Fix a binary rooted tree decomposition. Items 1 and 2 hold for every nonempty $m$ with $p=|m^+|$.
+In a binary rooted tree decomposition, items 1 and 2 hold for every nonempty $m$ with $p=|m^+|$. In $M_{\mathrm{sib}}$, $q_{\mathrm{hi}}$ must be a child of $p_{\mathrm{hi}}$. In $M_{\mathrm{edge}}$ the endpoints form a virtual edge of $F_m$.
 \begin{enumerate}
 \setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
 \item $|M_{\mathrm{at}}(m, v)| \le 1$, $|M_{\mathrm{br}}(m, v)| \le 2$, $|M_{\mathrm{sib}}(m, p_{\mathrm{hi}}, q_{\mathrm{hi}})| \le 1$, and $|M_{\mathrm{edge}}(m, p_{\mathrm{hi}}, p_{\mathrm{lo}})| \le 3$.
@@ -369,7 +369,7 @@ The parent of $b_c$ exists and its bag omits $c$ by minimality. Its intersection
 List finite binary words in order of length, with ties broken lexicographically. Write $\beta(k)$ for word number $k$, starting at zero. Thus $\beta(0)=\varepsilon$ and $|\beta(k)|\le b$ exactly when $k<2^{b+1}-1$, by summing $2^i$ from $i=0$ to $b$. A message contains one word whose length is known to the decoder.
 
 Given any retained subsample $m = (m^+, m^-)$ with $p = |m^+| \ge 1$, $q = |m^-|$, and $F = p + q$, set $W_{\mathrm{cb}} := 1$ if $t = 1$ and $W_{\mathrm{cb}} := t + 1$ if $t \ge 2$. From $\mathcal{D}$ and $m$ alone, the reconstructor forms a deterministic candidate list $\mathcal{L}(\mathcal{D}, m)$ concatenating six buckets:
-Fix all tie orders once for the graph and decomposition. In Buckets~1--5 remove a subset of the indicated anchor list from $m^+$ to obtain $U$, respecting the stated cap. Require $1\le |U|\le W$ with the stated wall bound (use $2t$ for a bridge). Choose one vertex per fiber, identifying each tuple with its image. Apply this rule separately to the two groups on a bridge, allowing an empty group with one empty tuple. For the root use $M_{\mathrm{at}}$ at a home and $M_{\mathrm{br}}$ otherwise. Write $\mathbf1_P$ for the indicator of $P$.
+Fix all tie orders once for the graph and decomposition. In Buckets~1--5 remove a subset of the indicated anchor list from $m^+$ to obtain $U$, respecting the stated cap. Require $1\le |U|\le W$ with the stated wall bound (use $2t$ for a bridge). On a bridge, delete anchors once from all of $m^+$ under a single cap, then split $U$ by home. Choose one representative per fiber within each group. Either group may be empty, with one empty tuple. Identify tuples with their images. For the root use $M_{\mathrm{at}}$ at a home and $M_{\mathrm{br}}$ otherwise. Write $\mathbf1_P$ for the indicator of $P$.
 
 \begin{itemize}
 \setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
@@ -401,7 +401,7 @@ $\min(p-1,a-(q-W)_+)$, as at least $(q-W)_+$ anchors are negative. They belong t
 
 \emph{Two cuts.} Split the sample by home, outside and inside $T_{p_{\mathrm{lo}}}$ respectively. The first group lies on the right of the top cut, since there are no homes between the endpoints in the relevant child subtree. The second lies on the right of the bottom cut. Apply the same two witness results separately, allowing an empty group. Both cores lie in the original ball. The original center is in the bridge region, and every feasible reconstructed center lies on both left sides. Exclusion therefore applies separately to each group.
 
-If a lower witness is retained, there are at most two anchors, so $p,q\le 2t+2$ and $F\le4t+2$. If none is retained, at most $t$ witnesses of each sign and three anchors remain, so $p,q\le t+3\le2t+2$ and $F\le2t+3$. The positive-anchor count in either case is bounded by $j_4$ by the same subtraction as above. The retained edge and its observable list give precisely the required choice in Bucket~5.
+A lower witness is a retained bottom-group example of either sign before anchors are added. If one is retained, there are at most two anchors, so $p,q\le 2t+2$ and $F\le4t+2$. If none is retained, at most $t$ witnesses of each sign and three anchors remain, so $p,q\le t+3\le2t+2$ and $F\le2t+3$. The positive-anchor count in either case is bounded by $j_4$ by the same subtraction as above. The retained edge and its observable list give precisely the required choice in Bucket~5.
 \end{proof}
 
 
@@ -440,7 +440,7 @@ For all integers $t \ge 1$, $p \ge 1$, and $q \ge 0$ with $p + q \le 4t + 2$:
 \end{lemma}
 
 \begin{proof}
-(1) Bounding $c_0 \le \mathbf{1}_{p \le W} M_W$ and $\sigma \le k_{\max} M_W$ (where $j_{\max} \le k_{\max} \le 3$) over each bucket's $(p, q)$ domain yields at most $5(t + 1)$ states in Bucket~0, $(9t + 18)g(t + 1)$ in Bucket~1, $(4t + 16)g(t + 1)$ in Buckets~2--3, $(13t + 50)g(t + 1)$ in Bucket~4, and $(26t + 20)g(t)^2$ in Bucket~5, whose sum is $N_{\max}(t)$. For the last coefficient $H_0\le8t+2$. If $j_4\le2$, the slope contributes at most $6p\le12t+12$ in units of $g(t)^2$. If $j_4=3$ then $p\le\min(2t+2,t+3)$ and $q\le t$. For $t\ge1$, $9p\le18t+18$ suffices in this case.
+(1) Bounding $c_0 \le \mathbf{1}_{p \le W} M_W$ and $\sigma \le k_{\max} M_W$ (where $j_{\max} \le k_{\max} \le 3$) over each bucket's $(p,q)$ domain gives coefficient bounds $3(F+p)$, $F+2(p+2)$ and $2F-2+9p$ for the three single-cut groups. Substitution yields at most $5(t + 1)$ states in Bucket~0, $(9t + 18)g(t + 1)$ in Bucket~1, $(4t + 16)g(t + 1)$ in Buckets~2--3, $(13t + 50)g(t + 1)$ in Bucket~4, and $(26t + 20)g(t)^2$ in Bucket~5, whose sum is $N_{\max}(t)$. For the last coefficient $H_0\le8t+2$. If $j_4\le2$, the slope contributes at most $6p\le12t+12$ in units of $g(t)^2$. If $j_4=3$ then $p\le\min(2t+2,t+3)$ and $q\le t$. For $t\ge1$, $9p\le18t+18$ suffices in this case.
 
 (2) Direct finite evaluation over $1 \le p \le 4t + 2$, $0 \le q \le 4t + 2 - p$ verifies $\Phi(t, p, q) \le 2^{2t+4} - 1$ for $t \in \{1, 2, 3\}$ (respective maxima $61,232,580$). For $t \in \{4, 5, 6\}$, $N_{\max}(t)$ equals $3{,}137 \le 4{,}095$, $7{,}356 \le 16{,}383$, and $17{,}171 \le 65{,}535$. For $t = m + 7 \ge 7$,~\eqref{eq:g-rec} gives $g(t + 1) = 3\,g(m + 5)$ and $g(t)^2 = 9\,g(m + 4)^2$, while $26(m + 7) + 20 \le 2(26(m + 4) + 20)$ yields $N_{\max}(m + 7) \le 18\,N_{\max}(m + 4) \le 64(2^{2(m+4)+4} - 1) + 63 = 2^{2(m+7)+4} - 1$ by strong induction.
 
@@ -455,7 +455,12 @@ Let $D=2^{4t+2}$. We bound the five summands of $2^F\Phi$ in order. The first co
 \]
 These are at most $3D,2D,4tD$, respectively. Each comparison holds at $t=3$ and persists since increasing $t$ by one multiplies the exponential ratio in our favor by four, while each linear coefficient grows by less than a factor of two.
 
-For the last summand, if $q=2t+2$ then $j_4=0$ and the contribution is at most $H_0D$. If $q=2t+1$, then $j_4\le1$ and it is at most $(H_0/2+3p)D$. In the remaining case $q\le2t$, terms with $k=0,1,2$ contribute at most $(H_0+6p+12p)2^{4t}$. A term with $k=3$ requires $p\le t+3$ and $q\le t$, so $q+2t+3\le4t$ and it adds at most $3p\,2^{4t}$. Since $H_0\le8t+2$ and $\max(18(2t+2),21(t+3))\le36t+36$ for $t\ge3$, all three cases give at most $(11t+10)D$. Adding the five bounds proves (3).
+For the last summand, if $q=2t+2$ then $j_4=0$ and the contribution is at most $H_0D$. If $q=2t+1$, then $j_4\le1$ and it is at most $(H_0/2+3p)D$. In the remaining case $q\le2t$, terms with $k=0,1,2$ contribute at most $(H_0+6p+12p)2^{4t}$. A term with $k=3$ requires $p\le t+3$ and $q\le t$, so $q+2t+3\le4t$ and it adds at most $3p\,2^{4t}$. Thus for $q\le2t$, splitting at $j_4\le2$ versus $j_4=3$ bounds the contribution by
+\[
+ \bigl(8t+2+\max\{18(2t+2),21(t+3)\}\bigr)D/4
+ \le (11t+19/2)D.
+\]
+Here $t\ge3$ and $H_0\le8t+2$. All three cases therefore cost at most $(11t+10)D$. Adding the five bounds proves (3).
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
@@ -577,12 +582,14 @@ If $D=2m$, send both positives and decode the ball of radius $m$ at the midpoint
 Decode the positive pair as the ball at $a$ in the odd case. Send it whenever that ball avoids all negatives. Otherwise take a negative $z$ in that ball. The ball at $b$ must avoid $z$ by the containment just proved. Hence $\dist_G(a,z)=m+1$ and $\dist_G(b,z)=m+2$. The path from $v$ to $z$ passes through $b,a$, giving $\dist_G(v,z)=2m+2$. Send $v$ and $z$ with their labels. From this mixed pair the decoder recovers $m+1$ as half their distance and the center $b$ by moving $m$ steps from $v$ toward $z$. Unused messages decode to the empty ball. The point lower bound in Section~\ref{sec:barriers} completes the proof of exactness.
 
 \paragraph{Open question.}
-For larger widths the gap between $t+1$ and our upper bounds remains. Does $5(t+1)$ always suffice for fixed caps?
+A different scheme in the Lean development (\texttt{Improved5UpTo9}) gives fixed total at most $5(t+1)$ for $t\le9$. At $t=9$ it uses at most 35 points and 15 bits. Does $5(t+1)$ suffice for fixed caps for every $t\ge10$?
 
 \paragraph{Formal verification.}
 We formalized the main bounds in Lean~4~\cite{dMU21}. The formal proofs use separator descent for the VC upper bound, different path lengths for the trace lower bound and $4t-1$ points for $2\le t\le16$ in the uniform bound. The $4t+1$ variant, the combined example on $K_{2,2}$ and the sharpened treedepth corollary are paper arguments. The arithmetic checker reproduces Table~\ref{tab:finite} and the small cases of Section~\ref{sec:scheme}. The results give no running-time guarantee. Sources and replay instructions are at \url{https://github.com/LJT-TCS/linear-proper-graph-ball-compression}.
 
 
+\AddToHook{env/thebibliography/begin}{\small}
+\AddToHook{cmd/thebibliography/after}{\setlength{\itemsep}{2pt}}
 \bibliographystyle{abbrv}
 \bibliography{references}
 
