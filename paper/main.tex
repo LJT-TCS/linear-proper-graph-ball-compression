@@ -14,6 +14,8 @@
 
 \definecolor{linknavy}{RGB}{0,35,95}
 \hypersetup{
+  pdftitle={Linear Proper Sample Compression for Balls in Graphs of Treewidth at Most t},
+  pdfauthor={Lee-Juntong},
   colorlinks=true,
   linkcolor=linknavy,
   citecolor=linknavy,
@@ -114,7 +116,7 @@ Fix a finite nonempty unweighted simple graph $G=(V,E)$ on $n$ vertices, a verte
 A sample $s=(X^+,X^-)$ consists of disjoint sets of positive and negative vertices. Its support is $\supp(s)=X^+\cup X^-$ and its size is $|s|=|\supp(s)|$. Write $m\sqsubseteq s$ for componentwise inclusion. A set realizes $s$ if it contains all positives and no negatives. Write $\Samples(G)$ for all samples and $\RealSamples(G)$ for those realized by a ball. For any sample $m$, write $m^+,m^-$ for its two parts.
 
 \begin{definition}[Proper compression]\label{def:compression}
-In the ordinary model of~\cite[Section~1]{BHMR26}, a fixed pair of total maps encodes $s\in\Samples(G)$ as $\kappa(s)=(m,\omega)\in\Samples(G)\times\{0,1\}^*$ and decodes every such message to a ball $\rho(m,\omega)\in\Balls(G)$. For each $s\in\RealSamples(G)$ we require $m\sqsubseteq s$ and $\rho(m,\omega)$ to realize $s$. Fixed caps $(k,b)$ require $|m|\le k$ and $|\omega|\le b$ on all such inputs. Their sum $k+b$ is the fixed total. A combined (per-message) budget bounds $|m|+|\omega|$ instead. An improper decoder may output any subset of $V$. A message with at most $b$ bits permits $2^{b+1}-1$ words including the empty word. A tag from a finite set $I$ charged at $\log_2|I|$ as in~\cite{Cher} thus differs by less than one bit for this word set.
+We use the ordinary model of~\cite[Section~1]{BHMR26}, extending the maps to unused inputs by the empty message and the empty ball. A fixed pair of total maps encodes $s\in\Samples(G)$ as $\kappa(s)=(m,\omega)\in\Samples(G)\times\{0,1\}^*$ and decodes every such message to a ball $\rho(m,\omega)\in\Balls(G)$. For each $s\in\RealSamples(G)$ we require $m\sqsubseteq s$ and $\rho(m,\omega)$ to realize $s$. Fixed caps $(k,b)$ require $|m|\le k$ and $|\omega|\le b$ on all such inputs. Their sum $k+b$ is the fixed total. A combined (per-message) budget bounds $|m|+|\omega|$ instead. An improper decoder may output any subset of $V$. A message with at most $b$ bits permits $2^{b+1}-1$ words including the empty word. A tag from a finite set $I$ charged at $\log_2|I|$ as in~\cite{Cher} thus differs by less than one bit for this word set.
 \end{definition}
 
 \subsection{Tree decompositions}
@@ -140,6 +142,8 @@ Replace each node with $h$ children by a chain of $\max(1,h)$ copies of its bag.
 \section{Unique-Hit Wall Fibers and Dual Product Bounds}\label{sec:fibers}
 
 \subsection{Cuts, Sum-Minimal Nested Covers, and Observable Fibers}
+
+We adapt the separator argument of Bourneuf et al.~\cite[Lemmas~10--11]{BHMR26}. We keep their nearest negative witnesses but encode the positive thresholds by private witnesses and one representative per fiber.
 
 A \emph{cut} $\Gamma=(L,R,W)$ has $W\subseteq L\cap R$ and the following property. For $u\in L$, $v\in R$ at finite distance, some shortest $u$--$v$ path meets $W$. Write $L(\Gamma),R(\Gamma),W(\Gamma)$ for its three sets. Define the discrete wall levels for $w\in V$, $k\in\N$ by
 \[
@@ -341,7 +345,7 @@ For a prescribed node $v\in\mathcal V(F_s)$, we can preserve it and its root sta
 \begin{proof}
 (1) Uniqueness in each cell caps $|M_{\mathrm{at}}| \le 1$; binary branching caps $|M_{\mathrm{br}}| \le 2$ and $|M_{\mathrm{sib}}| \le 1$, so $|M_{\mathrm{edge}}| \le 2 + 1 = 3$.
 (2) Each $x \in m^+$ has one home $h(x)$ and can belong to $M_{\mathrm{br}}(m, v)$ for at most \emph{one} pure branch $v \in \mathcal{B}^*(F_m)$ (if $v_1$ were a strict ancestor of $v_2$, the two active child subtrees of $v_2$ would put at least two vertices of $\supp(m)$ into $v_1$'s child subtree containing $h(x)$, violating uniqueness of $x$). Likewise, each $x \in m^+$ belongs to $M_{\mathrm{edge}}(m, e)$ for at most $3$ virtual edges $e = (e_1, e_2) \in E_{\mathrm{virt}}(F_m)$: if $x \in M_{\mathrm{br}}(m, v_*)$ for a unique $v_* \in \mathcal{B}^*(F_m)$, then either $e_2 = h(x)$ ($\le 1$ edge), $e_2 = v_*$ ($\le 1$ edge), or $e_1 = v_*$ along the child of $v_*$ not containing $h(x)$ ($\le 1$ edge); otherwise $e_2 = h(x)$ ($\le 1$ edge) or $e_1 = h(x)$ ($\le 2$ edges by Lemma~\ref{lem:vtree}(3)). Double counting gives $\sum_{e} |M_{\mathrm{edge}}(m, e)| \le 3p$. In the first case $h(x)$ is a leaf of the virtual tree, since the active child subtree of $v_*$ containing $h(x)$ has only one retained vertex. This excludes further outgoing edges at $h(x)$.
-(3) Use the home cell for a lower endpoint in $F_s$, and otherwise its two active child cells. For the upper endpoint use its home cell if available, and otherwise the active sibling subtree off the path to the lower endpoint. These cells are disjoint. Add one representative from each unhit cell. Both endpoints preserve their home or pure-branch status, and deletion of homes creates no new virtual nodes, so the edge survives. Positive extras are unique in their cells and hence occur in $M_{\mathrm{edge}}$. At most three cells need anchors. If the lower endpoint is a home, or a lower witness already hits one of its child cells, at most two remain. For a single virtual node use the home cell or the two active child cells as above. Each new positive is unique there and belongs to the indicated list. It also preserves a virtual root, since all retained homes stay below or at it.
+(3) Use the home cell for a lower endpoint in $F_s$, and otherwise its two active child cells. For the upper endpoint use its home cell if available, and otherwise the active sibling subtree off the path to the lower endpoint. These cells are disjoint. Add one representative from each unhit cell. Both endpoints preserve their home or pure-branch status, and deletion of homes creates no new virtual nodes, so the edge survives. Positive extras are unique in their cells and hence occur in $M_{\mathrm{edge}}$. At most three cells need anchors. A lower home needs only one cell. Otherwise $b\notin F_s$, so any witness with home in $T_b$ hits one of its two child cells. In either case of the two-anchor claim, at most two cells remain unhit. For a single virtual node use the home cell or the two active child cells as above. Each new positive is unique there and belongs to the indicated list. It also preserves a virtual root, since all retained homes stay below or at it.
 \end{proof}
 
 A below cut has wall at most $t+1$ and three anchors, hence at most $2t+5\le4t+2$ points when $t\ge2$. At width one we use the following reduction to restrict its wall to one vertex.
@@ -407,7 +411,7 @@ For wall bound $W$, positive count $p$, anchor cap $j_{\max}$, and product ceili
 \[
 \tau(W, p, j_{\max}, M_W, k) \;:=\;
 \begin{cases}
-\min\bigl(M_W,\; 2^{W - (p - k)}\bigr) & \text{if } k \le j_{\max} \text{ and } p - k \le W,\\
+\min\bigl(M_W,\; 2^{W - (p - k)}\bigr) & \text{if } k \le j_{\max} \text{ and } 1 \le p - k \le W,\\
 0 & \text{otherwise,}
 \end{cases}
 \]
@@ -482,7 +486,7 @@ For equality we modify the incidence construction in~\cite[p.~3]{BHMR26}. Take a
 
 \subsection{The point lower bound for a prescribed bit cap}
 
-We adapt the trace count of Floyd and Warmuth~\cite[Theorem~13]{FW95} to finite graphs with a fixed allowance of bits. For the communication viewpoint of charging one unit per point or bit see~\cite{Comm}. The Sauer--Shelah bound~\cite{Sauer,Shelah} gives $O_t(N^{t+1})$ traces on $N$ sites by the preceding VC bound. We attain this exponent by varying the radius. Fixed-radius neighborhoods and truncated distance profiles are studied in~\cite{JR,Profiles}.
+We adapt the trace count of Floyd and Warmuth~\cite[Theorem~13]{FW95} to finite graphs with a fixed allowance of bits. For the communication viewpoint of charging one unit per point or bit see~\cite{Comm}. The Sauer--Shelah bound~\cite{Sauer,Shelah} gives $O_t(N^{t+1})$ traces on $N$ sites by the preceding VC bound. Joret and Rambaud~\cite[Lemma~8, Theorem~36 and Corollary~37]{JR} already attain this exponent. Their construction converts profiles on $t+1$ sites into $\Omega_t(r^{t+1})$ traces on $N=(r+1)(t+1)$ sites at one radius $r$ per instance. See also~\cite{Profiles} for truncated profiles. We give a direct construction with varying radii.
 
 Fix $t\ge1$ and a bit cap $b$. We construct, for arbitrarily large $M$, a graph with $(t+1)M$ designated vertices on which balls induce at least $M^{t+1}$ traces. The graph may depend on $b$. Start with a path whose vertices have consecutive integer coordinates from $-2M$ to $2M$. Mark the vertices at $\pm 2i$ for $1\le i\le M$. Add $t-1$ apices, each with a private path of length $M$, marking the vertices at distances $1,\ldots,M$ from its apex.
 
@@ -504,7 +508,7 @@ If there are no positives, send the empty sample and decode the empty ball. For 
 
 For optimality let $x,y$ be distinct vertices of one part and $z,w$ distinct vertices of another. The triple $\{x,y,z\}$ is shattered. Radius-one balls at $w,x,y$ give the pairs $\{x,y\},\{x,z\},\{y,z\}$, respectively. The empty ball, singletons and the full ball give the other five traces. With fixed caps of one point and no bits there are at most seven messages, including the empty message. With no points and at most one bit there are only three. Neither choice covers the eight labelings. This proves Theorem~\ref{thm:main-lower}.
 
-This distinction between budget conventions is necessary. On $K_{2,2}$ the combined optimum is one. With no positives send nothing, and with positives but no negatives send just the bit zero. Decode these as the empty and the full ball, respectively. For a mixed sample with one positive send that positive and decode its singleton. With at least two positives and a negative, the sole negative can be sent on its own, since a radius-one ball at its part-mate omits just that vertex. A zero budget cannot distinguish opposite labels on a vertex.
+This distinction between budget conventions is necessary. On $K_{2,2}$ the combined optimum is one. With no positives send nothing, and with positives but no negatives send just the bit zero. Decode these as the empty and the full ball, respectively. For a mixed sample with one positive send that positive and decode its singleton. With at least two positives and a negative, any realizing ball has radius one and omits only its center's part-mate. Send the unique negative and decode the radius-one ball at its part-mate. A zero budget cannot distinguish opposite labels on a vertex.
 
 
 \section{Fixed caps and open questions}\label{sec:conclusion}
