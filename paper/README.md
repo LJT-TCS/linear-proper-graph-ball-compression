@@ -1,4 +1,4 @@
-# Linear Proper Sample Compression for Balls in Graphs of Bounded Treewidth
+# Linear Proper Sample Compression for Balls in Graphs of Treewidth at Most *t*
 
 Lee-Juntong, National University of Singapore
 
@@ -13,4 +13,4 @@ pdflatex -no-shell-escape main.tex
 pdflatex -no-shell-escape main.tex
 ~~~
 
-The arXiv source bundle contains `main.tex`, `references.bib` and the generated `main.bbl`. For the formal build and the numerical checks see the [audit](../AUDIT.md).
+The ready-to-upload [arXiv source bundle](arxiv-source.zip) contains `main.tex`, `references.bib` and the generated `main.bbl`. For the formal build and the numerical checks see the [audit](../AUDIT.md).
