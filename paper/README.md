@@ -1,6 +1,6 @@
 # Linear Proper Sample Compression for Balls in Graphs of Treewidth at Most *t*
 
-Lee-Juntong, National University of Singapore
+Zhuang Mengjin, National University of Singapore
 
 [Manuscript](main.pdf) / [LaTeX source](main.tex) / [Bibliography](references.bib) / [Lean development](../Research.lean)
 

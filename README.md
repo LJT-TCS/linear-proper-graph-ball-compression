@@ -1,6 +1,6 @@
 # Linear proper sample compression for graph balls
 
-**Lee-Juntong**, National University of Singapore · itachi12138@gmail.com
+**Zhuang Mengjin**, National University of Singapore · zhuang_mengjin@u.nus.edu
 
 For every finite nonempty unweighted simple graph of treewidth at most **t**, the balls admit a proper labeled compression scheme with fixed point and bit caps summing to **at most ⌊16(t + 1)/3⌋**. This gives **K = 6** in the [Lean statement](Research/Question.lean).
 
