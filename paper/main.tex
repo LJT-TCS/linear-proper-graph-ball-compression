@@ -2,6 +2,7 @@
 
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{microtype}
 \usepackage{booktabs}
@@ -42,7 +43,7 @@
 \newcommand{\dist}{d}
 \newcommand{\step}{\operatorname{step}}
 
-\title{Linear Proper Sample Compression for Balls in Graphs\\of Bounded Treewidth and Treedepth}
+\title{Linear Proper Sample Compression for Balls\\in Graphs of Bounded Treewidth}
 \author{Lee-Juntong\\
 National University of Singapore\\
 \texttt{itachi12138@gmail.com}}
@@ -59,167 +60,88 @@ The main step replaces the assignment of examples to separator vertices by a cho
 
 \section{Introduction}\label{sec:intro}
 
-Suppose a fixed graph represents a network, and some of its vertices have been marked as inside or outside an unknown ball. A receiver who knows the graph would like to reproduce every mark. The receiver may choose a different center and radius, provided the resulting ball agrees with every observation. How many marked vertices and extra bits must the sender keep?
+Some vertices of a known graph are labeled inside or outside an unknown ball. How few labeled vertices and extra bits suffice to recover a ball consistent with every label? The center and radius may change.
 
-Littlestone and Warmuth~\cite{LW86} introduced sample compression. Floyd and Warmuth~\cite[Section~9.1]{FW95} asked whether compression linear in VC dimension is always possible. In a \emph{proper} scheme the receiver must output a member of the original family. For graph balls, Chalopin, Chepoi, Mc~Inerney, Ratel and Vax\`es~\cite{ChalopinEtAl23} gave proper schemes for several classes including trees, cycles and interval graphs. Our parameter is treewidth. It controls the VC dimension of balls, but the converse need not hold. For instance, complete graphs have unbounded treewidth and ball VC dimension at most two.
+Littlestone and Warmuth~\cite{LW86} introduced sample compression in the study of learnability. In the PAC model~\cite{PAC}, VC dimension~\cite{VC,BEHW} controls the number of examples needed for learning. Can one also describe a consistent hypothesis using space linear in this dimension? Floyd and Warmuth~\cite[Section~9.1]{FW95} posed this question. A \emph{proper} decoder must return a member of the original family.
 
-Bourneuf, Hodor, Micek and Rambaud~\cite[Theorems~1 and~6]{BHMR26} proved a $4t+7$ bound for ordered arrays and an $O(t\log t)$ bound for ordinary compression on graphs of treewidth at most $t\ge1$. In an array, a position can specify the role of an example, and positions can be blank or repeated. In an ordinary message the retained sample is unordered and all side information is charged. The generic conversion~\cite[Section~2.1]{BHMR26} records a position map. With a linear number of entries, its cost can be of order $t\log t$. The authors asked whether ordinary proper compression of linear size is possible for bounded treewidth or clique-width~\cite[Section~9, Question~2, p.~25]{BHMR26}.
+For graph balls, Chalopin et al.~\cite{ChalopinEtAl23} gave proper schemes for trees, cycles, interval graphs and other classes. Their tree scheme uses two labeled points. Some of their schemes, including the one for interval graphs, use ordered positions.
 
-\subsection{Main Results}
+Bourneuf, Hodor, Micek and Rambaud~\cite[Theorems~1 and~6]{BHMR26} obtained $4t+7$ ordered slots for treewidth at most $t\ge1$. In this array model, following Ben-David and Litman~\cite{BL}, a slot holds a vertex without its label or is blank. Repetitions are allowed. Converting the array to an unordered labeled subsample by recording slot assignments costs $O(t\log t)$ bits~\cite[Section~2.1]{BHMR26}. They ask whether linear size suffices for treewidth or clique-width~\cite[Section~9, Question~2, p.~25]{BHMR26}. Their treewidth argument also covers nonnegative edge weights~\cite[pp.~4--5]{BHMR26}. We treat the unweighted treewidth case.
 
-We answer the treewidth part of the question. For a fixed graph let $k$ and $b$ bound the numbers of retained vertices and auxiliary bits, respectively. Our uniform bound on $k+b$ is $\lfloor16(t+1)/3\rfloor$ (Corollary~\ref{cor:uniform}). We first give an asymptotically sharper construction, which also controls the sum of the two lengths on each individual sample. We call the latter measure the \emph{combined budget}. The worst samples for the two lengths may differ.
+\subsection{Main results}
 
-To state the asymptotic separate-budget constant explicitly, define $g : \N \to \N$ by $g(0) = g(1) = 1$, $g(2) = 2$, $g(3) = 3$, $g(4) = 4$, and
-\begin{equation}\label{eq:g-rec}
-g(m + 5) \;:=\; 3\,g(m + 2) \qquad (m \in \N),
-\end{equation}
-so that $g(m) \le 3^{\lfloor (m+2)/3 \rfloor}$ bounds the maximum product of positive integers summing to at most $m$, and define
-\begin{equation}\label{eq:Nmax}
-N_{\max}(t) \;:=\; 5(t + 1) + (26t + 84)\,g(t + 1) + (26t + 20)\,g(t)^2.
-\end{equation}
+Write $k,b$ for the fixed caps on retained vertices and auxiliary bits. We obtain $k+b\le\lfloor16(t+1)/3\rfloor$ for all widths (Corollary~\ref{cor:uniform}). The following construction gives a sharper asymptotic bound and also controls the \emph{combined budget}, the maximum sum of the two lengths on a single sample.
 
-\begin{theorem}[Separate-budget ordinary proper compression]\label{thm:main-separate}
-Let $G$ be a finite nonempty unweighted simple graph with $\tw(G) \le t$. At positive widths a single scheme satisfies both (2) and (3).
-\begin{enumerate}
-\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
-\item \emph{Exact bound at $t = 0$:} If $\tw(G) = 0$, $\Balls(G)$ admits an ordinary proper labeled sample compression scheme with $(k, b) = (1, 0)$ \textup{(}total size $1$\textup{)}, and no proper scheme of total size $0$ exists for all nonempty width-$0$ graphs.
-\item \emph{Asymptotic slope $4 + \frac{2}{3}\log_2 3 \approx 5.0566$:} For every $t \ge 1$, $\Balls(G)$ admits an ordinary proper scheme with point budget $k = 4t + 2$ and bit budget $b = \lfloor \log_2 N_{\max}(t) \rfloor$, achieving total size
+Set $(g(0),\ldots,g(4))=(1,1,2,3,4)$ and
+\begin{align}
+g(m+5)&=3g(m+2) \qquad (m\ge0),\label{eq:g-rec}\\
+N_{\max}(t)&=5(t+1)+(26t+84)g(t+1)+(26t+20)g(t)^2.\label{eq:Nmax}
+\end{align}
+
+\begin{theorem}[Proper compression]\label{thm:main}
+Let $G$ be a finite nonempty unweighted simple graph of treewidth at most $t$. For $t\ge1$ there is a proper scheme for its balls with fixed caps
 \[
-k + b \;=\; 4t + 2 + \bigl\lfloor \log_2 N_{\max}(t) \bigr\rfloor \;=\; \Bigl(4 + \frac{2}{3}\log_2 3\Bigr)t + \mathcal{O}(\log t) .
+ k=4t+2,\qquad b=\min\{2t+3,\lfloor\log_2 N_{\max}(t)\rfloor\}.
 \]
-\item \emph{Uniform linear bound:} For every $t \ge 0$, $\Balls(G)$ admits an ordinary proper scheme of separate budget $k + b \le 6t + 5$ \textup{(}via $(k, b) = (4t + 2, 2t + 3)$ for $t \ge 1$ and $(1, 0)$ for $t = 0$\textup{)}, and in particular $k + b \le 6(t + 1)$ for all $t \ge 0$.
-\end{enumerate}
+The same scheme has combined budget at most $4t+2+\lfloor\log_2(15t+16)\rfloor\le5(t+1)$. At $t=0$ the optimal fixed caps are $(1,0)$ in the sense that their sum is minimum.
 \end{theorem}
 
-The construction makes a tradeoff visible. When many distinct examples are needed to certify the positive part of the sample, there are fewer ways to assign them to separator vertices. The next bound charges both lengths on the same sample.
-
-\begin{theorem}[Combined-budget ordinary proper compression]\label{thm:main-combined}
-Let $G$ be a finite nonempty unweighted simple graph with $\tw(G) \le t$.
-\begin{enumerate}
-\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
-\item \emph{Asymptotic slope $4$:} For every $t \ge 1$, the common scheme $(\kappa, \rho)$ of Theorem~\ref{thm:main-separate} satisfies
-\[
-|\kappa_1(s)| + |\kappa_2(s)| \;\le\; 4t + 2 + \bigl\lfloor \log_2(15t + 16) \bigr\rfloor \qquad \text{for all } s \in \RealSamples(G).
-\]
-\item \emph{Uniform $5(t + 1)$ bound:} For every $t \ge 0$, $\Balls(G)$ admits a combined-budget ordinary proper scheme of size at most $5(t + 1)$.
-\end{enumerate}
-\end{theorem}
-
-Theorem~\ref{thm:main-combined}(1) recovers the $4t$ leading linear coefficient of Bourneuf et al.'s $4t + 7$ ordered-array scheme~\cite{BHMR26} inside the unordered ordinary model with all auxiliary bits counted. Combining Theorems~\ref{thm:main-separate} and~\ref{thm:main-combined} with the ancestor-bag embedding $\tw(G) \le \td(G) - 1$ immediately yields sharper constants for graphs of treedepth at most $t$:
-
-\begin{theorem}[Proper compression for bounded treedepth]\label{thm:main-treedepth}
-Let $G$ be a finite nonempty unweighted simple graph of treedepth $\td(G) \le t$ with $t \ge 1$. Then $\tw(G) \le t - 1$, and $\Balls(G)$ admits an ordinary proper labeled sample compression scheme of separate budget $k + b \le 6t - 1$ and combined budget $|s'| + |\omega| \le 5t$.
-\end{theorem}
+Thus $k+b\le6t+5$. Since $g(t)=\Theta(3^{t/3})$ by~\eqref{eq:g-rec}, the leading coefficient of $k+b$ is $4+\frac23\log_2 3\approx5.0566$. The combined bound recovers the leading coefficient $4$ of the ordered scheme while charging all auxiliary bits. On graphs of treedepth at most $d\ge1$, substituting $t=d-1$ (Proposition~\ref{prop:td-to-tw}) gives fixed and combined bounds of $6d-1$ and $5d$, respectively. This is a direct consequence of treewidth. For arrays, a further saving using treedepth is discussed in~\cite[Section~2.1]{BHMR26}.
 
 \begin{theorem}[Extremal bounds and an exact class]\label{thm:main-lower}
-Among graphs of treewidth at most $t$, the maximum VC dimension of the ball family is $t+1$. For each $t$ and each prescribed bit cap $b$, some graph of treewidth at most $t$ requires at least $t+1$ retained points, even for improper reconstruction. In particular, the worst-case total budget is at least $t+1$. On every complete multipartite graph with at least two nonsingleton parts the minimum sum of fixed caps is exactly two.
+Among graphs of treewidth at most $t$, the maximum VC dimension of the ball family is $t+1$. For each $t$ and each prescribed bit cap $b$, some graph of treewidth at most $t$ requires at least $t+1$ retained points, even for improper reconstruction. In particular, the worst-case sum of fixed caps is at least $t+1$. On every complete multipartite graph with at least two nonsingleton parts the minimum sum of fixed caps is exactly two.
 \end{theorem}
 
-The proof appears in Section~\ref{sec:barriers}. The two extremal constructions serve different purposes. Shattering measures the richness of traces on a fixed set. To rule out any prescribed bit cap we instead need a family of increasingly large sets with many distinct traces.
+Section~\ref{sec:barriers} proves these claims. The point lower bound uses many distinct traces on large samples, since any fixed shattered set could be encoded entirely in a sufficiently long bit string.
 
-\subsection{Technical Overview}
+\paragraph{Relation to other compression bounds.}
+For general VC dimension $d$, Moran and Yehudayoff~\cite{MY} obtained a bound exponential in $d$. Recent preprints give $O(d^2\log^2 d)$ for general compression~\cite{Cai} and $2^{O(d)}$ for proper compression~\cite{Cher}. Applied to graph balls with $d\le t+1$, neither estimate yields our linear proper bound. Conversely, complete graphs have unbounded treewidth and ball VC dimension at most two, so our result does not settle the general conjecture.
 
-The ordered scheme of~\cite[Sections~4--5]{BHMR26} locates a separator using a constant number of vertices. Converting the array to an ordinary message incurs logarithmic overhead when the encoder records which separator vertex each witness belongs to. We retain the idea of locating a separator and change how the decoder identifies the witnesses' roles.
+The sharper target of $d$ points~\cite{Warm} is attained for maximum and extremal classes with labels~\cite{FW95,MW} and for maximum classes even without labels~\cite{CCMW}. Embedding into an extremal class can increase dimension exponentially~\cite{Chase}. Label conventions matter. Unlabeled compression can require more than $d$ points~\cite{PT}, although topes of oriented matroids admit unlabeled schemes of size at most $d$~\cite{Marc} and topes of complexes of oriented matroids admit labeled ones~\cite{CKP}. For another graph family, monophonic halfspaces, a stable proper scheme is known~\cite{Bressan}. Our decoder uses both labels and a variable-length word.
 
-\paragraph{Why a linear bound is possible.}
-Once the separator is known, its vertices can be listed in a fixed order. A bit per vertex then specifies which thresholds are active. The argument below shows how the decoder recovers their values from an unordered set of positive examples. A second set guards against negative examples. With $O(t)$ separator vertices, this already gives a linear bound, since the constantly many examples locating the separator can be identified among the retained vertices with $O(\log(t+1))$ bits. Counting disjoint sets of choices will improve the constants.
+\subsection{Why linear size suffices}
 
-\paragraph{1. Sum-minimal wall covers and dual unique-hit fiber bounds.}
-Suppose a graph cut $\Gamma = (L, R, W)$ with wall $W \subseteq L \cap R$ separates an unknown ball center $c \in L$ from $X^+\cup X^-\subseteq R$. Each wall vertex $w \in W$ reachable from $c$ within $r$ steps induces a nested family of discrete ball levels in $R$ up to remaining radius $r - \dist_G(c, w)$. Instead of retaining one furthest positive witness per wall vertex, we shrink the level vector $v : W \to \N$ covering $X^+$ so as to \emph{minimize $\sum_{w \in W} v(w)$}. Minimality forces every active wall vertex $w \in O := \{w \in W : v(w) > 0\}$ to admit a \emph{private tight witness} $y = f(w) \in X^+$ lying on the boundary of $w$'s level set and strictly outside every other wall vertex's level set. Consequently, $f : O \to U := f(O)$ is a bijection ($|U| = |O| \le |W|$), and from the \emph{unordered} set $U$ alone the decoder can observe $\ell(w) = \min\{k \ge 1 : B_G(w, k - 1) \cap U \neq \emptyset\} = v(w)$ for each $w \in O$ and see that $B_G(w, \ell(w) - 1) \cap U = \{y\}$ is a singleton. For a wall vertex that reaches no witness, set $\ell(w)=0$. Thus each $w \in O$ paired with $y \in U$ must belong to the observable \emph{unique-hit fiber}
-\[
-H(\Gamma, U, y) \;:=\; \bigl\{ w \in W : B_G(w, \ell(w) - 1) \cap U = \{y\} \bigr\}.
-\]
-Because singleton intersections $\{y\} = \{y'\}$ imply $y = y'$, the fibers $\{H(\Gamma, U, y)\}_{y \in U}$ are pairwise disjoint subsets of $W$, so $\sum_{y \in U} |H(\Gamma, U, y)| \le |W|$. Disjointness yields two complementary bounds on the number $\prod_{y \in U} |H(\Gamma, U, y)|$ of candidate active sets $O$:
-\begin{itemize}
-\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
-\item \emph{Separate budget:} By the partition product inequality, $\prod_{y \in U} |H(y)| \le g(|W|) \le 3^{\lfloor(|W|+2)/3\rfloor}$, replacing $\Theta(t \log t)$ permutation bits (or $2t$ raw subset mask bits) by $\frac{2}{3}(\log_2 3)t + \mathcal{O}(1) \approx 1.0566\,t$ bits on a $2t$-vertex wall.
-\item \emph{Combined budget:} Since $2h \le 2^h$ for every $h \in \N_+$, we have $2^{|U|} \prod_{y \in U} |H(y)| = \prod_{y \in U} (2|H(y)|) \le 2^{\sum_{y \in U} |H(y)|} \le 2^{|W|}$, so the inequality caps $|U| + \log_2 \prod_{y \in U} |H(y)|$ at $|W|$ whenever the product is positive.
-\end{itemize}
-Retaining at most one nearest reachable negative witness in $X^- \cap R$ per wall vertex suffices to certify that any ball centered in $L$ covering the positive core and avoiding those negative witnesses realizes all of $s$.
+Suppose a separator lies between a realizing center and all sampled vertices. The ball reaches the positives through the separator, leaving a radius at each separator vertex. Shrink these radii, allowing a vertex to become inactive, until any further decrease uncovers a positive. Each active vertex now has a private positive witness on its boundary. Among the retained witnesses this is its unique nearest one. The decoder can therefore recover every active radius from the unordered witnesses and a single activity bit per separator vertex. One nearest reachable negative per separator vertex guards against false positives.
 
-\paragraph{2. Binary virtual-tree cut hierarchy and anchor absorption.}
-We use the tree of sample homes and their lowest common ancestors, following the locator idea of~\cite[Section~4]{BHMR26}. In a binary decomposition, at most three retained vertices suffice to preserve the relevant node or edge of this tree. An additional locator vertex is needed only in a region without a retained distance witness. It is then the unique retained vertex in that region. This observation lets the decoder list the possible positive locator vertices with linear total cost.
+We can save more bits. Group separator vertices by their unique nearest witness, discarding ties. The groups are disjoint, and the decoder needs just one active vertex from each group. Section~\ref{sec:fibers} bounds the product of their sizes.
 
-Section~\ref{sec:prelim} fixes the model. Section~\ref{sec:fibers} gives the separator argument. Sections~\ref{sec:vtree} and~\ref{sec:scheme} locate the separator and count the messages. Section~\ref{sec:barriers} proves the lower bounds. Section~\ref{sec:conclusion} sharpens the fixed caps for small widths to obtain the uniform estimate.
+To locate the separator we use the sample homes and their lowest common ancestors, following~\cite[Sections~4--5]{BHMR26}. At most three extra examples preserve the relevant node or edge of this tree. Each extra example is alone in a region that previously contained no retained witness. This lets the decoder enumerate their possible roles efficiently in the message count (Sections~\ref{sec:vtree}--\ref{sec:scheme}).
 
-\section{Preliminaries, Treedepth Embedding, and Binarization}\label{sec:prelim}
+\section{Preliminaries}\label{sec:prelim}
 
-Throughout, $\N = \{0, 1, 2, \dots\}$, $\N_+ = \{1, 2, \dots\}$, and $\Z$ denote the nonnegative integers, positive integers, and integers.
+Fix a finite nonempty unweighted simple graph $G=(V,E)$ on $n$ vertices, a vertex order and a base vertex $v_0$. Graph distance $\dist_G$ is infinite between components. For $c\in V$ and $r\in\Z$, write $B_G(c,r)=\{x:\dist_G(c,x)\le r\}$ and let $\Balls(G)$ be the family of all such balls. Negative radii give the empty set. We take $0\in\N$.
 
-\subsection{Graphs, Metric Balls, and Sample Compression}
+A sample $s=(X^+,X^-)$ consists of disjoint sets of positive and negative vertices. Its support is $\supp(s)=X^+\cup X^-$ and its size is $|s|=|\supp(s)|$. Write $m\sqsubseteq s$ for componentwise inclusion. A set realizes $s$ if it contains all positives and no negatives. Write $\Samples(G)$ for all samples and $\RealSamples(G)$ for those realized by a ball. For any sample $m$, write $m^+,m^-$ for its two parts.
 
-Let $G = (V, E)$ be a finite nonempty unweighted simple graph on $n = |V| \ge 1$ vertices ($E \subseteq \binom{V}{2}$; $G$ need not be connected). We endow $V$ with a fixed linear order $V = \{0, 1, \dots, n - 1\}$ and base vertex $v_0 := 0$. For $k \in \N$ and $u, v \in V$, we write $\dist_G(u, v) \le k$ if there exists a walk of length at most $k$ between $u$ and $v$ in $G$ (with $\dist_G(u, v) = \infty$ if $u$ and $v$ lie in different connected components). Clearly $\dist_G$ is symmetric and satisfies the triangle inequality $\dist_G(u, w) \le \dist_G(u, v) + \dist_G(v, w)$.
-
-For $c \in V$ and $r \in \Z$, the \emph{ball} of radius $r$ centered at $c$ is
-\[
-B_G(c, r) \;:=\; \{ v \in V : r \ge 0 \text{ and } \dist_G(c, v) \le r \},
-\qquad
-\Balls(G) \;:=\; \{ B_G(c, r) : c \in V,\; r \in \Z \}.
-\]
-In particular, $B_G(v_0, -1) = \emptyset \in \Balls(G)$ because $n \ge 1$, and $B_G(c, 0) = \{c\} \in \Balls(G)$.
-
-A \emph{labeled sample} on $G$ is a pair $s = (X^+, X^-)$ of disjoint subsets $X^+, X^- \subseteq V$, with support $\supp(s) := X^+ \cup X^-$ and size $|s| := |\supp(s)| = |X^+| + |X^-|$. Let $\Samples(G)$ denote the set of all labeled samples on $G$, and write $m = (Y^+, Y^-) \sqsubseteq s$ if $Y^+ \subseteq X^+$ and $Y^- \subseteq X^-$. A set $H \subseteq V$ \emph{realizes} $s = (X^+, X^-)$ if $X^+ \subseteq H$ and $H \cap X^- = \emptyset$; $\RealSamples(G) \subseteq \Samples(G)$ denotes the set of samples realized by at least one ball in $\Balls(G)$.
-
-\begin{definition}[Ordinary proper labeled sample compression]\label{def:compression}
-An \emph{ordinary proper labeled sample compression scheme} for $\Balls(G)$ is a pair of total maps
-\[
-\kappa = (\kappa_1, \kappa_2) : \Samples(G) \to \Samples(G) \times \{0,1\}^*,
-\qquad
-\rho : \Samples(G) \times \{0,1\}^* \to 2^V,
-\]
-such that $\kappa_1(s) \sqsubseteq s$ and $\rho(\kappa(s))$ realizes $s$ for every $s \in \RealSamples(G)$, and $\rho(z) \in \Balls(G)$ for \emph{every} pair $z \in \Samples(G) \times \{0,1\}^*$.
-\begin{itemize}
-\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
-\item The scheme has \emph{separate budgets $(k, b) \in \N^2$} (and separate total size $k + b$) if $|\kappa_1(s)| \le k$ and $|\kappa_2(s)| \le b$ for all $s \in \RealSamples(G)$.
-\item The scheme has \emph{combined budget $m \in \N$} if $|\kappa_1(s)| + |\kappa_2(s)| \le m$ for all $s \in \RealSamples(G)$.
-\end{itemize}
-An \emph{improper} scheme drops only the requirement $\rho(z) \in \Balls(G)$.
+\begin{definition}[Proper compression]\label{def:compression}
+In the ordinary model of~\cite[Section~1]{BHMR26}, a fixed pair of total maps encodes $s\in\Samples(G)$ as $\kappa(s)=(m,\omega)\in\Samples(G)\times\{0,1\}^*$ and decodes every such message to a ball $\rho(m,\omega)\in\Balls(G)$. For each $s\in\RealSamples(G)$ we require $m\sqsubseteq s$ and $\rho(m,\omega)$ to realize $s$. Fixed caps $(k,b)$ require $|m|\le k$ and $|\omega|\le b$ on all such inputs. Their sum $k+b$ is the fixed total. A combined (per-message) budget bounds $|m|+|\omega|$ instead. An improper decoder may output any subset of $V$. A message with at most $b$ bits permits $2^{b+1}-1$ words including the empty word. A tag from a finite set $I$ charged at $\log_2|I|$ as in~\cite{Cher} thus differs by less than one bit for this word set.
 \end{definition}
 
-\subsection{Treewidth, Treedepth, and Binarized Tree Decompositions}
+\subsection{Tree decompositions}
 
-A \emph{rooted forest} $F$ on a finite node set $I$ is given by a parent map $\pi : I \to I \cup \{\bot\}$ and depth function $\operatorname{depth} : I \to \N$ such that $\operatorname{depth}(u) = 0$ whenever $\pi(u) = \bot$, and $\operatorname{depth}(v) = \operatorname{depth}(u) + 1$ whenever $\pi(v) = u$. We write $v \in T_u$ if $u$ is an ancestor of $v$ ($u = v$ or $u$ is a strict ancestor of $v$ along parent steps). Because depth increases strictly from parent to child, $F$ is acyclic, any two ancestors of a common node $x$ are comparable, and distinct children $q_1 \neq q_2$ of $u$ have disjoint subtrees $T_{q_1} \cap T_{q_2} = \emptyset$. When $u$ is a strict ancestor of $v$, we denote by $\step_F(u, v)$ the unique child $q$ of $u$ satisfying $v \in T_q$. A \emph{rooted tree} $T$ on $I$ is a rooted forest with a unique root $r_0 \in I$ ($\pi(u) = \bot \iff u = r_0$).
+In a rooted forest, $\pi$ denotes the parent map, with value $\bot$ at roots. Depth counts edges from a root. Write $T_u$ for the subtree rooted at $u$, including $u$, and $\step_T(u,v)$ for the child of $u$ on the path to a strict descendant $v$.
 
-\begin{definition}[Treedepth and treewidth]\label{def:tw-td}
-Let $G = (V, E)$ be a finite nonempty graph and $t \in \N$ (following standard conventions for treedepth and treewidth).
-\begin{enumerate}
-\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
-\item $G$ has \emph{treedepth at most $t$} ($\td(G) \le t$) if there exists a rooted forest $F$ on $V$ with $\operatorname{depth}(v) < t$ for all $v \in V$ such that every edge $uv \in E$ satisfies $v \in T_u$ or $u \in T_v$.
-\item A \emph{rooted tree decomposition} of $G$ of width at most $t$ is a tuple $\mathcal{D} = (T, r_0, (W_i)_{i \in I})$ where $T$ is a finite rooted tree on $I$ ($|I| = a \ge 1$) with root $r_0$, and $W_i \subseteq V$ ($i \in I$) are bags satisfying: (i) $\bigcup_{i \in I} W_i = V$; (ii) for every $uv \in E$, $\{u, v\} \subseteq W_i$ for some $i \in I$; (iii) $|W_i| \le t + 1$ for all $i \in I$; and (iv) for every $v \in V$, $\{i \in I : v \in W_i\}$ induces a connected subtree of $T$. We write $\tw(G) \le t$ if such a decomposition exists.
-\end{enumerate}
-\end{definition}
+We use the standard treewidth and treedepth conventions~\cite{RS,NO}. A width-at-most-$t$ tree decomposition $\mathcal D$ consists of a rooted tree $T$ on a finite node set $I$ with bags $W_i\subseteq V$ of size at most $t+1$. Each edge has both ends in some bag, and the bags containing any given vertex induce a nonempty connected subtree. The least such $t$ is $\tw(G)$. The treedepth $\td(G)$ is the least $d$ for which a rooted forest on $V$ has at most $d$ vertices on each root-to-leaf path and makes the ends of every edge comparable by ancestry.
 
-\begin{proposition}[Treedepth-to-treewidth embedding]\label{prop:td-to-tw}
-For every graph $G$ on $n \ge 1$ vertices and every integer $t \ge 1$, if $\td(G) \le t$, then $\tw(G) \le t - 1$.
+\begin{proposition}\label{prop:td-to-tw}
+$\tw(G)\le\td(G)-1$.
 \end{proposition}
-
 \begin{proof}
-Let $F$ be a rooted elimination forest on $V$ with $\operatorname{depth}_F(v) \le t - 1$ for all $v \in V$. For each $i \in V$, define its ancestor-chain bag $W_i := \{ u \in V : i \in T_u \}$. Walking parent pointers from $i$ to its $F$-root visits $\operatorname{depth}_F(i) + 1$ pairwise distinct vertices, so $|W_i| = \operatorname{depth}_F(i) + 1 \le t = (t - 1) + 1$. Form a single rooted tree $T'$ on $I := V \cup \{r_0\}$ ($|I| = n + 1$) by adjoining a fresh root $r_0 \notin V$ with $W_{r_0} := \emptyset$ and attaching every $F$-root as a child of $r_0$ (shifting depths by $+1$ on $V$). Then $x \in W_x$ for every $x \in V$; every edge $xy \in E$ has $\{x, y\} \subseteq W_y$ (if $y \in T_x$) or $\{x, y\} \subseteq W_x$ (if $x \in T_y$); every bag has size at most $t$; and for any $x \in V$, $\{i \in I : x \in W_i\} = T_x \subseteq V$ induces the rooted subtree $T_x$, which is connected in $T'$. Hence $\tw(G) \le t - 1$.
+In a witnessing forest take as each bag its node and all its ancestors. Each edge is covered at its deeper endpoint, and the bags containing $x$ form $T_x$. Attach the roots to a new empty root. The largest bag has at most $\td(G)$ vertices.
 \end{proof}
 
-A rooted tree $T$ is \emph{binary} if every node $u \in I$ has at most $2$ children.
-
-\begin{lemma}[Tree-decomposition binarization]\label{lem:bintd}
-Every rooted tree decomposition of width at most $t$ with $a$ nodes can be replaced by a binary rooted decomposition of width at most $t$ with $a(a+1)$ nodes.
+\begin{lemma}\label{lem:bintd}
+Every tree decomposition can be made binary without increasing its width.
 \end{lemma}
-
 \begin{proof}
-Identify $I = \{0, 1, \dots, a - 1\}$ and set $I' := I \times \{0, 1, \dots, a\}$ with root $r'_0 := (r_0, 0)$ and bags $W'_{(u, k)} := W_u$. Define the parent map $\pi'$ on $I' \setminus \{r'_0\}$ by
-\[
-\pi'(u, k) \;:=\;
-\begin{cases}
-(u, k - 1) & \text{if } k > 0,\\
-(\pi(u),\, u + 1) & \text{if } k = 0 \text{ and } u \neq r_0.
-\end{cases}
-\]
-Setting $\delta(r_0) := 0$, $\delta(u) := \delta(\pi(u)) + u + 2$ for $u \neq r_0$, and $\operatorname{depth}'(u, k) := \delta(u) + k$ yields $\operatorname{depth}'(x) = \operatorname{depth}'(\pi'(x)) + 1$ for all $x \neq r'_0$, with $\operatorname{depth}'(u, k) \le (a + 1)\operatorname{depth}(u) + k \le (a + 1)(a - 1) + a < a(a + 1)$, so $T'$ is a rooted tree on $I'$. Each node $(u, k)$ has at most two children: $(u, k + 1)$ (if $k < a$) and $(k - 1, 0)$ (if $k > 0$ and $\pi(k - 1) = u$). Vertex coverage, edge coverage, and $|W'_{(u, k)}| = |W_u| \le t + 1$ hold directly. Finally, for any $v \in V$, every $(u, k)$ with $v \in W_u$ connects along the uniform-$W_u$ chain to $(u, 0)$, and each edge $p = \pi(q)$ of $T$ with $v \in W_p \cap W_q$ lifts to the path $(p, 0) - \dots - (p, q + 1) - (q, 0)$ inside $\{x \in I' : v \in W'_x\}$, preserving occurrence connectedness.
+Replace each node with $h$ children by a chain of $\max(1,h)$ copies of its bag. Attach the child chains by their tops, one per copy. Each copy has at most two children. Expanding nodes into connected chains preserves occurrence connectedness and leaves every original bag represented.
 \end{proof}
 
 \section{Unique-Hit Wall Fibers and Dual Product Bounds}\label{sec:fibers}
 
 \subsection{Cuts, Sum-Minimal Nested Covers, and Observable Fibers}
 
-A \emph{cut} of $G = (V, E)$ is a triple $\Gamma = (L, R, W)$ of subsets of $V$ with wall $W \subseteq L \cap R$ such that the following distance property holds for $u\in L$ and $v\in R$. Namely, whenever $\dist_G(u, v) \le i$, there exist $w \in W$ and $\ell, m \in \N$ with $\ell + m \le i$, $\dist_G(u, w) \le \ell$, and $\dist_G(w, v) \le m$. For $w \in V$ and $k \in \N$, define the $k$-th discrete wall level
+A \emph{cut} $\Gamma=(L,R,W)$ has $W\subseteq L\cap R$ and the following property. For $u\in L$, $v\in R$ at finite distance, some shortest $u$--$v$ path meets $W$. Write $L(\Gamma),R(\Gamma),W(\Gamma)$ for its three sets. Define the discrete wall levels for $w\in V$, $k\in\N$ by
 \[
 F^\Gamma_w(k) \;:=\; \{ x \in V : w \in W,\; k \ge 1,\text{ and } \dist_G(w, x) \le k - 1 \},
 \]
@@ -237,7 +159,7 @@ v(j) < k & \text{if } j \neq w.
 \end{lemma}
 
 \begin{proof}
-Among all level vectors $v \le \mathrm{cap}$ covering $P$, choose one minimizing the finite natural number $\sum_{w \in V} v(w)$. If some $w$ with $v(w) > 0$ admitted no private tight witness satisfying~\eqref{eq:priv}, then for the vector $v'$ defined by $v'(w) := v(w) - 1$ and $v'(j) := v(j)$ for $j \neq w$, every $x \in P$ would belong to some $F^\Gamma_j(k)$ violating the conclusion of~\eqref{eq:priv}: either $j = w$ and $1 \le k \le v(w) - 1 = v'(w)$ (so $x \in F^\Gamma_w(v'(w))$), or $j \neq w$ and $k \le v(j) = v'(j)$ (so $x \in F^\Gamma_j(v'(j))$). Hence $v'$ would still cover $P$ with $\sum v' = \sum v - 1$, contradicting minimality.
+Choose a covering vector below $\mathrm{cap}$ minimizing $\sum_w v(w)$. For an active $w$, decreasing $v(w)$ by one must uncover some $x_w\in P$. This point is absent from the previous level at $w$ and from the current level at every other vertex. Nesting gives both inequalities in~\eqref{eq:priv}.
 \end{proof}
 
 For any candidate subset $U \subseteq V$ and $w \in V$, let $\ell_\Gamma(U, w) := \min\{k \ge 1 : U \cap F^\Gamma_w(k) \neq \emptyset\}$ (or $0$ if no such $k$ exists). For $O \subseteq V$, define the reconstructed core
@@ -248,7 +170,10 @@ and for each $y \in U$, define its observable \emph{unique-hit wall fiber}
 \[
 H(\Gamma, U, y) \;:=\; \bigl\{ w \in W : U \cap F^\Gamma_w\bigl(\ell_\Gamma(U, w)\bigr) = \{y\} \bigr\}.
 \]
+For \emph{every} $U$, even an incorrect guess by the decoder, these fibers are disjoint. The first nonempty intersection at a vertex cannot be two different singletons. Thus $\sum_{y\in U}|H(\Gamma,U,y)|\le |W|$.
 
+\paragraph{Example.}
+Join $c$ to each of $a,b,d$ and join $a,b$ to $x$ and $d$ to $y$. Attach a leaf $z$ at $x$. Take $W=\{a,b,d\}$, $L=W\cup\{c\}$ and $R=V\setminus\{c\}$. The ball $B_G(c,2)$ realizes the sample with positives $x,y$ and negative $z$. With $U=\{x,y\}$ the fibers are $\{a,b\}$ and $\{d\}$. Either $a$ or $b$ can cover $x$, while $d$ must cover $y$. One bit selects the pair of active vertices. Their nearest witnesses both have distance one, so the decoder recovers both radii.
 \begin{proposition}[Positive sandwich and unique-hit fiber factorization]\label{prop:positive-fibers}
 Let $\Gamma = (L, R, W)$ be a cut and $s = (X^+, X^-)$ a sample realized by $B_G(c, r)$ with $c \in L$ and $X^+ \subseteq R$. Then there exist an active wall subset $O \subseteq W$ and a positive witness subset $U \subseteq X^+$ with $|U| = |O| \le |W|$ such that:
 \begin{enumerate}
@@ -262,7 +187,8 @@ Let $\Gamma = (L, R, W)$ be a cut and $s = (X^+, X^-)$ a sample realized by $B_G
 \begin{proof}
 For each $w \in W$ with $\dist_G(c, w) \le r$, set $\mathrm{cap}(w) := r - \dist_G(c, w) + 1 \ge 1$, and set $\mathrm{cap}(w) := 0$ for all other $w \in V$. For any $x \in X^+ \subseteq B_G(c, r) \cap R$, cut walk-splitting yields $w \in W$ with $\dist_G(c, w) + \dist_G(w, x) \le r$, so $\dist_G(w, x) \le \mathrm{cap}(w) - 1$ and $x \in F^\Gamma_w(\mathrm{cap}(w))$.
 
-Let $v \le \mathrm{cap}$ be the sum-minimal vector given by Lemma~\ref{lem:privatize} for $P = X^+$, set $O := \{w \in V : v(w) > 0\} \subseteq W$, pick a private tight witness $f(w) \in X^+$ satisfying~\eqref{eq:priv} for each $w \in O$, and let $U := f(O) \subseteq X^+$. For each $w \in O$, because $v$ covers $X^+$, $f(w) \in F^\Gamma_j(v(j))$ for some $j$; by~\eqref{eq:priv}, $j \neq w$ would imply $v(j) < v(j)$, so $j = w$ and $f(w) \in F^\Gamma_w(v(w))$. Moreover, if any $z = f(w') \in U$ ($w' \in O$) belongs to $F^\Gamma_w(k)$, then~\eqref{eq:priv} applied to $w'$ gives $k \ge v(w)$ when $w' = w$ and $k > v(w)$ when $w' \neq w$. Therefore $\ell_\Gamma(U, w) = v(w)$ and $U \cap F^\Gamma_w(v(w)) = \{f(w)\}$, proving $w \in H(\Gamma, U, f(w))$ and that $f : O \to U$ is a bijection. Singleton intersections make $\{H(\Gamma, U, y)\}_{y \in U}$ pairwise disjoint subsets of $W$, yielding $\sum_{y \in U} |H(\Gamma, U, y)| \le |W|$ and~(3). Finally, $X^+ \subseteq \bigcup_{w \in O} F^\Gamma_w(v(w)) = \core(\Gamma, O, U)$, and for every $x \in F^\Gamma_w(v(w))$ ($w \in O$), $\dist_G(c, x) \le \dist_G(c, w) + (v(w) - 1) \le \dist_G(c, w) + (\mathrm{cap}(w) - 1) = r$ (with $r \ge 0$ since $f(w) \in B_G(c, r)$), giving $\core(\Gamma, O, U) \subseteq B_G(c, r)$.
+Apply Lemma~\ref{lem:privatize} to $P=X^+$ and let $O=\{w:v(w)>0\}\subseteq W$. Choose a private witness $f(w)$ for each $w\in O$ and put $U=f(O)$. Since $v$ covers $f(w)$, condition~\eqref{eq:priv} forces its covering vertex to be $w$ and its first covering level to be $v(w)$. For $w'\ne w$ the same condition at $w'$ places $f(w')$ outside $F^\Gamma_w(v(w))$. Hence $f$ is injective, $\ell_\Gamma(U,w)=v(w)$ and $w\in H(\Gamma,U,f(w))$. The bijection gives the tuple in item~3 and disjointness holds as above. The core covers $X^+$ by construction. For every point $x$ in an active level the triangle inequality gives
+$\dist_G(c,x)\le\dist_G(c,w)+v(w)-1\le r$.
 \end{proof}
 
 \begin{lemma}[Nearest-negative exclusion]\label{lem:neg-exclusion}
@@ -275,7 +201,7 @@ For each $w \in W$ from which $X^- \cap R$ is reachable, select one vertex $y_w 
 
 \subsection{The Partition Product and the Power-of-\texorpdfstring{$2$}{2} Tradeoff}
 
-By Proposition~\ref{prop:positive-fibers}(3), once $(\Gamma, U)$ is known, the active wall set $O$ is the image of a tuple in $\prod_{i=1}^{|U|} H(\Gamma, U, y_i)$, where $c_i=|H(\Gamma,U,y_i)|$ and $\sum_{i=1}^u c_i \le |W|$.
+
 
 \begin{lemma}[Dual fiber-product inequalities]\label{lem:dual-product}
 Let $c_1, \dots, c_u \in \N$ satisfy $\sum_{i=1}^u c_i \le W$, and let $g : \N \to \N$ be defined by~\eqref{eq:g-rec}. Then:
@@ -302,7 +228,7 @@ Fix a binary rooted tree decomposition $\mathcal{D} = (T, r_0, (W_i)_{i \in I})$
 
 \subsection{Induced Binary Virtual Trees}
 
-For a nonempty node subset $S \subseteq I$, call $u \in I$ $S$-\emph{active} if $T_u \cap S \neq \emptyset$, and call $u$ an $S$-\emph{branch} if $u$ has two distinct children $q_1 \neq q_2$ that are both $S$-active. Define the \emph{virtual tree} $\mathcal{V}(S) := S \cup \{u \in I : u \text{ is an } S\text{-branch}\}$ and the pure branch set $\mathcal{B}^*(S) := \mathcal{V}(S) \setminus S$. For each $v \in I$, let its \emph{virtual parent} $\pi_S(v)$ be the deepest strict ancestor $p \in \mathcal{V}(S)$ of $v$ (or $\bot$ if none exists), and let $E_{\mathrm{virt}}(S) := \{ (p, v) : p,v \in \mathcal{V}(S),\; \pi_S(v) = p \}$ be the set of virtual edges.
+We use the lowest-common-ancestor closure~\cite[Lemma~1, full version]{FLMS}, as in the profile count of~\cite[Lemmas~14--15]{Profiles} and the locator of~\cite[Section~4]{BHMR26}. For a nonempty node subset $S \subseteq I$, call $u \in I$ $S$-\emph{active} if $T_u \cap S \neq \emptyset$, and call $u$ an $S$-\emph{branch} if $u$ has two distinct children $q_1 \neq q_2$ that are both $S$-active. Define the \emph{virtual tree} $\mathcal{V}(S) := S \cup \{u \in I : u \text{ is an } S\text{-branch}\}$ and the pure branch set $\mathcal{B}^*(S) := \mathcal{V}(S) \setminus S$. For each $v \in I$, let its \emph{virtual parent} $\pi_S(v)$ be the deepest strict ancestor $p \in \mathcal{V}(S)$ of $v$ (or $\bot$ if none exists), and let $E_{\mathrm{virt}}(S) := \{ (p, v) : p,v \in \mathcal{V}(S),\; \pi_S(v) = p \}$ be the set of virtual edges.
 
 \begin{lemma}[Virtual-tree size and degree bounds]\label{lem:vtree}
 For every nonempty $S \subseteq I$ in a binary rooted tree $T$:
@@ -322,7 +248,7 @@ For every nonempty $S \subseteq I$ in a binary rooted tree $T$:
 
 \subsection{Region Cuts and the Five-Stratum Center Locator}
 
-For any node region $R \subseteq I$ and vertex subset $W \subseteq V$ containing $W_u \cap W_v$ for every tree edge $uv$ of $T$ with $u \in R$ and $v \notin R$, setting $L := W \cup \bigcup_{i \in R} W_i$ and $R' := W \cup \bigcup_{j \notin R} W_j$ defines a valid cut $\Gamma(R, W) = (L, R', W)$ of $G$: every graph edge is covered by some bag (hence lies inside $L$ or $R'$), and by occurrence connectedness any vertex appearing in both $\bigcup_{i \in R} W_i$ and $\bigcup_{j \notin R} W_j$ also lies in $W_u \cap W_v \subseteq W$ across some boundary edge of $R$.
+For a node region $J\subseteq I$, suppose $W$ contains $W_u\cap W_v$ on every edge $uv$ crossing from $J$ to $I\setminus J$. Define $\Gamma(J,W)$ by taking $L=W\cup\bigcup_{i\in J}W_i$ and $R=W\cup\bigcup_{i\notin J}W_i$. A vertex on both sides outside $W$ would occur across a boundary edge by connectedness, a contradiction. Each graph edge lies on one side by bag coverage. Hence every path from $L$ to $R$ meets $W$, proving the cut property.
 
 For each $v \in I$, let $v^\uparrow \in I$ denote the highest node of the contiguous run of bags equal to $W_v$ ending at $v$. Thus we go up from $v$ only while the parent has this same bag. Similarly, for any strict ancestor $p_{\mathrm{hi}}$ of $p_{\mathrm{lo}}$ with $W_{p_{\mathrm{hi}}} \neq W_{p_{\mathrm{lo}}}$, let $p'_{\mathrm{hi}}$ be the deepest ancestor of $p_{\mathrm{lo}}$ in $T_{p_{\mathrm{hi}}}$ satisfying $W_{p'_{\mathrm{hi}}} = W_{p_{\mathrm{hi}}}$, and set $p'_{\mathrm{lo}} := p_{\mathrm{lo}}^\uparrow$. Because $W_{p_{\mathrm{hi}}} \neq W_{p_{\mathrm{lo}}}$, $p'_{\mathrm{hi}}$ remains a strict ancestor of $p_{\mathrm{lo}}$ with $q'_{\mathrm{hi}} := \step_T(p'_{\mathrm{hi}}, p_{\mathrm{lo}})$ satisfying $W_{p'_{\mathrm{hi}}} \neq W_{q'_{\mathrm{hi}}}$, while $p'_{\mathrm{lo}}$ remains a strict descendant of $p_{\mathrm{hi}}$ whose parent $\mathrm{par}_{\mathrm{lo}} := \pi(p'_{\mathrm{lo}})$ satisfies $W_{\mathrm{par}_{\mathrm{lo}}} \neq W_{p'_{\mathrm{lo}}}$. Since distinct bags of size at most $t + 1$ intersect in at most $t$ vertices, both adhesion walls $W_{\mathrm{top}} := W_{p'_{\mathrm{hi}}} \cap W_{q'_{\mathrm{hi}}}$ and $W_{\mathrm{bot}} := W_{\mathrm{par}_{\mathrm{lo}}} \cap W_{p'_{\mathrm{lo}}}$ have cardinality at most $t$.
 In fact $p'_{\mathrm{hi}}$ lies strictly above $p'_{\mathrm{lo}}$, since all bags from $p'_{\mathrm{lo}}$ down to $p_{\mathrm{lo}}$ differ from $W_{p_{\mathrm{hi}}}$. Thus $q'_{\mathrm{hi}}$ is an ancestor of $p'_{\mathrm{lo}}$, possibly equal to it. The upper search may skip intermediate bags that strictly contain $W_{p_{\mathrm{hi}}}$.
@@ -365,7 +291,7 @@ Each listed wall contains the intersections on the boundary edges of its region.
   \draw[dashed] (plop) -- node[right, font=\footnotesize] {equal-bag zone $\Gamma_{\mathrm{above}}(p_{\mathrm{lo}})$} (plo);
 
   \draw[decorate, decoration={brace, amplitude=5pt, mirror}, thick] (-2.2, 2.58) -- (-2.2, 0.87)
-    node[midway, left=7pt, align=right, font=\footnotesize] {$\Gamma_{\mathrm{brg}}$ interior:\\$|U_1|, |V_1| \le t$ outside $T_{p_{\mathrm{lo}}}$\\$|U_2|, |V_2| \le t$ inside $T_{p_{\mathrm{lo}}}$};
+    node[midway, left=7pt, align=right, font=\footnotesize] {Bridge witnesses per sign\\at most $t$ outside $T_{p_{\mathrm{lo}}}$\\at most $t$ inside $T_{p_{\mathrm{lo}}}$};
 \end{tikzpicture}
 \caption{Decomposition of an $S$-free virtual edge $(p_{\mathrm{hi}}, p_{\mathrm{lo}}) \in E_{\mathrm{virt}}(S)$ when $W_{p_{\mathrm{hi}}} \neq W_{p_{\mathrm{lo}}}$. The drawing shows the nondegenerate case. Endpoint regions near $p_{\mathrm{hi}}$ and $p_{\mathrm{lo}}$ are covered by single-bag cuts of wall $\le t + 1$, isolating the strictly interior bridge region $\Gamma_{\mathrm{brg}}$ bounded by two size-$\le t$ adhesion walls $W_{\mathrm{top}}$ and $W_{\mathrm{bot}}$.}\label{fig:vtree-cuts}
 \end{figure}
@@ -388,9 +314,7 @@ If $b_c \notin T_{r_S}$, Case~(2) holds. Otherwise let $u \in \mathcal{V}(S)$ be
 
 \subsection{Anchor Absorption, Linear Candidate Sums, and the Width-\texorpdfstring{$1$}{1} Reduction}
 
-In Cases~(2)--(5) of Theorem~\ref{thm:locate-cut} (with $S = F_s$), Proposition~\ref{prop:positive-fibers} and Lemma~\ref{lem:neg-exclusion} supply positive and negative witness sets $U \subseteq X^+$ and $V^- \subseteq X^-$. To ensure that the decoder can reconstruct the same virtual-tree node or edge from the retained subsample $m$, we augment $U \cup V^-$ by a small anchor list $A \subseteq \supp(s)$ ($|A| \le 3$): for each defining tree cell $C \subseteq V$ needed to witness $v \in F_m$, $v \in \mathcal{B}^*(F_m)$, or $(p_{\mathrm{hi}}, p_{\mathrm{lo}}) \in E_{\mathrm{virt}}(F_m)$, we add one sample vertex from $C$ \emph{only} when $(U \cup V^-) \cap C = \emptyset$, forming $m := (U \cup (A \cap X^+),\, V^- \cup (A \cap X^-))$.
-
-Whenever a positive anchor $a \in (A \cap X^+) \setminus U$ is added for a cell $C$, $a$ is the \emph{unique} vertex of $\supp(m)$ belonging to $C$. Consequently, $m^+ \setminus U$ is always a subset of a short observable list of unique-cell positive vertices of $m$:
+The decoder must recover the same virtual node or edge from the retained sample. We add an anchor only in a defining cell that contains no positive or negative witness. It is then the sole retained vertex in that cell, with its original label. The possible positive anchors are therefore observable. For a retained sample $m$ define
 \begin{align*}
 M_{\mathrm{at}}(m, v) &:= \{ x \in m^+ : h(x) = v \text{ uniquely in } \supp(m) \},\\
 M_{\mathrm{br}}(m, v) &:= \{ x \in m^+ : \exists q \text{ child of } v,\; h(x) \in T_q \text{ uniquely in } \supp(m) \},\\
@@ -399,27 +323,28 @@ M_{\mathrm{sib}}(m, p_{\mathrm{hi}}, q_{\mathrm{hi}}) &:= \{ x \in m^+ : \exists
 and, for $q_{\mathrm{hi}} = \step_T(p_{\mathrm{hi}}, p_{\mathrm{lo}})$, $M_{\mathrm{edge}}(m, p_{\mathrm{hi}}, p_{\mathrm{lo}}) := M_{\mathrm{lo}} \cup M_{\mathrm{hi}}$, where $M_{\mathrm{lo}}$ is $M_{\mathrm{at}}(m, p_{\mathrm{lo}})$ if $p_{\mathrm{lo}} \in F_m$ (else $M_{\mathrm{br}}(m, p_{\mathrm{lo}})$) and $M_{\mathrm{hi}}$ is $M_{\mathrm{at}}(m, p_{\mathrm{hi}})$ if $p_{\mathrm{hi}} \in F_m$ (else $M_{\mathrm{sib}}(m, p_{\mathrm{hi}}, q_{\mathrm{hi}})$).
 
 \begin{lemma}[Anchor sizes and amortized linear sum bounds]\label{lem:anchor-sums}
-For every nonempty subsample $m$ in a binary rooted tree decomposition $\mathcal{D}$ with $p = |m^+|$:
+Fix a binary rooted tree decomposition. Items 1 and 2 hold for every nonempty $m$ with $p=|m^+|$.
 \begin{enumerate}
 \setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
 \item $|M_{\mathrm{at}}(m, v)| \le 1$, $|M_{\mathrm{br}}(m, v)| \le 2$, $|M_{\mathrm{sib}}(m, p_{\mathrm{hi}}, q_{\mathrm{hi}})| \le 1$, and $|M_{\mathrm{edge}}(m, p_{\mathrm{hi}}, p_{\mathrm{lo}})| \le 3$.
 \item $\sum_{v \in F_m} |M_{\mathrm{at}}(m, v)| \le p$, $\sum_{v \in \mathcal{B}^*(F_m)} |M_{\mathrm{br}}(m, v)| \le p$, and $\sum_{e \in E_{\mathrm{virt}}(F_m)} |M_{\mathrm{edge}}(m, e)| \le 3p$.
-\item For any $(p_{\mathrm{hi}}, p_{\mathrm{lo}}) \in E_{\mathrm{virt}}(F_s)$ and $U \subseteq X^+$, $V^- \subseteq X^-$, there exists $A \subseteq \supp(s)$ with $|A| \le 3$---and $|A| \le 2$ whenever $p_{\mathrm{lo}} \in F_s$ or $(U \cup V^-) \cap \{z : h(z) \in T_{p_{\mathrm{lo}}}\} \neq \emptyset$---such that $(p_{\mathrm{hi}}, p_{\mathrm{lo}}) \in E_{\mathrm{virt}}(F_m)$ and $m^+ \setminus U \subseteq M_{\mathrm{edge}}(m, p_{\mathrm{hi}}, p_{\mathrm{lo}})$.
+\item Let $s=(X^+,X^-)$ be nonempty and $U\subseteq X^+$, $V^-\subseteq X^-$. In each case below we can choose anchors $A\subseteq\supp(s)\setminus(U\cup V^-)$ and form
+\[
+ m=(U\cup(A\cap X^+),\, V^-\cup(A\cap X^-)).
+\]
+For a prescribed edge $e=(a,b)\in E_{\mathrm{virt}}(F_s)$, we can ensure $e\in E_{\mathrm{virt}}(F_m)$ and $m^+\setminus U\subseteq M_{\mathrm{edge}}(m,e)$ with $|A|\le3$. Two suffice if $b\in F_s$ or a witness in $U\cup V^-$ has home in $T_b$.
+
+For a prescribed node $v\in\mathcal V(F_s)$, we can preserve it and its root status if it is the root. A home stays a home with at most one anchor, and a pure branch stays a pure branch with at most two. In the respective cases $m^+\setminus U$ lies in $M_{\mathrm{at}}(m,v)$ or $M_{\mathrm{br}}(m,v)$.
 \end{enumerate}
 \end{lemma}
 
 \begin{proof}
 (1) Uniqueness in each cell caps $|M_{\mathrm{at}}| \le 1$; binary branching caps $|M_{\mathrm{br}}| \le 2$ and $|M_{\mathrm{sib}}| \le 1$, so $|M_{\mathrm{edge}}| \le 2 + 1 = 3$.
-(2) Each $x \in m^+$ has one home $h(x)$ and can belong to $M_{\mathrm{br}}(m, v)$ for at most \emph{one} pure branch $v \in \mathcal{B}^*(F_m)$ (if $v_1$ were a strict ancestor of $v_2$, the two active child subtrees of $v_2$ would put at least two vertices of $\supp(m)$ into $v_1$'s child subtree containing $h(x)$, violating uniqueness of $x$). Likewise, each $x \in m^+$ belongs to $M_{\mathrm{edge}}(m, e)$ for at most $3$ virtual edges $e = (e_1, e_2) \in E_{\mathrm{virt}}(F_m)$: if $x \in M_{\mathrm{br}}(m, v_0)$ for a unique $v_0 \in \mathcal{B}^*(F_m)$, then either $e_2 = h(x)$ ($\le 1$ edge), $e_2 = v_0$ ($\le 1$ edge), or $e_1 = v_0$ along the child of $v_0$ not containing $h(x)$ ($\le 1$ edge); otherwise $e_2 = h(x)$ ($\le 1$ edge) or $e_1 = h(x)$ ($\le 2$ edges by Lemma~\ref{lem:vtree}(3)). Double counting gives $\sum_{e} |M_{\mathrm{edge}}(m, e)| \le 3p$. In the first case $h(x)$ is a leaf of the virtual tree, since the active child subtree of $v_0$ containing $h(x)$ has only one retained vertex. This excludes further outgoing edges at $h(x)$.
-(3) Witnessing $p_{\mathrm{lo}} \in \mathcal{V}(F_m)$ needs $1$ cell when $p_{\mathrm{lo}} \in F_s$ and $2$ active child cells when $p_{\mathrm{lo}} \in \mathcal{B}^*(F_s)$; in the latter case, if $U \cup V^-$ already intersects $\{z : h(z) \in T_{p_{\mathrm{lo}}}\}$, one of those two child cells is already hit at zero anchor cost, leaving $\le 1$ anchor for $p_{\mathrm{lo}}$ plus $\le 1$ anchor for $p_{\mathrm{hi}}$ ($|A| \le 2$).
-
-More precisely, use the cell of vertices homed at the lower endpoint if it is a sample home. Otherwise use the two cells homed in its active child subtrees. For the upper endpoint use its home cell if available, and otherwise the sibling subtree off the path to the lower endpoint. This sibling is active because the upper endpoint is then a pure branch. These cells are disjoint. Add one representative with its original label from each cell still unrepresented. This preserves both endpoints and their home or pure-branch status. Deleting sample homes creates no new branches, so no virtual node can intervene. Each added positive is unique in its cell and is therefore listed in $M_{\mathrm{edge}}$. The same rule at a single virtual node preserves it using at most two anchors, with extras listed by $M_{\mathrm{at}}$ or $M_{\mathrm{br}}$. When this node is the virtual root it remains so, since every retained home still lies below or at it.
-
+(2) Each $x \in m^+$ has one home $h(x)$ and can belong to $M_{\mathrm{br}}(m, v)$ for at most \emph{one} pure branch $v \in \mathcal{B}^*(F_m)$ (if $v_1$ were a strict ancestor of $v_2$, the two active child subtrees of $v_2$ would put at least two vertices of $\supp(m)$ into $v_1$'s child subtree containing $h(x)$, violating uniqueness of $x$). Likewise, each $x \in m^+$ belongs to $M_{\mathrm{edge}}(m, e)$ for at most $3$ virtual edges $e = (e_1, e_2) \in E_{\mathrm{virt}}(F_m)$: if $x \in M_{\mathrm{br}}(m, v_*)$ for a unique $v_* \in \mathcal{B}^*(F_m)$, then either $e_2 = h(x)$ ($\le 1$ edge), $e_2 = v_*$ ($\le 1$ edge), or $e_1 = v_*$ along the child of $v_*$ not containing $h(x)$ ($\le 1$ edge); otherwise $e_2 = h(x)$ ($\le 1$ edge) or $e_1 = h(x)$ ($\le 2$ edges by Lemma~\ref{lem:vtree}(3)). Double counting gives $\sum_{e} |M_{\mathrm{edge}}(m, e)| \le 3p$. In the first case $h(x)$ is a leaf of the virtual tree, since the active child subtree of $v_*$ containing $h(x)$ has only one retained vertex. This excludes further outgoing edges at $h(x)$.
+(3) Use the home cell for a lower endpoint in $F_s$, and otherwise its two active child cells. For the upper endpoint use its home cell if available, and otherwise the active sibling subtree off the path to the lower endpoint. These cells are disjoint. Add one representative from each unhit cell. Both endpoints preserve their home or pure-branch status, and deletion of homes creates no new virtual nodes, so the edge survives. Positive extras are unique in their cells and hence occur in $M_{\mathrm{edge}}$. At most three cells need anchors. If the lower endpoint is a home, or a lower witness already hits one of its child cells, at most two remain. For a single virtual node use the home cell or the two active child cells as above. Each new positive is unique there and belongs to the indicated list. It also preserves a virtual root, since all retained homes stay below or at it.
 \end{proof}
 
-Lemma~\ref{lem:anchor-sums}(3) keeps $|m| \le 4t + 2$ on every interior bridge: splitting $s$ into vertices with $h(z) \notin T_{p_{\mathrm{lo}}}$ (handled by $\Gamma_{\mathrm{top}}$, $|U_1|, |V_1| \le t$) and $h(z) \in T_{p_{\mathrm{lo}}}$ (handled by $\Gamma_{\mathrm{bot}}$, $|U_2|, |V_2| \le t$), if $U_2 \cup V_2 \neq \emptyset$ then $|A| \le 2$ and $|m| \le 4t + 2$, whereas if $U_2 \cup V_2 = \emptyset$ then $|U| + |V^-| \le 2t$ and $|A| \le 3$, giving $|m| \le 2t + 3 \le 4t + 2$ for all $t \ge 1$.
-
-At $t = 1$, a single case could otherwise reach $7 > 4(1) + 2 = 6$ points: $\Gamma_{\mathrm{below}}(p_{\mathrm{hi}}, p_{\mathrm{lo}})$ when $|W_{p_{\mathrm{hi}}}| = t + 1 = 2$ and $|A| = 3$. We eliminate size-$2$ $\Gamma_{\mathrm{below}}$ cuts at $t = 1$ by shifting the ball center upward in $T$:
+A below cut has wall at most $t+1$ and three anchors, hence at most $2t+5\le4t+2$ points when $t\ge2$. At width one we use the following reduction to restrict its wall to one vertex.
 
 \begin{lemma}[Width-$1$ center-shift reduction]\label{lem:reduce-t1}
 Let $(p_{\mathrm{hi}},p_{\mathrm{lo}})$ be a virtual edge for $F_s$ with $q_{\mathrm{hi}}=\step_T(p_{\mathrm{hi}},p_{\mathrm{lo}})$ and
@@ -440,9 +365,9 @@ The parent of $b_c$ exists and its bag omits $c$ by minimality. Its intersection
 List finite binary words in order of length, with ties broken lexicographically. Write $\beta(k)$ for word number $k$, starting at zero. Thus $\beta(0)=\varepsilon$ and $|\beta(k)|\le b$ exactly when $k<2^{b+1}-1$, by summing $2^i$ from $i=0$ to $b$. A message contains one word whose length is known to the decoder.
 
 Given any retained subsample $m = (m^+, m^-)$ with $p = |m^+| \ge 1$, $q = |m^-|$, and $F = p + q$, set $W_{\mathrm{cb}} := 1$ if $t = 1$ and $W_{\mathrm{cb}} := t + 1$ if $t \ge 2$. From $\mathcal{D}$ and $m$ alone, the reconstructor forms a deterministic candidate list $\mathcal{L}(\mathcal{D}, m)$ concatenating six buckets:
-Fix all tie orders once for the graph and decomposition. In every single-cut bucket choose a subset of the stated anchor list of size at most the indicated cap, remove it from $m^+$ to form $U$, and require $1\le|U|\le W$ for the given wall bound $W$. Enumerate all tuples of one choice per fiber and identify a tuple with its image $O$. For the root use $M_{\mathrm{at}}$ at a home and $M_{\mathrm{br}}$ otherwise. An empty product has one choice.
+Fix all tie orders once for the graph and decomposition. In Buckets~1--5 remove a subset of the indicated anchor list from $m^+$ to obtain $U$, respecting the stated cap. Require $1\le |U|\le W$ with the stated wall bound (use $2t$ for a bridge). Choose one vertex per fiber, identifying each tuple with its image. Apply this rule separately to the two groups on a bridge, allowing an empty group with one empty tuple. For the root use $M_{\mathrm{at}}$ at a home and $M_{\mathrm{br}}$ otherwise. Write $\mathbf1_P$ for the indicator of $P$.
 
-\begin{enumerate}
+\begin{itemize}
 \setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
 \item \emph{Bucket~0 ($F \le 3$):} direct center candidates $c \in W_v$ for $v \in \mathcal{V}(F_m)$, evaluated as $B_G(c, r_{\min})$ where $r_{\min} = \max_{x \in m^+} \dist_G(c, x)$ (or $\emptyset$ if unreachable).
 \item \emph{Bucket~1 ($p, q \le t + 2$):} single-cut tuples $(\Gamma, U, O)$ over $v \in F_m$ for $\Gamma = \Gamma_{\mathrm{above}}(v)$ and $\Gamma = \Gamma_{\mathrm{child}}(v, q')$ ($\pi(q') = v$), taking $m^+ \setminus U \subseteq M_{\mathrm{at}}(m, v)$ of size $\le j_1 := \min(1 - (q - (t+1))_+,\, p - 1)$ with $|U| \le t + 1$, and $O \in \prod_{y \in U} H(\Gamma, U, y)$.
@@ -453,7 +378,7 @@ Fix all tie orders once for the graph and decomposition. In every single-cut buc
 j_4 \;:=\; \min\Bigl(\max\bigl(2 - (q - 2t)_+,\; \mathbf{1}_{p, q \le t + 3}\,(3 - (q - t)_+)\bigr),\; p - 1\Bigr),
 \]
 with $|U| \le 2t$, partitioning $U$ into $U_{\mathrm{top}} = \{x \in U : h(x) \notin T_{p_{\mathrm{lo}}}\}$ and $U_{\mathrm{bot}} = U \setminus U_{\mathrm{top}}$, and choosing $O_1 \in \prod_{y \in U_{\mathrm{top}}} H(\Gamma_{\mathrm{top}}, U_{\mathrm{top}}, y)$ and $O_2 \in \prod_{y \in U_{\mathrm{bot}}} H(\Gamma_{\mathrm{bot}}, U_{\mathrm{bot}}, y)$.
-\end{enumerate}
+\end{itemize}
 Here $(z)_+ := \max(z, 0)$. Each single-cut (or bridge) candidate evaluates to a canonically chosen ball $B_G(c', r')$ with $c' \in L(\Gamma)$ (or $c' \in L(\Gamma_{\mathrm{brg}}) \subseteq L(\Gamma_{\mathrm{top}}) \cap L(\Gamma_{\mathrm{bot}})$) containing $\core(\Gamma, O, U)$ (or $\core(\Gamma_{\mathrm{top}}, O_1, U_{\mathrm{top}}) \cup \core(\Gamma_{\mathrm{bot}}, O_2, U_{\mathrm{bot}})$) and disjoint from $m^-$, defaulting to $B_G(v_0, -1) = \emptyset \in \Balls(G)$ if no such ball exists.
 For these choices it suffices to try center--radius pairs with integer radius from $-1$ to $n-1$, since larger radii give the entire center component. Decode an out-of-range index or a message with no positive vertex as the empty ball. Extend the encoder to unrealizable inputs by the empty message.
 
@@ -486,9 +411,9 @@ For wall bound $W$, positive count $p$, anchor cap $j_{\max}$, and product ceili
 0 & \text{otherwise,}
 \end{cases}
 \]
-$c_0 := \tau(\dots, 0)$, and $\sigma := \sum_{k=1}^3 \tau(\dots, k)$. Because $\binom{m}{k} \le m$ for every $m \in \{0, 1, 2, 3\}$ and every $k \in \{1, 2, 3\}$, summing $\min(M_W, 2^{W - |U|})$ over all valid anchor subsets of a candidate list $M$ ($|M| \le 3$) is at most $c_0 + \sigma |M|$. Summing this linear bound across Buckets~0--5 via Lemmas~\ref{lem:dual-product}, \ref{lem:vtree}(2), and~\ref{lem:anchor-sums}(2) (noting on Bucket~5 that $2^{|U_{\mathrm{top}}|} C_1 \le 2^t$ and $2^{|U_{\mathrm{bot}}|} C_2 \le 2^t$ multiply to $2^{|U|} C_1 C_2 \le 2^{2t}$) bounds $|\mathcal{L}(\mathcal{D}, m)| \le \Phi(t, p, q)$ for an explicit arithmetic function $\Phi(t, p, q)$ of $(t, p, q)$.
+$c_0=\tau(\dots,0)$ and $\sigma=\sum_{k=1}^3\tau(\dots,k)$. For an anchor list $M$ of size $a\le3$ there are $\binom ak\le a$ ways to remove $k\in\{1,2,3\}$ positives. Each leaves $p-k$ fibers. Lemma~\ref{lem:dual-product} therefore bounds the count by $c_0+a\sigma$. For bridges let $C_1,C_2$ be the products of fiber sizes on the top and bottom walls, respectively. Multiplying the two applications of the lemma gives $C_1C_2\le g(t)^2$ and $2^{|U|}C_1C_2\le2^{2t}$. Thus the same count applies with $W=2t$. Summing over locations using Lemmas~\ref{lem:vtree} and~\ref{lem:anchor-sums} yields $|\mathcal L(\mathcal D,m)|\le\Phi(t,p,q)$.
 
-More explicitly, put $E=2F-2$ and let $(c_i,s_i)$ be $(c_0,\sigma)$ evaluated at anchor cap $j_i$ and parameters
+More explicitly, put $H_0=2F-2$ and let $(c_i,s_i)$ be $(c_0,\sigma)$ evaluated at anchor cap $j_i$ and parameters
 \[
  (W_i,M_i)=(t+1,g(t+1)),\ (t+1,g(t+1)),\
  (W_{\mathrm{cb}},g(W_{\mathrm{cb}})),\ (2t,g(t)^2)
@@ -496,7 +421,7 @@ More explicitly, put $E=2F-2$ and let $(c_i,s_i)$ be $(c_0,\sigma)$ evaluated at
 in order for $i=1,2,3,4$. Write $I_0,\ldots,I_4$ for the indicators of the five size conditions above, grouping Buckets~2 and~3. Then
 \begin{align*}
 \Phi(t,p,q)={}& I_0(2F-1)(t+1)+3I_1(Fc_1+ps_1)\\
- &+ I_2(Fc_2+(p+2)s_2)+I_3(Ec_3+3ps_3)+I_4(Ec_4+3ps_4).
+ &+ I_2(Fc_2+(p+2)s_2)+I_3(H_0c_3+3ps_3)+I_4(H_0c_4+3ps_4).
 \end{align*}
 The extra two in the third summand allow for the root's anchor list. All terms for an inactive group are taken to be zero.
 
@@ -511,7 +436,7 @@ For all integers $t \ge 1$, $p \ge 1$, and $q \ge 0$ with $p + q \le 4t + 2$:
 \end{lemma}
 
 \begin{proof}
-(1) Bounding $c_0 \le \mathbf{1}_{p \le W} M_W$ and $\sigma \le k_{\max} M_W$ (where $j_{\max} \le k_{\max} \le 3$) over each bucket's $(p, q)$ domain yields at most $5(t + 1)$ states in Bucket~0, $(9t + 18)g(t + 1)$ in Bucket~1, $(4t + 16)g(t + 1)$ in Buckets~2--3, $(13t + 50)g(t + 1)$ in Bucket~4, and $(26t + 20)g(t)^2$ in Bucket~5, whose sum is $N_{\max}(t)$. For the last coefficient $E\le8t+2$. If $j_4\le2$, the slope contributes at most $6p\le12t+12$ in units of $g(t)^2$. If $j_4=3$ then $p\le\min(2t+2,t+3)$ and $q\le t$. For $t\ge1$, $9p\le18t+18$ suffices in this case.
+(1) Bounding $c_0 \le \mathbf{1}_{p \le W} M_W$ and $\sigma \le k_{\max} M_W$ (where $j_{\max} \le k_{\max} \le 3$) over each bucket's $(p, q)$ domain yields at most $5(t + 1)$ states in Bucket~0, $(9t + 18)g(t + 1)$ in Bucket~1, $(4t + 16)g(t + 1)$ in Buckets~2--3, $(13t + 50)g(t + 1)$ in Bucket~4, and $(26t + 20)g(t)^2$ in Bucket~5, whose sum is $N_{\max}(t)$. For the last coefficient $H_0\le8t+2$. If $j_4\le2$, the slope contributes at most $6p\le12t+12$ in units of $g(t)^2$. If $j_4=3$ then $p\le\min(2t+2,t+3)$ and $q\le t$. For $t\ge1$, $9p\le18t+18$ suffices in this case.
 
 (2) Direct finite evaluation over $1 \le p \le 4t + 2$, $0 \le q \le 4t + 2 - p$ verifies $\Phi(t, p, q) \le 2^{2t+4} - 1$ for $t \in \{1, 2, 3\}$ (respective maxima $61,232,580$). For $t \in \{4, 5, 6\}$, $N_{\max}(t)$ equals $3{,}137 \le 4{,}095$, $7{,}356 \le 16{,}383$, and $17{,}171 \le 65{,}535$. For $t = m + 7 \ge 7$,~\eqref{eq:g-rec} gives $g(t + 1) = 3\,g(m + 5)$ and $g(t)^2 = 9\,g(m + 4)^2$, while $26(m + 7) + 20 \le 2(26(m + 4) + 20)$ yields $N_{\max}(m + 7) \le 18\,N_{\max}(m + 4) \le 64(2^{2(m+4)+4} - 1) + 63 = 2^{2(m+7)+4} - 1$ by strong induction.
 
@@ -526,51 +451,50 @@ Let $D=2^{4t+2}$. We bound the five summands of $2^F\Phi$ in order. The first co
 \]
 These are at most $3D,2D,4tD$, respectively. Each comparison holds at $t=3$ and persists since increasing $t$ by one multiplies the exponential ratio in our favor by four, while each linear coefficient grows by less than a factor of two.
 
-For the last summand, if $q=2t+2$ then $j_4=0$ and the contribution is at most $ED$. If $q=2t+1$, then $j_4\le1$ and it is at most $(E/2+3p)D$. In the remaining case $q\le2t$, terms with $k=0,1,2$ contribute at most $(E+6p+12p)2^{4t}$. A term with $k=3$ requires $p\le t+3$ and $q\le t$, so $q+2t+3\le4t$ and it adds at most $3p\,2^{4t}$. Since $E\le8t+2$ and $\max(18(2t+2),21(t+3))\le36t+36$ for $t\ge3$, all three cases give at most $(11t+10)D$. Adding the five bounds proves (3).
+For the last summand, if $q=2t+2$ then $j_4=0$ and the contribution is at most $H_0D$. If $q=2t+1$, then $j_4\le1$ and it is at most $(H_0/2+3p)D$. In the remaining case $q\le2t$, terms with $k=0,1,2$ contribute at most $(H_0+6p+12p)2^{4t}$. A term with $k=3$ requires $p\le t+3$ and $q\le t$, so $q+2t+3\le4t$ and it adds at most $3p\,2^{4t}$. Since $H_0\le8t+2$ and $\max(18(2t+2),21(t+3))\le36t+36$ for $t\ge3$, all three cases give at most $(11t+10)D$. Adding the five bounds proves (3).
 \end{proof}
 
-\begin{proof}[Proof of Theorems~\ref{thm:main-separate}, \ref{thm:main-combined}, and \ref{thm:main-treedepth}]
-When $t = 0$, all bags have size $\le 1$, so $E = \emptyset$ and every nonempty ball is a singleton $\{c\}$. Retaining $(\{x_0\}, \emptyset)$ with $\omega = \varepsilon$ when $X^+ \neq \emptyset$ (reconstructing $B_G(x_0, 0)$) and $((\emptyset, \emptyset), \varepsilon)$ when $X^+ = \emptyset$ (reconstructing $\emptyset$) achieves $(k, b) = (1, 0)$. Conversely, on the $1$-vertex graph $G_1$ ($\tw(G_1) = 0$), any size-$0$ compressor maps both realizable samples $(\{v_0\}, \emptyset)$ and $(\emptyset, \{v_0\})$ to $((\emptyset, \emptyset), \varepsilon)$, whose single decoded set cannot realize both, proving Theorem~\ref{thm:main-separate}(1).
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+At width zero the graph has no edges. Encode a realizable sample by its sole positive if present, with no bits. Decode a single positive as its singleton and every other message as the empty ball. Use the empty message on unrealizable inputs. A vertex can receive either label, so a constant decoder cannot work.
 
-Now assume $t \ge 1$ and fix a binary width-$t$ tree decomposition $\mathcal{D}$ of $G$ (Lemma~\ref{lem:bintd}). On any $s \in \RealSamples(G)$ with $X^+ = \emptyset$, set $\kappa(s) := ((\emptyset, \emptyset), \varepsilon)$, decoding to $B_G(v_0, -1) = \emptyset$. When $X^+ \neq \emptyset$, Lemma~\ref{lem:complete} yields $m \sqsubseteq s$ with $|m| = p + q \le 4t + 2$, $p \ge 1$, and a candidate in $\mathcal{L}(\mathcal{D}, m)$ whose decoded ball realizes $s$. Let $\mathrm{idx} < |\mathcal{L}(\mathcal{D}, m)| \le \Phi(t, p, q)$ be the first such index and set $\kappa(s) := (m, \beta(\mathrm{idx}))$; injectivity of $\beta$ ensures exact decoding, while every message outputs a ball in $\Balls(G)$.
-\begin{itemize}
-\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
-\item By Lemma~\ref{lem:phi-bounds}(1), $\mathrm{idx} < N_{\max}(t) \le 2^{\lfloor \log_2 N_{\max}(t) \rfloor + 1} - 1$, so $|\beta(\mathrm{idx})| \le \lfloor \log_2 N_{\max}(t) \rfloor$, establishing Theorem~\ref{thm:main-separate}(2).
-\item By Lemma~\ref{lem:phi-bounds}(2), $\mathrm{idx} < 2^{2t+4} - 1$, so $|\beta(\mathrm{idx})| \le 2t + 3$ and $k + b = (4t + 2) + (2t + 3) = 6t + 5 \le 6(t + 1)$, establishing Theorem~\ref{thm:main-separate}(3).
-\item By Lemma~\ref{lem:phi-bounds}(3), writing $F = p + q \le 4t + 2$ and $L := \lfloor \log_2(15t + 16) \rfloor$ (so $15t + 17 \le 2^{L + 1}$),
+For $t\ge1$ fix a binary decomposition of width at most $t$. Inputs with no positives use the empty message, decoded as the empty ball. For other realizable inputs Lemma~\ref{lem:complete} gives $m\sqsubseteq s$ with $F=|m|\le4t+2$, $p\ge1$ and a consistent entry of $\mathcal L(\mathcal D,m)$. Choose such a pair in fixed order and encode the entry's index $i$ by $\beta(i)$.
+
+Lemma~\ref{lem:phi-bounds}(1)--(2) gives $i<N_{\max}(t)$ and $i<2^{2t+4}-1$. The word-length rule thus bounds $|\beta(i)|$ by both $\lfloor\log_2 N_{\max}(t)\rfloor$ and $2t+3$, proving the fixed caps. For the combined bound put $L=\lfloor\log_2(15t+16)\rfloor$, so $15t+17\le2^{L+1}$. By part (3),
+
 \[
-2^F(\mathrm{idx} + 2) \;\le\; 2^F \Phi(t, p, q) + 2^F \;\le\; (15t + 17)2^{4t + 2} \;\le\; 2^{4t + 2 + L + 1} \;=\; 2^F \cdot 2^{(4t + 2 + L - F) + 1}.
+2^F(i+2)\le2^F\Phi(t,p,q)+2^F
+ \le(15t+17)2^{4t+2}\le2^{4t+2+L+1}.
 \]
-Dividing by $2^F$ gives $\mathrm{idx} < 2^{(4t + 2 + L - F) + 1} - 1$, hence $|\beta(\mathrm{idx})| \le 4t + 2 + L - F$ and $F + |\beta(\mathrm{idx})| \le 4t + 2 + \lfloor \log_2(15t + 16) \rfloor$, proving Theorem~\ref{thm:main-combined}(1). Because $15t + 16 < 2^{t + 4}$ for all $t \ge 1$, $L \le t + 3$ and $4t + 2 + L \le 5(t + 1)$, proving Theorem~\ref{thm:main-combined}(2).
-\end{itemize}
-Finally, Proposition~\ref{prop:td-to-tw} ($\tw(G) \le t - 1$) combined with Theorem~\ref{thm:main-separate}(3) ($6(t - 1) + 5 = 6t - 1$) and Theorem~\ref{thm:main-combined}(2) ($5((t - 1) + 1) = 5t$) yields Theorem~\ref{thm:main-treedepth}.
+Therefore $i<2^{(4t+2+L-F)+1}-1$ and $F+|\beta(i)|\le4t+2+L$. Finally $15t+16<2^{t+4}$ for $t\ge1$, starting at $31<32$ and persisting as the linear expression grows by less than a factor of two. Thus $L\le t+3$ and the sum is at most $5(t+1)$.
 \end{proof}
 
 \section{Lower bounds and an exact family}\label{sec:barriers}
 
 \subsection{VC dimension}
 
-A set $A$ is shattered if every subset of $A$ occurs as $A\cap B$ for some ball $B$. The upper bound follows from the excluded-minor theorem of Bousquet and Thomass\'e~\cite[Theorem~4]{BT}. We give a direct argument using bags and show that its maximum possible size over graphs of treewidth at most $t$ is $t+1$.
+A set $A$ is shattered if every subset of $A$ occurs as $A\cap B$ for some ball $B$. The upper bound follows from the excluded-minor theorem of Bousquet and Thomass\'e~\cite[Theorem~4]{BT}. We give a direct argument using bags and show that its maximum possible size over graphs of treewidth at most $t$ is $t+1$. The fixed-radius planar precursor is due to Chepoi, Estellon and Vax\`es~\cite{CEV}. For dual VC dimension see~\cite{Bea}, for directed balls~\cite{Le}, and for the related packing and covering problem~\cite{Pack}.
 
 For the upper bound, assume $|A|\ge2$. All sites in $A$ belong to a single component since one ball covers them. Assign each vertex of this component to its nearest site, breaking ties by a fixed order of the sites. Each cell is connected. Indeed, on a shortest path to the assigned site, a competing site that wins anywhere along the path would also win at the starting vertex, by the triangle inequality and the fixed tie rule.
 
-For any two sites, take a ball meeting $A$ in exactly those two. Follow shortest paths from its center to the two sites. At each vertex $v$ on a path, the site assigned to $v$ is no farther than the endpoint. Hence the assigned site also belongs to the ball. The union of the paths is connected and meets both cells, so an edge joins the two cells. The subtrees of decomposition nodes meeting each cell are therefore pairwise intersecting. Each is a subtree by connectedness of the cell and the bag axioms. They share a node: among their highest nodes take a deepest one, which lies in every other subtree by following the path to a common intersection with its subtree. The corresponding bag contains at least one vertex per cell, proving $|A|\le t+1$.
+For any two sites, take a ball meeting $A$ in exactly those two. Follow shortest paths from its center $c$ to the two sites. At each vertex $v$ on a path, the site assigned to $v$ is no farther than the endpoint. Indeed, its distance from the center is at most $\dist_G(c,v)$ plus the remaining path length, hence at most the radius. The union of the paths is connected and meets both cells, so an edge joins the two cells. The subtrees of decomposition nodes meeting each cell are therefore pairwise intersecting. Each is a subtree by connectedness of the cell and the bag axioms. They share a node: among their highest nodes take a deepest one, which lies in every other subtree by following the path to a common intersection with its subtree. The corresponding bag contains at least one vertex per cell, proving $|A|\le t+1$.
 
 For equality we modify the incidence construction in~\cite[p.~3]{BHMR26}. Take a clique $A$ of size $t+1$. For each proper subset $S\subsetneq A$ add a new vertex $v_S$ with neighborhood precisely $S$. The central bag $A$ and leaf bags $S\cup\{v_S\}$ form a width-$t$ decomposition. Radius-one balls at the added vertices trace all proper subsets, and a radius-one ball at a clique vertex traces $A$.
 
 \subsection{The point lower bound for a prescribed bit cap}
 
+We adapt the trace count of Floyd and Warmuth~\cite[Theorem~13]{FW95} to finite graphs with a fixed allowance of bits. For the communication viewpoint of charging one unit per point or bit see~\cite{Comm}. The Sauer--Shelah bound~\cite{Sauer,Shelah} gives $O_t(N^{t+1})$ traces on $N$ sites by the preceding VC bound. We attain this exponent by varying the radius. Fixed-radius neighborhoods and truncated distance profiles are studied in~\cite{JR,Profiles}.
+
 Fix $t\ge1$ and a bit cap $b$. We construct, for arbitrarily large $M$, a graph with $(t+1)M$ designated vertices on which balls induce at least $M^{t+1}$ traces. The graph may depend on $b$. Start with a path whose vertices have consecutive integer coordinates from $-2M$ to $2M$. Mark the vertices at $\pm 2i$ for $1\le i\le M$. Add $t-1$ apices, each with a private path of length $M$, marking the vertices at distances $1,\ldots,M$ from its apex.
 
 For every tuple $(L,R,u_1,\ldots,u_{t-1})\in\{1,\ldots,M\}^{t+1}$ add a center $c$. Join it to coordinate $R-L$ by a path of length $4M$ and to apex $j$ by a path of length $4M+L+R-u_j$. Use fresh internal vertices for every path. Deleting the apices leaves a forest. Bags consisting of a forest vertex and its parent (a singleton at each root), connected in the forest pattern with root bags joined into a tree, have width at most one. Adding all apices to every bag gives width at most $t$.
 
-Take radius $4M+L+R$ at $c$. No path of this length can traverse two complete center legs, since each leg has length greater than $3M$. Thus the reachable interval on the base path is exactly $[-2L,2R]$, and the private path at apex $j$ contributes precisely its first $u_j$ marked vertices. The trace recovers the tuple.
+Take radius $4M+L+R$ at $c$. No path of this length can traverse two complete center legs, since each leg has length greater than $3M$. To reach a marked vertex a shortest path must finish one leg and then stay in the forest of base and private paths. The remaining distance on the base is $L+R$ from $R-L$, and at apex $j$ it is $u_j$. Thus the reachable interval on the base path is exactly $[-2L,2R]$, and the private path at apex $j$ contributes precisely its first $u_j$ marked vertices. The trace recovers the tuple.
 
 On $N=(t+1)M$ marked vertices, labeling every marked vertex leaves at most
 \[
   (2^{b+1}-1)\sum_{i=0}^t 2^i\binom Ni = O_{t,b}(M^t)
 \]
-different messages with at most $t$ points. Each message decodes to just one trace, even if the decoded set is arbitrary. For large enough $M$ this contradicts the trace count. At $t=0$, sufficiently many isolated vertices give more singleton traces than the available bitstrings with zero retained points. Taking $b=t$ proves the total-budget lower bound.
+different messages with at most $t$ points. Each message decodes to just one trace, even if the decoded set is arbitrary. For large enough $M$ this contradicts the trace count. At $t=0$, sufficiently many isolated vertices give more singleton traces than the available bitstrings with zero retained points. Taking $b=t$ rules out any fixed total at most $t$, since then both caps are at most $t$.
 
 \subsection{Exact compression on complete multipartite graphs}
 
@@ -589,7 +513,7 @@ This distinction between budget conventions is necessary. On $K_{2,2}$ the combi
 For every finite nonempty graph of treewidth at most $t\ge0$ the balls admit a proper scheme with fixed caps satisfying $k+b\le\lfloor16(t+1)/3\rfloor$. Consequently for treedepth at most $d\ge1$ the sum is at most $\lfloor16d/3\rfloor$.
 \end{corollary}
 \begin{proof}
-We first give a variant of the list construction for $1\le t\le16$. It saves one point. The direct-center case stays as before. In every other case form a list of wall vertices, listing the top wall before the bottom wall on a bridge and treating common vertices as separate entries. At least one entry exists because the positive sample is nonempty. Let $w$ be the first entry in a fixed order. Omit its nearest-negative requirement and keep all the other requirements, even if another entry selects the same negative. Among feasible center--radius pairs the decoder now minimizes
+We first give a variant of the list construction for $1\le t\le16$. It saves one point. The direct-center case stays as before. In every other case form a list of wall vertices, listing the top wall before the bottom wall on a bridge and treating common vertices as separate entries. Discard candidates with no entry. They cannot certify a nonempty positive sample. Order vertices within each wall by the fixed vertex order. Let $w$ be the first entry, necessarily from the top wall if it is nonempty on a bridge. Omit its nearest-negative requirement and keep all the other requirements, even if another entry selects the same negative. Among feasible center--radius pairs the decoder now minimizes
 \[
  r'-\dist_G(c',w),
 \]
@@ -599,7 +523,7 @@ with value $-\infty$ for an unreachable $w$. Feasibility still means that the ce
 \]
 contradicting the original labeling. For every other entry the nearest-negative argument applies unchanged.
 
-In a single cut there are now at most $W-1$ negative witnesses. Accordingly replace $q$ by $q+1$ in the size tests and anchor caps of Buckets~1--4 only, leaving the actual $F=p+q$, $E$ and the test on $F$ unchanged. On a bridge with a retained lower witness we have at most $2t-1$ negatives before adding at most two anchors. With no retained lower witness all positive witnesses are on top, so the top wall is nonempty and supplies at most $t-1$ negative witnesses. At most three anchors are needed. Thus use $p\le2t+2$, $q\le2t+1$ and
+In a single cut there are now at most $W-1$ negative witnesses. Accordingly replace $q$ by $q+1$ in the size tests and anchor caps of Buckets~1--4 only, leaving the actual $F=p+q$, $H_0$ and the test on $F$ unchanged. On a bridge with a retained lower witness we have at most $2t-1$ negatives before adding at most two anchors. With no retained lower witness all positive witnesses are on top, so the top wall is nonempty and supplies at most $t-1$ negative witnesses. At most three anchors are needed. Thus use $p\le2t+2$, $q\le2t+1$ and
 \[
  j_4'=\min\{p-1,\max(2-(q-(2t-1))_+,
  \mathbf{1}_{p,q\le t+3}(3-(q-t)_+))\}.
@@ -608,7 +532,12 @@ The second term uses the weaker allowance of $t$ top negatives. These cases give
 
 For the finite count, given $h=p-k\in[1,W]$ write $W=dh+e$, $0\le e<h$. The product of $h$ nonnegative integers of sum at most $W$ is at most $d^{h-e}(d+1)^e$. Indeed, a positive maximizing tuple uses the full sum, and moving one unit from a larger factor to a smaller one increases the product whenever they differ by at least two. Use this bound in place of $2^{W-h}$ in $\tau$, keeping the minimum with $M_W$. In the bridge case concatenate the two lists of factors. Also replace $\sigma$ by $\tau(1)+\tau(2)+\tau(3)/3$, suppressing the common arguments, since $\binom m3\le m/3$ for $0\le m\le3$.
 
-Write $\Phi'$ for the resulting five-term sum. For each $t$ below, start with zero and take the maximum with $\Phi'(t,p,q)$ for $p=1,\ldots,4t+1$ and $q=0,\ldots,4t+1-p$. Table~\ref{tab:finite} gives the maxima $M$ and the caps $b=\lfloor\log_2 M\rfloor$. All divisions by three are exact after multiplication by $3p$.
+Use primes for these modified indicators and coefficients. In particular $I'_4$ tests $p\le2t+2$ and $q\le2t+1$. The refined sum is
+\begin{align*}
+\Phi'(t,p,q)={}&I_0(2F-1)(t+1)+3I'_1(Fc'_1+ps'_1)+I'_2(Fc'_2+(p+2)s'_2)\\
+&+I'_3(H_0c'_3+3ps'_3)+I'_4(H_0c'_4+3ps'_4).
+\end{align*}
+Only the last two groups can use three anchors, so $3p$ cancels the denominator. Table~\ref{tab:finite} gives $M=\max\{\Phi'(t,p,q):p\ge1,q\ge0,p+q\le4t+1\}$ and $b=\lfloor\log_2 M\rfloor$.
 \begin{table}[htbp]
 \centering
 \caption{Maximum of the refined list bound and the resulting bit cap for a fixed point cap of $4t+1$.}\label{tab:finite}
@@ -631,13 +560,13 @@ For larger widths let $A(t)=4t+2+\lfloor\log_2 N_{\max}(t)\rfloor$. The three ba
 \[
  A(17)=96,\qquad A(18)=101,\qquad A(19)=106.
 \]
- For $t\ge17$, increasing $t$ by three multiplies $g(t+1)$ by three and $g(t)^2$ by nine. Comparing the three terms in~\eqref{eq:Nmax} separately gives $N_{\max}(t+3)\le12N_{\max}(t)$, using $9(26t+98)\le12(26t+20)$ for the last term. Hence $A(t+3)\le A(t)+16$. Induction in each residue class and Theorem~\ref{thm:main-separate}(2) give the result. Apply Proposition~\ref{prop:td-to-tw} for treedepth.
+ For $t\ge17$, increasing $t$ by three multiplies $g(t+1)$ by three and $g(t)^2$ by nine. Comparing the three terms in~\eqref{eq:Nmax} separately gives $N_{\max}(t+3)\le12N_{\max}(t)$, using $9(26t+98)\le12(26t+20)$ for the last term. Hence $A(t+3)\le A(t)+16$. Induction in each residue class and Theorem~\ref{thm:main} give the result. Apply Proposition~\ref{prop:td-to-tw} for treedepth.
 \end{proof}
 
 \paragraph{Exactness for forests.}
 The worst-case sum of fixed caps is one at width zero and two at width one. For the latter, graphs of width at most one are forests. Indeed, remove redundant leaf bags contained in their neighbors. In any remaining leaf bag a vertex absent from its neighbor has degree at most one, and the same degree bound holds for a one-bag decomposition. This reasoning applies to all induced subgraphs, ruling out a cycle.
 
-For completeness we give a two-point scheme, using the tree midpoint idea of~\cite{ChalopinEtAl23}. Send nothing for no positives and a single positive for its singleton. Otherwise all positives lie in one component. Take a diametral positive pair $u<v$, with ties broken in a fixed order. Write $D=\dist_G(u,v)$. A positive whose projection onto the path $uv$ has distance $i$ from $u$ is at distance at most $\min(i,D-i)$ from that path, by maximality of $D$.
+Chalopin et al.~\cite[Proposition~3]{ChalopinEtAl23} already give a proper two-point labeled scheme for trees. We spell out its extension to forests, with the mixed pair identifying the correct midpoint. Send nothing for no positives and a single positive for its singleton. Otherwise all positives lie in one component. Take a diametral positive pair $u<v$, with ties broken in a fixed order. Write $D=\dist_G(u,v)$. A positive whose projection onto the path $uv$ has distance $i$ from $u$ is at distance at most $\min(i,D-i)$ from that path, by maximality of $D$.
 
 If $D=2m$, send both positives and decode the ball of radius $m$ at the midpoint. The projection bound shows that it covers the positives. Every realizing ball contains it, since the farther endpoint is at distance $m$ plus the distance from its center to the midpoint. If $D=2m+1$, write $a,b$ for the two central vertices in order from $u$. Both balls of radius $m+1$ centered at $a,b$ contain the positives by the same projection bound. Every realizing ball contains at least one of these balls. For a center on the $a$ side of the edge $ab$, covering $v$ forces it to contain the ball at $a$, and symmetrically for the other side.
 
@@ -647,51 +576,12 @@ Decode the positive pair as the ball at $a$ in the odd case. Send it whenever th
 For larger widths the gap between $t+1$ and our upper bounds remains. Does $5(t+1)$ always suffice for fixed caps?
 
 \paragraph{Formal verification.}
-The accompanying Lean~4 project~\cite{dMU21} checks the fixed-cap theorem, the combined bounds, the extremal results and the multipartite fixed-cap result. The formal proof of Corollary~\ref{cor:uniform} uses a different finite-width argument, with a $4t-1$ point construction for widths $2$ through $16$. The numerical table above concerns the $4t+1$ point construction in this paper. A separate arithmetic checker reproduces it. The trace construction also uses different path lengths in Lean. The formal results establish existence, with no running-time guarantee. Source files and replay instructions are at \url{https://github.com/LJT-TCS/linear-proper-graph-ball-compression}.
+We formalized the main bounds in Lean~4~\cite{dMU21}. The formal proofs use separator descent for the VC upper bound, different path lengths for the trace lower bound and $4t-1$ points for $2\le t\le16$ in the uniform bound. The $4t+1$ variant, the combined example on $K_{2,2}$ and the sharpened treedepth corollary are paper arguments. The arithmetic checker reproduces Table~\ref{tab:finite} and the small cases of Section~\ref{sec:scheme}. The results give no running-time guarantee. Sources and replay instructions are at \url{https://github.com/LJT-TCS/linear-proper-graph-ball-compression}.
 
 
-\begin{thebibliography}{99}
-\bibitem{BHMR26}
-Romain Bourneuf, J\k{e}drzej Hodor, Piotr Micek, and Cl\'ement Rambaud.
-\newblock Sample compression schemes for balls in structurally sparse graphs.
-\newblock Preprint, \texttt{arXiv:2604.02949v1}, April 2026.
-\newblock \url{https://arxiv.org/html/2604.02949v1}.
-
-
-\bibitem{ChalopinEtAl23}
-J\'er\'emie Chalopin, Victor Chepoi, Fionn Mc~Inerney, S\'ebastien Ratel, and Yann Vax\`es.
-\newblock Sample compression schemes for balls in graphs.
-\newblock \emph{SIAM Journal on Discrete Mathematics}, 37(4):2585--2616, 2023.
-\newblock DOI: \href{https://doi.org/10.1137/22M1527817}{10.1137/22M1527817}.
-
-
-\bibitem{dMU21}
-Leonardo de~Moura and Sebastian Ullrich.
-\newblock The {Lean~4} theorem prover and programming language.
-\newblock In \emph{Automated Deduction -- CADE 28}, volume 12699 of \emph{Lecture Notes in Computer Science}, pages 625--635. Springer, 2021.
-\newblock \url{https://lean-lang.org/papers/lean4.pdf}.
-
-
-\bibitem{FW95}
-Sally Floyd and Manfred~K. Warmuth.
-\newblock Sample compression, learnability, and the {Vapnik--Chervonenkis} dimension.
-\newblock \emph{Machine Learning}, 21(3):269--304, 1995.
-\newblock DOI: \href{https://doi.org/10.1007/BF00993593}{10.1007/BF00993593}.
-
-
-\bibitem{BT}
-Nicolas Bousquet and St\'ephan Thomass\'e.
-\newblock VC-dimension and Erd\H{o}s--P\'osa property.
-\newblock Preprint, 2014. \url{https://arxiv.org/abs/1412.1793v1}.
-
-\bibitem{LW86}
-Nick Littlestone and Manfred~K. Warmuth.
-\newblock Relating data compression and learnability.
-\newblock University of California, Santa Cruz, 1986.
-\newblock \url{https://mwarmuth.bitbucket.io/pubs/T1.pdf}.
-
-\end{thebibliography}
+\bibliographystyle{abbrv}
+\bibliography{references}
 
 \paragraph{Assistance disclosure.}
-AI tools assisted in developing the separator encoding and the strategy for bounding message lengths (category 2). Technical assistance included Lean formalization, the fixed-cap recurrence, the finite-width argument and the multipartite construction (category 3). The tools also assisted with manuscript refinement, proof and citation review, and preparation of verification materials (categories 4--6).
+AI tools (including Codex and Gemini) assisted in developing the separator encoding and the strategy for bounding message lengths (category 2). Technical assistance included Lean formalization, the fixed-cap recurrence, the finite-width argument and the multipartite construction (category 3). The tools also assisted with manuscript refinement, proof and citation review, and preparation of verification materials (categories 4--6).
 \end{document}

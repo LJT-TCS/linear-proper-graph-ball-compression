@@ -1,7 +1,16 @@
-# Linear Proper Sample Compression for Balls in Graphs of Bounded Treewidth and Treedepth
+# Linear Proper Sample Compression for Balls in Graphs of Bounded Treewidth
 
 Lee-Juntong, National University of Singapore
 
-[Manuscript](main.pdf) / [Self-contained LaTeX source](main.tex) / [Lean development](../Research.lean)
+[Manuscript](main.pdf) / [LaTeX source](main.tex) / [Bibliography](references.bib) / [Lean development](../Research.lean)
 
-Run `tectonic --untrusted main.tex` from this directory. The bibliography is embedded in the TeX file. This research manuscript accompanies the formal development. The theorem statements in Lean specify the hypotheses and the budget convention for each result.
+From this directory run `tectonic --untrusted main.tex` or use the following sequence.
+
+~~~sh
+pdflatex -no-shell-escape main.tex
+bibtex main
+pdflatex -no-shell-escape main.tex
+pdflatex -no-shell-escape main.tex
+~~~
+
+The arXiv source bundle contains `main.tex`, `references.bib` and the generated `main.bbl`. For the formal build and the numerical checks see the [audit](../AUDIT.md).

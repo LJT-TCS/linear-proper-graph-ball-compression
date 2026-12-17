@@ -4,7 +4,7 @@
 
 For every finite nonempty unweighted simple graph of treewidth at most **t**, the balls admit a proper labeled compression scheme with fixed point and bit caps summing to **at most ⌊16(t + 1)/3⌋**. This gives **K = 6** in the [Lean statement](Research/Question.lean).
 
-[Paper](paper/main.pdf) · [LaTeX](paper/main.tex) · [Interactive explanation](explainer.html) · [Uniform bound](Research/Proofs/Lead/Uniform.lean) · [Proof audit](AUDIT.md)
+[Paper](paper/main.pdf) · [LaTeX and build instructions](paper/README.md) · [BibTeX](paper/references.bib) · [Interactive explanation](explainer.html) · [Uniform bound](Research/Proofs/Lead/Uniform.lean) · [Proof audit](AUDIT.md)
 
 ## Original question
 
@@ -13,6 +13,8 @@ Romain Bourneuf, Jędrzej Hodor, Piotr Micek and Clément Rambaud, [*Sample comp
 The authors proved an O(t log t) bound and asked whether O(t) suffices for proper compression of balls in graphs of treewidth or clique-width at most t. This result answers the **treewidth** part affirmatively. The clique-width part is outside the scope of this proof.
 
 ## What is counted
+
+The [explicit K = 6 theorem](Research/Proofs/Lead/Sharp6.lean) and the [stronger uniform bound](Research/Proofs/Lead/Uniform.lean) use separate caps. The paper also gives a direct treedepth corollary. The weighted extension discussed on pp. 4–5 of the original paper is outside the scope of this result.
 
 The compressor keeps an unordered labeled subsample and a bit string. The decoder is fixed for the graph and always returns a ball. For every realizable sample the returned ball must agree with all original labels. The problem asks for separate point and bit caps fixed in advance for the graph. The graph may be disconnected. Negative integer radii give the empty ball.
 

@@ -8,4 +8,5 @@ paper/*.log
 paper/*.out
 paper/*.toc
 paper/*.blg
+paper/*.bbl
 verification/ExactTarget.lean

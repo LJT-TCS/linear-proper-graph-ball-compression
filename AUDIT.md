@@ -19,6 +19,8 @@ Run `python scripts/verify.py` from the project root. The replay uses the same L
 
 ## Paper checks
 
+The Lean proof of the VC upper bound uses separator descent. Section 6 gives a direct argument via nearest-site cells and intersecting subtrees. The four-cycle example for combined cost one and the treedepth consequence with fixed total ⌊16d/3⌋ are proved in the article. They are not separate targets of the automated verification.
+
 The [paper](paper/main.pdf) separates the VC example from the trace-counting construction. The former uses one added vertex per proper subset of a clique. In the state count, the values of N at widths 4, 5 and 6 are 3137, 7356 and 17171. The five contributions to the weighted count after normalization are bounded by 1, 3, 2, 4t and 11t+10 for t ≥ 3. The paper gives the linear construction and the exact multipartite argument directly. Corollary 7.1 gives an independent proof for widths 1 through 16. The paper uses a cap of 4t+1 points and minimizes the remaining radius at a chosen wall vertex to save one negative witness. The Lean proof uses a different construction with 4t−1 points at widths 2 through 16. Both establish the same uniform upper bound.
 
 Run `python scripts/check_paper_counts.py` to reproduce the numerical checks in Sections 5 and 7. The [arithmetic checker](scripts/check_paper_counts.py) uses exact integer arithmetic. It checks the table and base cases, while the arguments for completeness of the lists and the recurrence are in the paper.
